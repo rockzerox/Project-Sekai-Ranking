@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { UserProfileResponse, PastEventApiResponse } from '../../types';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import ErrorMessage from '../../components/ui/ErrorMessage';
@@ -11,7 +11,6 @@ import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { useEventList } from '../../hooks/useEventList';
 import { useConfig } from '../../contexts/ConfigContext';
 import { UI_TEXT } from '../../config/uiText';
-import { supabase } from '../../lib/supabase';
 import { useLatestRequest } from '../../hooks/useLatestRequest';
 
 const difficultyStyles: Record<string, string> = {
@@ -58,6 +57,17 @@ interface HonorRecord {
     chapterCharId: number; // -1 for general/total, > 0 for WL chapter
 }
 
+// /api/user/:id/rankings 回傳的資料列
+interface PlayerRankingRow {
+    event_id: number;
+    rank: number;
+    score: number;
+    chapter_char_id: number | null;
+}
+
+const fetchPlayerRankings = (userId: string) =>
+    fetchJsonWithBigInt<PlayerRankingRow[]>(`${API_BASE_URL}/user/${userId}/rankings`);
+
 const PlayerProfileView: React.FC = () => {
     const { events: allEvents } = useEventList();
     const { eventDetails, wlDetails } = useConfig(); // Structuring wlDetails as well
@@ -86,6 +96,8 @@ const PlayerProfileView: React.FC = () => {
     const displayData = profileData || DUMMY_PROFILE;
 
     const beginScan = useLatestRequest();
+    // 目前玩家的排名請求，搜尋時送出、掃描時取用；失敗後清掉，下次掃描重送
+    const rankingsRequest = useRef<ReturnType<typeof fetchPlayerRankings> | null>(null);
 
     const handleFetchProfile = async () => {
         const input = userIdInput.trim();
@@ -98,24 +110,18 @@ const PlayerProfileView: React.FC = () => {
         beginScan(); setIsScanning(false);
 
         try {
-            // 並行請求：Hisekai API (profile) 與 Supabase API (rankings)
-            // 使用 Promise.allSettled 確保 Supabase 失敗時不會影響 profile 獲取
-            const [profileResult, rankingsResult] = await Promise.allSettled([
+            // 排名請求失敗不影響個人資料，錯誤在掃描時才顯示
+            const rankings = fetchPlayerRankings(input);
+            rankingsRequest.current = rankings;
+            const [profileResult] = await Promise.allSettled([
                 fetchJsonWithBigInt(`${API_BASE_URL}/user/${input}/profile`),
-                fetchJsonWithBigInt(`${API_BASE_URL}/user/${input}/rankings`)
+                rankings
             ]);
             
             if (profileResult.status === 'fulfilled' && profileResult.value) {
                 setProfileData(profileResult.value);
             } else {
                 throw new Error(UI_TEXT.playerProfile.errorFetch);
-            }
-
-            if (rankingsResult.status === 'fulfilled') {
-                console.log('Rankings data:', rankingsResult.value);
-                // 這裡可以處理 rankingsData，例如存入 state
-            } else {
-                console.warn('Rankings fetch failed, ignoring:', rankingsResult.reason);
             }
         } catch (err) {
             setError(err instanceof Error ? err.message : UI_TEXT.playerProfile.errorFetch);
@@ -131,13 +137,9 @@ const PlayerProfileView: React.FC = () => {
         const targetUserId = profileData.user.userId;
         
         try {
-            // 放寬 chapter_char_id 限制，並選取該欄位
-            const { data, error } = await supabase
-                .from('event_rankings')
-                .select('event_id, rank, score, chapter_char_id')
-                .eq('user_id', targetUserId);
-
-            if (error) throw error;
+            const request = rankingsRequest.current ?? fetchPlayerRankings(targetUserId);
+            rankingsRequest.current = request;
+            const data = await request;
             if (!isLatest()) return;
 
             if (data) {
@@ -155,9 +157,12 @@ const PlayerProfileView: React.FC = () => {
             }
             setHasScanned(true);
         } catch (err) {
-            console.error("Failed to fetch honor records from Supabase", err);
+            console.error("Failed to fetch honor records", err);
             // 失敗時保留掃描按鈕，不顯示成「尚無紀錄」
-            if (isLatest()) setError(UI_TEXT.playerProfile.errorScan);
+            if (isLatest()) {
+                rankingsRequest.current = null;
+                setError(UI_TEXT.playerProfile.errorScan);
+            }
         } finally {
             if (isLatest()) setIsScanning(false);
         }

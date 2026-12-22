@@ -92,23 +92,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     );
   }
 
-  // 單人模式：維持原狀，行為完全不變
+  // 單人模式：玩家查詢頁的前百紀錄，只回傳該頁用到的欄位
   return withFallback(
     res,
     `user-rankings-${id}`,
     // ① 主要來源：Supabase
     async () => {
-      const { data, error } = await supabase
-        .from('event_rankings')
-        .select(`
-          event_id, rank, score, last_played_at, raw_user_card, chapter_char_id,
-          players!inner ( user_id, user_name )
-        `)
-        .eq('players.user_id', id)
-        .order('last_played_at', { ascending: false });
+      const PAGE_SIZE = 1000;
+      const rows: unknown[] = [];
+      for (let from = 0; ; from += PAGE_SIZE) {
+        const { data, error } = await supabase
+          .from('event_rankings')
+          .select('event_id, rank, score, chapter_char_id')
+          .eq('user_id', id)
+          .order('event_id', { ascending: true })
+          .order('id', { ascending: true })
+          .range(from, from + PAGE_SIZE - 1);
 
-      if (error) throw error;
-      return data;
+        if (error) throw error;
+        rows.push(...data);
+        if (data.length < PAGE_SIZE) return rows;
+      }
     },
     // ② 備援來源：無 (目前 Hisekai API 沒有提供單一玩家所有活動排名的端點)
     null

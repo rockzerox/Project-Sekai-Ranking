@@ -59,6 +59,40 @@ async function checkSharedRequests(harness: Awaited<ReturnType<typeof startHarne
     return failures;
 }
 
+// 網址就是目前頁面：直接開啟、重新整理、上一頁、無效網址
+async function checkRouting(harness: Awaited<ReturnType<typeof startHarness>>): Promise<string[]> {
+    const failures: string[] = [];
+    const opened = await harness.open('pastDetail', 'desktop');
+    const { page, settle } = opened;
+    const back = page.getByRole('button', { name: /返回列表/ });
+    try {
+        const detail = new URL(page.url()).hash;
+        const expect = async (step: string, hash: string, inDetail: boolean) => {
+            await settle();
+            const actual = new URL(page.url()).hash;
+            if (actual !== hash || (await back.count() > 0) !== inDetail) {
+                failures.push(`[routing] ${step}：網址應為「${hash}」${inDetail ? '（詳情）' : ''}，實際「${actual}」`);
+            }
+        };
+        if (!/^#\/past\/\d+$/.test(detail)) failures.push(`[routing] 詳情網址為「${detail}」`);
+        await page.reload();
+        await expect('重新整理', detail, true);
+        await page.goBack();
+        await expect('上一頁', '#/past', false);
+        await page.goForward();
+        await expect('下一頁', detail, true);
+        await page.goto(`${harness.baseURL}/#/comparison`);
+        await expect('以網址開啟', '#/comparison', false);
+        await page.goto(`${harness.baseURL}/#/past/999999`);
+        await expect('不存在的期數', '', false);
+    } catch (error) {
+        failures.push(`[routing] ${(error as Error).message.split('\n')[0]}`);
+    } finally {
+        await opened.close();
+    }
+    return failures;
+}
+
 interface Job { name: PageName; state: LiveState; expect?: string; reject?: string }
 
 async function main() {
@@ -124,7 +158,7 @@ async function main() {
                 for (let job = queue.shift(); job; job = queue.shift()) await run(width, job);
             }));
         }));
-        failures.push(...await checkSharedRequests(harness));
+        failures.push(...(await Promise.all([checkSharedRequests(harness), checkRouting(harness)])).flat());
     } finally {
         await harness.close();
     }

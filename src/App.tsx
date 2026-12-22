@@ -1,6 +1,6 @@
 
-import React, { useState, useEffect } from 'react';
-import { EventSummary, ViewType } from './types';
+import React, { useState, useEffect, useMemo } from 'react';
+import { EventSummary } from './types';
 import Sidebar from './components/layout/Sidebar';
 import MobileHeader from './components/layout/MobileHeader';
 import MobileTabBar from './components/layout/MobileTabBar';
@@ -25,12 +25,15 @@ import ErrorBoundary from './components/ui/ErrorBoundary';
 import ScrollToTop from './components/layout/ScrollToTop';
 import { API_BASE_URL } from './config/constants';
 import { fetchJsonWithBigInt } from './hooks/useRankings';
-import { ConfigProvider } from './contexts/ConfigContext';
+import { ConfigProvider, useConfig } from './contexts/ConfigContext';
+import { useRoute } from './hooks/useRoute';
+import { canShowRoute, HOME } from './utils/route';
 
 const MainContent: React.FC = () => {
-  const [currentView, setCurrentView] = useState<ViewType>('home');
+  const { route, pageKey, navigate, openEvent, closeEvent, redirect, annotate } = useRoute();
+  const currentView = route.view;
+  const { isWorldLink } = useConfig();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
-  const [selectedEvent, setSelectedEvent] = useState<{ id: number, name: string } | null>(null);
   const [allEvents, setAllEvents] = useState<EventSummary[]>([]);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
@@ -41,15 +44,26 @@ const MainContent: React.FC = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // 換頁時取活動清單（10 分鐘內沿用回應）。清單到手後才判斷網址裡的期數能否顯示；取不到就不判斷
   useEffect(() => {
+    let active = true;
     const fetchAllEvents = async () => {
         try {
-            const data = await fetchJsonWithBigInt(`${API_BASE_URL}/event/list`);
-            if (data) setAllEvents(data);
+            const data: EventSummary[] | null = await fetchJsonWithBigInt(`${API_BASE_URL}/event/list`);
+            if (!active || !data) return;
+            setAllEvents(data);
+            if (!canShowRoute(route, data, isWorldLink)) redirect(HOME);
         } catch (e) { console.error("App: Failed to fetch event list", e); }
     };
     fetchAllEvents();
-  }, []);
+    return () => { active = false; };
+  }, [route, isWorldLink, redirect]);
+
+  const selectedEvent = useMemo(() => route.eventId === undefined ? null : {
+      id: route.eventId,
+      // 清單尚未到手或載入失敗時沒有名稱
+      name: allEvents.find(e => e.id === route.eventId)?.name ?? '',
+  }, [route.eventId, allEvents]);
 
   useEffect(() => {
       if (theme === 'dark') document.documentElement.classList.add('dark');
@@ -61,7 +75,7 @@ const MainContent: React.FC = () => {
   const viewContent = () => {
       switch (currentView) {
           // On mobile, 'home' view renders MobileHomeView (handled in JSX)
-      case 'home': return <HomeView setCurrentView={setCurrentView} />;
+      case 'home': return <HomeView setCurrentView={navigate} />;
           case 'live': return <LiveEventView />;
           case 'past':
               if (selectedEvent) {
@@ -69,14 +83,19 @@ const MainContent: React.FC = () => {
                       <PastEventDetailView 
                           key={selectedEvent.id}
                           event={selectedEvent} 
-                          onBack={() => setSelectedEvent(null)} 
+                          onBack={closeEvent}
                           allEvents={allEvents}
                       />
                   );
               }
-              return <PastEventsView onSelectEvent={(id, name) => setSelectedEvent({ id, name })} />;
+              return <PastEventsView onSelectEvent={openEvent} />;
           case 'distribution': return <EventDistributionView />;
-          case 'comparison': return <EventComparisonView />;
+          case 'comparison': return (
+              <EventComparisonView
+                  linkedIds={route.compare}
+                  onCompareChange={compare => annotate({ view: 'comparison', compare })}
+              />
+          );
           case 'analysis': return <RankAnalysisView />;
           case 'trend': return <RankTrendView />;
           case 'worldLink': return <WorldLinkView />;
@@ -89,7 +108,7 @@ const MainContent: React.FC = () => {
           case 'playerProfile': return <PlayerProfileView />;
           case 'mySekaiMining': return <MySekaiMiningView />;
           case 'eventSongs': return <EventSongsView allEvents={allEvents} />;
-          default: return <HomeView setCurrentView={setCurrentView} />;
+          default: return <HomeView setCurrentView={navigate} />;
       }
   };
 
@@ -98,7 +117,7 @@ const MainContent: React.FC = () => {
         {/* Desktop Sidebar — hidden on mobile */}
         <Sidebar
           currentView={currentView}
-          setCurrentView={setCurrentView}
+          setCurrentView={navigate}
           isCollapsed={isSidebarCollapsed}
           toggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
           theme={theme}
@@ -110,12 +129,12 @@ const MainContent: React.FC = () => {
             <MobileHeader
               theme={theme}
               toggleTheme={toggleTheme}
-              setCurrentView={(view) => { setCurrentView(view); setSelectedEvent(null); }}
+              setCurrentView={navigate}
             />
 
             <main className="p-4 md:p-6 w-full custom-scrollbar pb-24 md:pb-6">
                 {/* 換頁即重置錯誤畫面 */}
-                <ErrorBoundary key={`${currentView}:${selectedEvent?.id ?? ''}`}>
+                <ErrorBoundary key={pageKey}>
                     {/* Mobile home: show live event widget */}
                     {currentView === 'home' && isMobile ? (
                         <MobileHomeView />
@@ -129,7 +148,7 @@ const MainContent: React.FC = () => {
         {/* Mobile Tab Bar — desktop hidden */}
         <MobileTabBar
           currentView={currentView}
-          setCurrentView={(view) => { setCurrentView(view); setSelectedEvent(null); }}
+          setCurrentView={navigate}
         />
 
         <ScrollToTop />

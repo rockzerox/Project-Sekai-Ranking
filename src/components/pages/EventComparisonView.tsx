@@ -15,7 +15,14 @@ import { UI_TEXT } from '../../config/uiText';
 import { PortalTooltip, TooltipHandle } from '../../components/ui/PortalTooltip';
 import { useLatestRequest } from '../../hooks/useLatestRequest';
 
-const EventComparisonView: React.FC = () => {
+interface EventComparisonViewProps {
+    /** 網址帶入的兩期，只在進入頁面時讀取 */
+    linkedIds?: [number, number];
+    /** 比較的兩期改變；沒有可寫入網址的比較時為 undefined */
+    onCompareChange: (ids?: [number, number]) => void;
+}
+
+const EventComparisonView: React.FC<EventComparisonViewProps> = ({ linkedIds, onCompareChange }) => {
     const { eventDetails, getEventColor, isWorldLink, getWlDetail } = useConfig();
     const { events: allEvents, error: listError } = useEventList();
 
@@ -31,8 +38,10 @@ const EventComparisonView: React.FC = () => {
         return allEvents.filter(e => new Date(e.closed_at) < now && isWorldLink(e.id));
     }, [allEvents, isWorldLink]);
 
-    const [selectedId1, setSelectedId1] = useState<string>('');
-    const [selectedId2, setSelectedId2] = useState<string>('');
+    const [selectedId1, setSelectedId1] = useState<string>(() => linkedIds ? String(linkedIds[0]) : '');
+    const [selectedId2, setSelectedId2] = useState<string>(() => linkedIds ? String(linkedIds[1]) : '');
+    // 由網址帶入時，活動清單到手後自動比較一次
+    const pendingLink = useRef(!!linkedIds);
     
     const [filters1, setFilters1] = useState<EventFilterState>({
         unit: 'all', banner: 'all', type: 'all', storyType: 'all', cardType: 'all', fourStar: 'all', theme: 'all'
@@ -205,6 +214,8 @@ const EventComparisonView: React.FC = () => {
             return;
         }
 
+        onCompareChange(compareMode === 'general' ? [Number(selectedId1), Number(selectedId2)] : undefined);
+
         const isLatest = beginComparison();
         setIsComparing(true);
         setComparisonError(null);
@@ -305,6 +316,15 @@ const EventComparisonView: React.FC = () => {
             if (isLatest()) setIsComparing(false);
         }
     };
+
+    useEffect(() => {
+        const listed = (id: string) => events.some(e => e.id.toString() === id);
+        if (!pendingLink.current || !listed(selectedId1) || !listed(selectedId2)) return;
+        pendingLink.current = false;
+        handleCompare();
+        // 只在清單到手時觸發
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [events]);
 
     const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>, getXPercent: (rank: number) => number, maxRank: number, ranks: number[], getValues: (rank: number) => { s1?: number; s2?: number }) => {
         if (!plotAreaRef.current) return;
@@ -423,6 +443,8 @@ const EventComparisonView: React.FC = () => {
                 <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-lg w-fit">
                     <button
                         onClick={() => {
+                            pendingLink.current = false;
+                            onCompareChange();
                             setCompareMode('general');
                             setSelectedId1('');
                             setSelectedId2('');
@@ -438,6 +460,8 @@ const EventComparisonView: React.FC = () => {
                     </button>
                     <button
                         onClick={() => {
+                            pendingLink.current = false;
+                            onCompareChange();
                             setCompareMode('world_link');
                             setComparisonData({ event1: null, event2: null });
                         }}

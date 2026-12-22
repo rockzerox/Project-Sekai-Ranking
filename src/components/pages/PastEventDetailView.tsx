@@ -29,7 +29,7 @@ interface PastEventDetailViewProps {
 const PastEventDetailView: React.FC<PastEventDetailViewProps> = ({ event, onBack, allEvents }) => {
     const {
         rankings, setRankings, worldLinkChapters, isLoading, error,
-        cachedPastRankings, fetchRankings, setEventName
+        cachedPastRankings, fetchRankings
     } = useRankings();
 
     const { eventDetails, getEventColor, isWorldLink, getWlDetail } = useConfig();
@@ -51,8 +51,7 @@ const PastEventDetailView: React.FC<PastEventDetailViewProps> = ({ event, onBack
     // Initial fetch
     useEffect(() => {
         fetchRankings(event.id);
-        setEventName(event.name);
-    }, [event.id, event.name, fetchRankings, setEventName]);
+    }, [event.id, fetchRankings]);
 
     // Handle World Link chapter changes or cache updates
     useEffect(() => {

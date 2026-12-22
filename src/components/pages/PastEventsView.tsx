@@ -12,7 +12,7 @@ import { useConfig } from '../../contexts/ConfigContext';
 import { UI_TEXT } from '../../config/uiText';
 
 interface PastEventsViewProps {
-    onSelectEvent: (id: number, name: string) => void;
+    onSelectEvent: (id: number) => void;
 }
 
 const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
@@ -205,7 +205,7 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
                 const starCards = details["4starcard"]?.split(',').map(id => id.trim()).filter(id => id && id !== '-') || [];
 
                 return (
-                    <button key={event.id} onClick={() => onSelectEvent(event.id, event.name)} className="text-left bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg p-4 transition-all duration-200 w-full relative overflow-hidden flex flex-col justify-between h-full hover:border-cyan-500/50 hover:bg-slate-50 dark:hover:bg-slate-800 group cursor-pointer hover:-translate-y-1 shadow-sm hover:shadow-md">
+                    <button key={event.id} onClick={() => onSelectEvent(event.id)} className="text-left bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg p-4 transition-all duration-200 w-full relative overflow-hidden flex flex-col justify-between h-full hover:border-cyan-500/50 hover:bg-slate-50 dark:hover:bg-slate-800 group cursor-pointer hover:-translate-y-1 shadow-sm hover:shadow-md">
                         
                         <div>
                             <div className="flex items-start justify-between mb-3">

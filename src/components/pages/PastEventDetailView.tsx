@@ -109,14 +109,14 @@ const PastEventDetailView: React.FC<PastEventDetailViewProps> = ({ event, onBack
                         <div className="flex flex-col min-w-0">
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                                 <span className="text-slate-400 font-mono text-xs sm:text-sm whitespace-nowrap">第{event.id}期</span>
-                                <span style={{ color: color || 'inherit' }} className="font-black text-lg sm:text-xl truncate">{event.name}</span>
+                                <span style={{ color: color || 'inherit' }} className="ink font-black text-lg sm:text-xl truncate">{event.name}</span>
                                 <div className={`flex items-center gap-1 px-2 py-0.5 rounded-full ${unitStyle} text-[10px] font-bold flex-shrink-0`}>
                                     {unitLogo && <img src={unitLogo} alt="Unit" className="h-3 w-auto" />}
                                     <span>{unitLabel}</span>
                                 </div>
                                 {details?.banner !== '-' && (
                                     <div className="flex items-center gap-1.5 ml-1">
-                                        <span className="text-xs font-black" style={{ color: bannerChar?.color || 'inherit' }}>{bannerChar?.name}</span>
+                                        <span className="ink text-xs font-black" style={{ color: bannerChar?.color || 'inherit' }}>{bannerChar?.name}</span>
                                         {bannerImg && <img src={bannerImg} alt="Banner" className="w-7 h-7 rounded-full border border-slate-200 dark:border-slate-700 object-cover shadow-sm flex-shrink-0" />}
                                     </div>
                                 )}

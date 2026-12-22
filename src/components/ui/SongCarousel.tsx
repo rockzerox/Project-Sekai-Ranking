@@ -97,35 +97,34 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
 
     return (
         <motion.div 
-            className="relative w-full h-[750px] flex justify-center items-center overflow-hidden bg-slate-900 rounded-[3rem] border-8 border-slate-800 shadow-2xl ring-1 ring-white/10 group touch-pan-y"
+            className="relative w-full h-[750px] flex justify-center items-center overflow-hidden bg-slate-100 dark:bg-slate-900 rounded-[3rem] border-8 border-slate-200 dark:border-slate-800 shadow-2xl ring-1 ring-white/10 group touch-pan-y"
             onPanEnd={onPanEnd}
         >
             {/* Speaker Mesh Texture Background */}
-            <div className="absolute inset-0 opacity-30 pointer-events-none" 
+            <div className="absolute inset-0 opacity-30 pointer-events-none bg-slate-200 dark:bg-[#1e293b]" 
                  style={{ 
                      backgroundImage: 'radial-gradient(#000 15%, transparent 16%), radial-gradient(#000 15%, transparent 16%)', 
                      backgroundSize: '6px 6px', 
-                     backgroundPosition: '0 0, 3px 3px',
-                     backgroundColor: '#1e293b'
+                     backgroundPosition: '0 0, 3px 3px'
                  }} 
             />
             
             {/* Decorative Screws */}
-            <div className="absolute top-6 left-6 w-4 h-4 rounded-full bg-slate-700 shadow-inner border border-slate-600 flex items-center justify-center z-20">
-                <div className="w-2 h-0.5 bg-slate-900 rotate-45"></div>
-                <div className="w-2 h-0.5 bg-slate-900 -rotate-45 absolute"></div>
+            <div className="absolute top-6 left-6 w-4 h-4 rounded-full bg-slate-300 dark:bg-slate-700 shadow-inner border border-slate-400 dark:border-slate-600 flex items-center justify-center z-20">
+                <div className="w-2 h-0.5 bg-slate-500 dark:bg-slate-900 rotate-45"></div>
+                <div className="w-2 h-0.5 bg-slate-500 dark:bg-slate-900 -rotate-45 absolute"></div>
             </div>
-            <div className="absolute top-6 right-6 w-4 h-4 rounded-full bg-slate-700 shadow-inner border border-slate-600 flex items-center justify-center z-20">
-                <div className="w-2 h-0.5 bg-slate-900 rotate-45"></div>
-                <div className="w-2 h-0.5 bg-slate-900 -rotate-45 absolute"></div>
+            <div className="absolute top-6 right-6 w-4 h-4 rounded-full bg-slate-300 dark:bg-slate-700 shadow-inner border border-slate-400 dark:border-slate-600 flex items-center justify-center z-20">
+                <div className="w-2 h-0.5 bg-slate-500 dark:bg-slate-900 rotate-45"></div>
+                <div className="w-2 h-0.5 bg-slate-500 dark:bg-slate-900 -rotate-45 absolute"></div>
             </div>
-            <div className="absolute bottom-6 left-6 w-4 h-4 rounded-full bg-slate-700 shadow-inner border border-slate-600 flex items-center justify-center z-20">
-                <div className="w-2 h-0.5 bg-slate-900 rotate-45"></div>
-                <div className="w-2 h-0.5 bg-slate-900 -rotate-45 absolute"></div>
+            <div className="absolute bottom-6 left-6 w-4 h-4 rounded-full bg-slate-300 dark:bg-slate-700 shadow-inner border border-slate-400 dark:border-slate-600 flex items-center justify-center z-20">
+                <div className="w-2 h-0.5 bg-slate-500 dark:bg-slate-900 rotate-45"></div>
+                <div className="w-2 h-0.5 bg-slate-500 dark:bg-slate-900 -rotate-45 absolute"></div>
             </div>
-            <div className="absolute bottom-6 right-6 w-4 h-4 rounded-full bg-slate-700 shadow-inner border border-slate-600 flex items-center justify-center z-20">
-                <div className="w-2 h-0.5 bg-slate-900 rotate-45"></div>
-                <div className="w-2 h-0.5 bg-slate-900 -rotate-45 absolute"></div>
+            <div className="absolute bottom-6 right-6 w-4 h-4 rounded-full bg-slate-300 dark:bg-slate-700 shadow-inner border border-slate-400 dark:border-slate-600 flex items-center justify-center z-20">
+                <div className="w-2 h-0.5 bg-slate-500 dark:bg-slate-900 rotate-45"></div>
+                <div className="w-2 h-0.5 bg-slate-500 dark:bg-slate-900 -rotate-45 absolute"></div>
             </div>
 
             {/* Mobile Top Navigation Previews */}
@@ -133,9 +132,9 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
                 {/* Prev Preview */}
                 <div 
                     onClick={(e) => { e.stopPropagation(); handlePrev(); }}
-                    className="flex flex-col items-center gap-1 cursor-pointer opacity-70 hover:opacity-100 transition-opacity"
+                    className="flex flex-col items-center gap-1 cursor-pointer dark:opacity-70 dark:hover:opacity-100 transition-opacity"
                 >
-                    <div className="w-16 h-16 rounded-lg border-2 border-slate-600 overflow-hidden shadow-lg bg-slate-800">
+                    <div className="w-16 h-16 rounded-lg border-2 border-slate-300 dark:border-slate-600 overflow-hidden shadow-lg bg-white dark:bg-slate-800">
                         <img 
                             {...LAZY_IMG} 
                             src={getSongCover(prevIndex)} 
@@ -144,15 +143,15 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
                             onError={(e) => e.currentTarget.style.display = 'none'}
                         />
                     </div>
-                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">PREV</span>
+                    <span className="text-[10px] text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider">PREV</span>
                 </div>
 
                 {/* Next Preview */}
                 <div 
                     onClick={(e) => { e.stopPropagation(); handleNext(); }}
-                    className="flex flex-col items-center gap-1 cursor-pointer opacity-70 hover:opacity-100 transition-opacity"
+                    className="flex flex-col items-center gap-1 cursor-pointer dark:opacity-70 dark:hover:opacity-100 transition-opacity"
                 >
-                    <div className="w-16 h-16 rounded-lg border-2 border-slate-600 overflow-hidden shadow-lg bg-slate-800">
+                    <div className="w-16 h-16 rounded-lg border-2 border-slate-300 dark:border-slate-600 overflow-hidden shadow-lg bg-white dark:bg-slate-800">
                         <img 
                             {...LAZY_IMG} 
                             src={getSongCover(nextIndex)} 
@@ -161,7 +160,7 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
                             onError={(e) => e.currentTarget.style.display = 'none'}
                         />
                     </div>
-                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">NEXT</span>
+                    <span className="text-[10px] text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider">NEXT</span>
                 </div>
             </div>
 
@@ -230,17 +229,17 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
             {/* Controls */}
             <button 
                 onClick={(e) => { e.stopPropagation(); handlePrev(); }}
-                className="hidden md:block absolute left-4 md:left-8 top-1/2 -translate-y-1/2 p-4 bg-slate-800/80 rounded-full shadow-lg hover:bg-slate-700 transition-all hover:scale-110 z-[60] backdrop-blur-sm border border-slate-700 group ring-1 ring-white/10"
+                className="hidden md:block absolute left-4 md:left-8 top-1/2 -translate-y-1/2 p-4 bg-white/80 dark:bg-slate-800/80 rounded-full shadow-lg hover:bg-white dark:hover:bg-slate-700 transition-all hover:scale-110 z-[60] backdrop-blur-sm border border-slate-200 dark:border-slate-700 group ring-1 ring-white/10"
                 aria-label="Previous Song"
             >
-                <ChevronLeft className="w-8 h-8 text-slate-200 group-hover:text-cyan-400 transition-colors" />
+                <ChevronLeft className="w-8 h-8 text-slate-700 dark:text-slate-200 group-hover:text-cyan-700 dark:group-hover:text-cyan-400 transition-colors" />
             </button>
             <button 
                 onClick={(e) => { e.stopPropagation(); handleNext(); }}
-                className="hidden md:block absolute right-4 md:right-8 top-1/2 -translate-y-1/2 p-4 bg-slate-800/80 rounded-full shadow-lg hover:bg-slate-700 transition-all hover:scale-110 z-[60] backdrop-blur-sm border border-slate-700 group ring-1 ring-white/10"
+                className="hidden md:block absolute right-4 md:right-8 top-1/2 -translate-y-1/2 p-4 bg-white/80 dark:bg-slate-800/80 rounded-full shadow-lg hover:bg-white dark:hover:bg-slate-700 transition-all hover:scale-110 z-[60] backdrop-blur-sm border border-slate-200 dark:border-slate-700 group ring-1 ring-white/10"
                 aria-label="Next Song"
             >
-                <ChevronRight className="w-8 h-8 text-slate-200 group-hover:text-cyan-400 transition-colors" />
+                <ChevronRight className="w-8 h-8 text-slate-700 dark:text-slate-200 group-hover:text-cyan-700 dark:group-hover:text-cyan-400 transition-colors" />
             </button>
 
             {/* Pagination Dots (Optional, but nice for context) */}
@@ -248,11 +247,11 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
                 {songs.length <= 20 && songs.map((_, idx) => (
                     <div 
                         key={idx}
-                        className={`h-2 rounded-full transition-all ${idx === activeIndex ? 'w-6 bg-cyan-500 shadow-[0_0_10px_rgba(6,182,212,0.5)]' : 'w-2 bg-slate-700'}`}
+                        className={`h-2 rounded-full transition-all ${idx === activeIndex ? 'w-6 bg-cyan-500 shadow-[0_0_10px_rgba(6,182,212,0.5)]' : 'w-2 bg-slate-300 dark:bg-slate-700'}`}
                     />
                 ))}
                 {songs.length > 20 && (
-                    <div className="px-4 py-1 bg-black/50 text-white text-xs rounded-full backdrop-blur-sm border border-white/10 font-mono">
+                    <div className="px-4 py-1 bg-black/60 dark:bg-black/50 text-white text-xs rounded-full backdrop-blur-sm border border-white/10 font-mono">
                         {activeIndex + 1} / {songs.length}
                     </div>
                 )}

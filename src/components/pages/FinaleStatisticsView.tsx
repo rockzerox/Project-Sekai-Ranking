@@ -353,7 +353,7 @@ export const FinaleStatisticsView: React.FC = () => {
                     <td className="py-1 pl-2 pr-3">
                       <div className="flex items-center gap-1.5">
                         {chibiUrl && <img {...LAZY_IMG} src={chibiUrl} alt={charInfo?.name} className="w-4 h-4 rounded-full object-cover" />}
-                        <span className="text-xs font-bold" style={{ color: charInfo?.color }}>
+                        <span className="ink text-xs font-bold" style={{ color: charInfo?.color }}>
                           {charInfo?.name}
                         </span>
                       </div>
@@ -454,18 +454,18 @@ export const FinaleStatisticsView: React.FC = () => {
           {/* 3 Summary Cards */}
           <div className="grid grid-cols-3 gap-2 mb-1.5">
             <div className="rounded-xl bg-slate-100 dark:bg-slate-900/70 px-2.5 py-1">
-              <div className="text-[10px] font-bold opacity-70">取得角色</div>
+              <div className="text-[10px] font-bold dark:opacity-70">取得角色</div>
               <div className="text-lg font-black leading-tight text-slate-800 dark:text-slate-100">
                 {gotCharsCount}
-                <span className="text-xs font-bold opacity-60"> / 26</span>
+                <span className="text-xs font-bold dark:opacity-60"> / 26</span>
               </div>
             </div>
             <div className="rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 px-2.5 py-1">
-              <div className="text-[10px] font-bold opacity-70">獨佔框</div>
+              <div className="text-[10px] font-bold dark:opacity-70">獨佔框</div>
               <div className="text-lg font-black leading-tight">{uniqueCount}</div>
             </div>
             <div className="rounded-xl bg-slate-200/70 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 px-2.5 py-1">
-              <div className="text-[10px] font-bold opacity-70">絕版框</div>
+              <div className="text-[10px] font-bold dark:opacity-70">絕版框</div>
               <div className="text-lg font-black leading-tight">{extinctCount}</div>
             </div>
           </div>
@@ -499,7 +499,7 @@ export const FinaleStatisticsView: React.FC = () => {
                           )}
                         </div>
                         <span
-                          className="text-base font-black leading-none"
+                          className="ink text-base font-black leading-none"
                           style={{ color: UNITS[u]?.color }}
                         >
                           {unitTotal}
@@ -555,7 +555,7 @@ export const FinaleStatisticsView: React.FC = () => {
                                 />
                               )}
                               <span
-                                className="text-base font-black leading-none"
+                                className="ink text-base font-black leading-none"
                                 style={{ color: t === 'extinct' ? '#94a3b8' : charInfo?.color }}
                               >
                                 {cnt}
@@ -610,7 +610,7 @@ export const FinaleStatisticsView: React.FC = () => {
                           />
                         )}
                         <span
-                          className="w-[4.2rem] shrink-0 text-left text-[11px] font-bold truncate"
+                          className="ink w-[4.2rem] shrink-0 text-left text-[11px] font-bold truncate"
                           style={{ color: t === 'extinct' ? '#94a3b8' : charInfo?.color }}
                         >
                           {charInfo?.name}
@@ -656,7 +656,7 @@ export const FinaleStatisticsView: React.FC = () => {
             )}
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-lg font-black" style={{ color: selectedCharInfo?.color }}>
+                <span className="ink text-lg font-black" style={{ color: selectedCharInfo?.color }}>
                   {selectedCharInfo?.name}
                 </span>
                 {renderBadge(selectedTag)}
@@ -669,14 +669,14 @@ export const FinaleStatisticsView: React.FC = () => {
                     className="w-4 h-4 object-contain"
                   />
                 )}
-                <span className="text-xs font-bold" style={{ color: selectedUnit?.color }}>
+                <span className="ink text-xs font-bold" style={{ color: selectedUnit?.color }}>
                   {selectedUnit?.name}
                 </span>
               </div>
             </div>
             <div className="text-right">
               <div
-                className="text-2xl font-black leading-none"
+                className="ink text-2xl font-black leading-none"
                 style={{ color: selectedTag === 'extinct' ? '#94a3b8' : selectedCharInfo?.color }}
               >
                 {selectedPlayers.length}

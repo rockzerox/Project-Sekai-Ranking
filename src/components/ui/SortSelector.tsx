@@ -53,7 +53,7 @@ const SortSelector: React.FC<SortSelectorProps> = ({ activeSort, onSortChange, l
     <div className="relative w-full sm:w-auto" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full sm:w-60 flex justify-between items-center px-4 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs font-bold text-slate-200 hover:bg-slate-700 hover:border-cyan-500/50 transition-all duration-200 focus:ring-2 focus:ring-cyan-500 focus:outline-none"
+        className="w-full sm:w-60 flex justify-between items-center px-4 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-cyan-500/50 transition-all duration-200 focus:ring-2 focus:ring-cyan-500 focus:outline-none"
       >
         <span className="truncate mr-2">{currentLabel}</span>
         <svg
@@ -67,7 +67,7 @@ const SortSelector: React.FC<SortSelectorProps> = ({ activeSort, onSortChange, l
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-full sm:w-64 bg-slate-800 border border-slate-600 rounded-lg shadow-xl z-50 max-h-80 overflow-y-auto custom-scrollbar animate-fadeIn">
+        <div className="absolute right-0 mt-2 w-full sm:w-64 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg shadow-xl z-50 max-h-80 overflow-y-auto custom-scrollbar animate-fadeIn">
           <div className="py-1">
             {visibleOptions.map((option) => (
               <button
@@ -78,8 +78,8 @@ const SortSelector: React.FC<SortSelectorProps> = ({ activeSort, onSortChange, l
                 }}
                 className={`w-full text-left px-4 py-2 ${MOBILE_CLASSES.filter.button} transition-colors duration-150 ${
                   activeSort === option.id
-                    ? 'bg-cyan-900/50 text-cyan-400 border-l-4 border-cyan-500'
-                    : 'text-slate-300 hover:bg-slate-700 hover:text-white'
+                    ? 'bg-cyan-50 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-400 border-l-4 border-cyan-500'
+                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {option.label}

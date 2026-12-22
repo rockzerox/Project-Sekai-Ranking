@@ -371,7 +371,7 @@ const ResourceEstimatorView: React.FC = () => {
                                         <span className="font-bold text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">Live Bonus 組合</span>
                                         <span className="text-[10px] font-mono text-slate-400 mt-1">缺口: {result.finalPotions} ⚡</span>
                                     </div>
-                                    <p className="mt-4 text-[10px] text-slate-400 font-bold text-center leading-relaxed opacity-80">{UI_TEXT.resourceEstimator.result.disclaimer}</p>
+                                    <p className="mt-4 text-[10px] text-slate-400 font-bold text-center leading-relaxed dark:opacity-80">{UI_TEXT.resourceEstimator.result.disclaimer}</p>
                                 </div>
                             </div>
                         </div>

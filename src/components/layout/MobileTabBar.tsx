@@ -100,7 +100,7 @@ const SubMenuPanel: React.FC<{
 
                                 {/* Icon */}
                                 <div
-                                    className="flex-shrink-0 transition-colors"
+                                    className="ink flex-shrink-0 transition-colors"
                                     style={{ color: isActive ? item.charColor : undefined }}
                                 >
                                     {item.icon}
@@ -116,7 +116,7 @@ const SubMenuPanel: React.FC<{
 
                                 {/* Active check */}
                                 {isActive && (
-                                    <svg className="w-4 h-4 ml-auto flex-shrink-0" style={{ color: item.charColor }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg className="ink w-4 h-4 ml-auto flex-shrink-0" style={{ color: item.charColor }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                                     </svg>
                                 )}
@@ -186,7 +186,7 @@ const MobileTabBar: React.FC<MobileTabBarProps> = ({ currentView, setCurrentView
 
                             {/* Icon */}
                             <span
-                                className={`transition-colors duration-200 ${!(isGroupActive || isOpen) ? 'text-slate-400 dark:text-slate-500' : ''}`}
+                                className={`ink transition-colors duration-200 ${!(isGroupActive || isOpen) ? 'text-slate-400 dark:text-slate-500' : ''}`}
                                 style={{ color: (isGroupActive || isOpen) ? group.color : undefined }}
                             >
                                 {TAB_ICONS[categoryKey]}
@@ -194,7 +194,7 @@ const MobileTabBar: React.FC<MobileTabBarProps> = ({ currentView, setCurrentView
 
                             {/* Label */}
                             <span
-                                className={`text-[10px] font-black tracking-tight transition-colors duration-200 ${!(isGroupActive || isOpen) ? 'text-slate-400 dark:text-slate-500' : ''}`}
+                                className={`ink text-[10px] font-black tracking-tight transition-colors duration-200 ${!(isGroupActive || isOpen) ? 'text-slate-400 dark:text-slate-500' : ''}`}
                                 style={{ color: (isGroupActive || isOpen) ? group.color : undefined }}
                             >
                                 {shortLabel}

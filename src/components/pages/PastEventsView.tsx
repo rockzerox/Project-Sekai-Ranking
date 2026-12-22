@@ -220,7 +220,7 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
                             
                             <div className="flex flex-col mb-1">
                                 {eventLogoUrl && <img {...LAZY_IMG} {...EVENT_LOGO_SIZE} src={eventLogoUrl} alt="Logo" className="h-auto object-contain my-2 rounded-md w-[calc(6rem*61/26)] aspect-[61/26] self-start max-w-full" onError={(e) => e.currentTarget.style.display = 'none'} />}
-                                <h3 className={`text-lg font-bold transition-colors line-clamp-2 leading-snug`} style={{ color: eventColor || undefined }}>{event.name}</h3>
+                                <h3 className={`ink text-lg font-bold transition-colors line-clamp-2 leading-snug`} style={{ color: eventColor || undefined }}>{event.name}</h3>
                             </div>
                             
                             {/* Banner 區塊：World Link 時直接隱藏，並改為 [角色名][角色頭像] 順序 */}
@@ -228,7 +228,7 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
                                 <div className="flex items-center gap-2 mb-3 mt-2 h-7">
                                     <span className="text-xs text-slate-400 font-bold whitespace-nowrap">{UI_TEXT.pastEvents.labels.banner}</span>
                                     <div className="flex items-center gap-1.5 overflow-hidden">
-                                        <span className="text-xs font-black truncate" style={{ color: bannerChar?.color || 'inherit' }}>
+                                        <span className="ink text-xs font-black truncate" style={{ color: bannerChar?.color || 'inherit' }}>
                                             {bannerName}
                                         </span>
                                         {bannerImg && (

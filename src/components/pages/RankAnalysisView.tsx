@@ -189,7 +189,7 @@ const RankAnalysisView: React.FC = () => {
                 <td className={`px-3 py-2 font-black text-center ${rankClass}`}>{rankDisplay}</td>
                 <td className="px-3 py-2">
                     <div className="flex items-center gap-2">
-                        <div className="font-medium truncate max-w-[140px] sm:max-w-[200px]" style={{ color: getEventColor(stat.eventId) || undefined }}>{stat.eventName}</div>
+                        <div className="ink font-medium truncate max-w-[140px] sm:max-w-[200px]" style={{ color: getEventColor(stat.eventId) || undefined }}>{stat.eventName}</div>
                     </div>
                     <div className="text-xs text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
                         <span className="font-mono font-bold text-slate-400">第 {stat.eventId} 期</span>

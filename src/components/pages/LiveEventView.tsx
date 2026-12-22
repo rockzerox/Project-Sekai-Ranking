@@ -114,7 +114,7 @@ const LiveEventView: React.FC = () => {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                             d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <p className="text-white font-bold mb-1">章節結算中</p>
+                    <p className="text-slate-900 dark:text-white font-bold mb-1">章節結算中</p>
                     <p className="text-slate-400 text-sm mb-4">正在統計此章節最終排名</p>
                     <CountdownTimer targetDate={activeChapterTiming.rankingAnnounceAt} />
                 </div>
@@ -141,7 +141,7 @@ const LiveEventView: React.FC = () => {
                         <div className="flex-1 min-w-0">
                             {/* 第一行：活動名稱 */}
                             <h2
-                                className="font-black text-sm leading-snug line-clamp-2 mb-1"
+                                className="ink font-black text-sm leading-snug line-clamp-2 mb-1"
                                 style={{ color: (liveEventId && getEventColor(liveEventId)) || '#06b6d4' }}
                             >
                                 {eventName}
@@ -187,7 +187,7 @@ const LiveEventView: React.FC = () => {
                                 />
                             )}
                             <h2
-                                className="[grid-area:title] text-xl sm:text-2xl font-bold leading-tight break-words text-center lg:text-left self-end"
+                                className="ink [grid-area:title] text-xl sm:text-2xl font-bold leading-tight break-words text-center lg:text-left self-end"
                                 style={{ color: (liveEventId && getEventColor(liveEventId)) || '#06b6d4' }}
                             >
                                 {eventName}

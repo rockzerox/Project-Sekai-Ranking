@@ -29,7 +29,7 @@ const WorldLinkTabs: React.FC<WorldLinkTabsProps> = ({
                 className={`px-3 py-1 text-xs font-bold rounded-full transition-all whitespace-nowrap border flex-shrink-0 ${
                     activeChapter === 'all'
                         ? 'bg-slate-700 text-white border-transparent shadow-md'
-                        : 'bg-transparent text-slate-50 dark:text-slate-400 border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700'
+                        : 'bg-transparent text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700'
                 }`}
             >
                 總榜<span className="hidden sm:inline"> (Total)</span>
@@ -59,8 +59,8 @@ const WorldLinkTabs: React.FC<WorldLinkTabsProps> = ({
                                 isDisabled
                                     ? 'opacity-30 grayscale cursor-not-allowed bg-transparent text-slate-400 border-slate-600'
                                     : isActive
-                                        ? 'text-white border-transparent shadow-md'
-                                        : 'bg-transparent text-slate-50 dark:text-slate-400 border-slate-300 dark:border-slate-600 hover:opacity-80'
+                                        ? 'shade text-white border-transparent shadow-md'
+                                        : 'bg-transparent text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-600 hover:opacity-80'
                             }`}
                             style={{ 
                                 backgroundColor: isActive ? (char?.color || '#999') : 'transparent',

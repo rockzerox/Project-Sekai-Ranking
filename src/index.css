@@ -1,4 +1,11 @@
 /* 自訂規則放在 Tailwind 之前：同權重時由 utility class 覆蓋 */
+/* 瀏覽器原生控制項與捲軸跟著主題 */
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+/* 角色色、團體色的文字：淺色底上壓暗才看得清楚 */
+html:not(.dark) .ink { filter: brightness(0.45); }
+/* 角色色底配白字：淺色下把底色壓暗 */
+html:not(.dark) .shade { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)); }
 body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 @media (max-width: 640px) { html { font-size: 14px; } }
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -9,7 +16,42 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); }
 .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 2px; }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
+html:not(.dark) .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.05); }
+html:not(.dark) .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.2); }
+html:not(.dark) .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.3); }
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * 淺色主題的可讀性。選擇器都限定在沒有 .dark 時，深色主題不受影響。
+ * 文字用的淺色階在白底上太淡，統一加深；:where() 保持低權重，hover 等變體仍可覆蓋。
+ * 淺色下刻意保持深色的區塊加上 .on-dark 即不套用。
+ */
+:where(html:not(.dark)) :is(.text-slate-300, .text-slate-400):not(:where(.on-dark *)) { color: #526077; }
+:where(html:not(.dark)) .text-slate-500:not(:where(.on-dark *)) { color: #475569; }
+:where(html:not(.dark)) :is(.text-cyan-400, .text-cyan-500, .text-cyan-600):not(:where(.on-dark *)) { color: #0e7490; }
+:where(html:not(.dark)) :is(.text-teal-500, .text-teal-600):not(:where(.on-dark *)) { color: #0f766e; }
+:where(html:not(.dark)) :is(.text-emerald-400, .text-emerald-500, .text-emerald-600):not(:where(.on-dark *)) { color: #047857; }
+:where(html:not(.dark)) :is(.text-blue-400, .text-blue-500, .text-blue-600):not(:where(.on-dark *)) { color: #1d4ed8; }
+:where(html:not(.dark)) :is(.text-purple-400, .text-purple-500, .text-purple-600):not(:where(.on-dark *)) { color: #7e22ce; }
+:where(html:not(.dark)) .text-fuchsia-600:not(:where(.on-dark *)) { color: #a21caf; }
+:where(html:not(.dark)) :is(.text-pink-400, .text-pink-500, .text-pink-600):not(:where(.on-dark *)) { color: #be185d; }
+:where(html:not(.dark)) :is(.text-rose-500, .text-rose-600):not(:where(.on-dark *)) { color: #be123c; }
+:where(html:not(.dark)) :is(.text-orange-500, .text-orange-600):not(:where(.on-dark *)) { color: #c2410c; }
+:where(html:not(.dark)) :is(.text-amber-400, .text-amber-500, .text-amber-600):not(:where(.on-dark *)) { color: #a14b09; }
+:where(html:not(.dark)) :is(.text-yellow-500, .text-yellow-600):not(:where(.on-dark *)) { color: #854d0e; }
+:where(html:not(.dark)) .text-lime-600:not(:where(.on-dark *)) { color: #3f6212; }
+
+/* 白字配淺色底的徽章與按鈕：底色加深 */
+html:not(.dark) .text-white:is(.bg-slate-400, .bg-slate-500) { background-color: #475569; }
+html:not(.dark) .text-white:is(.bg-blue-400, .bg-blue-500) { background-color: #1d4ed8; }
+html:not(.dark) .text-white:is(.bg-purple-400, .bg-purple-500) { background-color: #7e22ce; }
+html:not(.dark) .text-white:is(.bg-pink-400, .bg-pink-500) { background-color: #be185d; }
+html:not(.dark) .text-white.bg-teal-400 { background-color: #0f766e; }
+html:not(.dark) .text-white.bg-green-500 { background-color: #15803d; }
+html:not(.dark) .text-white.bg-orange-500 { background-color: #c2410c; }
+
+/* 半透明色條上有文字：改疊白色，讓文字維持不透明 */
+html:not(.dark) .tint { opacity: 1 !important; background-image: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.6)); }

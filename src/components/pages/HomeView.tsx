@@ -92,7 +92,7 @@ const HomeView: React.FC<HomeViewProps> = ({ setCurrentView }) => {
             <div className="absolute top-2 right-4 z-40">
                 <button
                     onClick={() => setViewStyle('sekai')}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900/60 dark:bg-slate-900/90 text-[11px] font-bold text-slate-300 dark:text-slate-300 rounded-full border border-slate-700/60 hover:bg-slate-800 transition-colors shadow-lg backdrop-blur-md"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-white/90 dark:bg-slate-900/90 text-[11px] font-bold text-slate-700 dark:text-slate-300 rounded-full border border-slate-300 dark:border-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shadow-lg backdrop-blur-md"
                 >
                     <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707M12 5a7 7 0 100 14 7 7 0 000-14z" /></svg>
                     世界 Select 互動風格
@@ -128,8 +128,8 @@ const HomeView: React.FC<HomeViewProps> = ({ setCurrentView }) => {
                             {section.features.map((feature) => (
                                 <button key={feature.id} onClick={() => setCurrentView(feature.id as ViewType)} className="w-full text-left bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 transition-all duration-300 shadow-sm flex flex-col group hover:shadow-2xl hover:-translate-y-1.5 active:scale-95 min-h-[110px]" onMouseEnter={(e) => e.currentTarget.style.borderColor = `${feature.charColor}80`} onMouseLeave={(e) => e.currentTarget.style.borderColor = ''}>
                                     <div className="flex items-center gap-3 mb-2">
-                                        <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800 group-hover:bg-white dark:group-hover:bg-slate-700 transition-colors flex-shrink-0" style={{ color: feature.charColor }}>{feature.icon}</div>
-                                        <h3 className="text-lg font-black text-slate-800 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-400 leading-tight" style={{ color: feature.charColor }}>{feature.title}</h3>
+                                        <div className="ink p-2 rounded-xl bg-slate-50 dark:bg-slate-800 group-hover:bg-white dark:group-hover:bg-slate-700 transition-colors flex-shrink-0" style={{ color: feature.charColor }}>{feature.icon}</div>
+                                        <h3 className="ink text-lg font-black text-slate-800 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-400 leading-tight" style={{ color: feature.charColor }}>{feature.title}</h3>
                                     </div>
                                     <p className="text-sm text-slate-500 dark:text-slate-400 font-bold leading-relaxed px-1">{feature.description}</p>
                                 </button>

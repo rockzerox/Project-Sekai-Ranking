@@ -11,10 +11,10 @@ interface CollapsibleSectionProps {
 
 const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ title, children, isOpen, onToggle }) => {
   return (
-    <div className="bg-slate-800/50 border border-slate-700 rounded-lg overflow-hidden mb-4 transition-shadow hover:shadow-cyan-500/10">
+    <div className="bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden mb-4 transition-shadow hover:shadow-cyan-500/10">
       <div
         onClick={onToggle}
-        className={`w-full flex justify-between items-center p-4 text-left font-bold ${MOBILE_CLASSES.text.sectionTitle} text-white hover:bg-slate-700/50 transition-colors cursor-pointer`}
+        className={`w-full flex justify-between items-center p-4 text-left font-bold ${MOBILE_CLASSES.text.sectionTitle} text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors cursor-pointer`}
         aria-expanded={isOpen}
         role="button"
         tabIndex={0}
@@ -37,7 +37,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ title, children
         </svg>
       </div>
       <div className={`collapsible-content ${isOpen ? 'open' : ''}`}>
-        <div className="p-4 border-t border-slate-700">
+        <div className="p-4 border-t border-slate-200 dark:border-slate-700">
           {children}
         </div>
       </div>

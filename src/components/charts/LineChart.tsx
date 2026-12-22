@@ -16,12 +16,12 @@ interface ChartData {
 
 type ChartVariant = 'live' | 'trend' | 'highlights' | 'default';
 
-// 圖表底色在兩種主題下都是深色，除 cyan 外取較亮的色階
+// 淺色底取較深的色階，深色底除 cyan 外取較亮的色階
 const LINE_COLORS: Record<string, string> = {
-  cyan: '#06b6d4',
-  teal: '#2dd4bf',
-  indigo: '#818cf8',
-  purple: '#c084fc',
+  cyan: 'stroke-cyan-600 dark:stroke-cyan-500',
+  teal: 'stroke-teal-600 dark:stroke-teal-400',
+  indigo: 'stroke-indigo-500 dark:stroke-indigo-400',
+  purple: 'stroke-purple-600 dark:stroke-purple-400',
 };
 
 interface LineChartProps {
@@ -158,7 +158,7 @@ const LineChart: React.FC<LineChartProps> = ({
   }, [sortedData, isHighlights, points, chartMetrics]);
 
   if (!hasEnoughData || !chartMetrics) {
-    return <p className="text-slate-400 text-center py-10">Not enough data to draw a chart.</p>;
+    return <p className="text-slate-500 dark:text-slate-400 text-center py-10">Not enough data to draw a chart.</p>;
   }
 
   const { yDomainMin, yDomainMax, yRange, minRank, maxRank, getXPercent, getYPercent } = chartMetrics;
@@ -199,13 +199,13 @@ const LineChart: React.FC<LineChartProps> = ({
   const isHistoricalLineVisible = historicalLine !== undefined && historicalLine.score >= yDomainMin && historicalLine.score <= yDomainMax;
 
   return (
-    <div className="bg-slate-900/70 p-4 pb-12 rounded-lg w-full border border-slate-800">
+    <div className="bg-white dark:bg-slate-900/70 p-4 pb-12 rounded-lg w-full border border-slate-200 dark:border-slate-800">
       <div className={`${containerHeightClass} w-full relative transition-all duration-300`}>
-            <div className="absolute -top-3 left-12 md:left-16 text-[10px] md:text-sm text-cyan-400 font-bold uppercase tracking-wider">
+            <div className="absolute -top-3 left-12 md:left-16 text-[10px] md:text-sm text-cyan-700 dark:text-cyan-400 font-bold uppercase tracking-wider">
                 {yAxisLabel}
             </div>
 
-            <div className="absolute left-0 top-0 bottom-0 w-12 md:w-16 flex flex-col justify-between text-[10px] md:text-xs text-slate-500 font-mono py-2 pointer-events-none">
+            <div className="absolute left-0 top-0 bottom-0 w-12 md:w-16 flex flex-col justify-between text-[10px] md:text-xs text-slate-600 dark:text-slate-500 font-mono py-2 pointer-events-none">
                  {yGridLines.slice().reverse().map((grid, i) => (
                      <span key={i} className="truncate text-right pr-2 -mt-2">{grid.label}</span>
                  ))}
@@ -224,14 +224,14 @@ const LineChart: React.FC<LineChartProps> = ({
                     )}
 
                     {yGridLines.map((grid, i) => (
-                        <line key={`h-${i}`} x1="0" y1={grid.y} x2="100" y2={grid.y} stroke="#475569" strokeWidth="0.5" vectorEffect="non-scaling-stroke" strokeOpacity="0.6" />
+                        <line key={`h-${i}`} x1="0" y1={grid.y} x2="100" y2={grid.y} className="stroke-slate-200 dark:stroke-slate-600" strokeWidth="0.5" vectorEffect="non-scaling-stroke" strokeOpacity="0.6" />
                     ))}
 
                     {isHighlights && (
                         <line x1="50" y1="0" x2="50" y2="100" stroke="#94a3b8" strokeWidth="1" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" opacity="0.5" />
                     )}
                     
-                    <path d={pathD} fill="none" stroke={hasFiltering ? "#94a3b8" : LINE_COLORS[lineColor] ?? LINE_COLORS.cyan} strokeWidth={isTrend ? 1.5 : 2} vectorEffect="non-scaling-stroke" strokeOpacity={hasFiltering ? 0.4 : 1} className="drop-shadow-sm transition-all duration-300" strokeDasharray="none" />
+                    <path d={pathD} fill="none" strokeWidth={isTrend ? 1.5 : 2} vectorEffect="non-scaling-stroke" strokeOpacity={hasFiltering ? 0.4 : 1} className={`drop-shadow-sm transition-all duration-300 ${hasFiltering ? 'stroke-slate-400' : LINE_COLORS[lineColor] ?? LINE_COLORS.cyan}`} strokeDasharray="none" />
 
                     {meanValue !== undefined && (
                         <line x1="0" y1={getYPercent(meanValue)} x2="100" y2={getYPercent(meanValue)} stroke="#a855f7" strokeWidth="1.5" strokeDasharray="5 3" vectorEffect="non-scaling-stroke" />
@@ -277,8 +277,8 @@ const LineChart: React.FC<LineChartProps> = ({
 
                     const renderTooltipContent = () => (
                         <div className={`flex flex-col gap-1 ${isMobile ? 'w-[180px]' : 'w-56'}`}>
-                            <div className="flex justify-between items-center border-b border-slate-700/50 pb-1 mb-0.5">
-                                <span className="text-[10px] font-mono text-cyan-400 font-black">
+                            <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-700/50 pb-1 mb-0.5">
+                                <span className="text-[10px] font-mono text-cyan-700 dark:text-cyan-400 font-black">
                                     {isTrend ? `第 ${point.rank} 期` : `Rank ${point.rank}`}
                                 </span>
                             </div>
@@ -287,22 +287,22 @@ const LineChart: React.FC<LineChartProps> = ({
                                 {(() => {
                                     if (isTrend && eventLogoUrl) {
                                         return (
-                                            <img src={eventLogoUrl} alt="event logo" className="w-2/3 h-auto object-contain rounded-sm bg-white/5" onError={(e) => e.currentTarget.style.display = 'none'} />
+                                            <img src={eventLogoUrl} alt="event logo" className="w-2/3 h-auto object-contain rounded-sm bg-slate-100 dark:bg-white/5" onError={(e) => e.currentTarget.style.display = 'none'} />
                                         );
                                     }
                                     const charId = point.captainCharacterId;
                                     return charId ? (
-                                        <img src={getAssetUrl(charId.toString(), 'character')} alt="captain" className="w-8 h-8 rounded-full border border-slate-600 object-cover" />
+                                        <img src={getAssetUrl(charId.toString(), 'character')} alt="captain" className="w-8 h-8 rounded-full border border-slate-300 dark:border-slate-600 object-cover" />
                                     ) : null;
                                 })()}
-                                <div className={`font-bold text-xs leading-tight ${isTrend ? 'text-center w-full' : 'truncate'}`} style={{ color: point.pointColor || 'inherit' }}>
+                                <div className={`ink font-bold text-xs leading-tight ${isTrend ? 'text-center w-full' : 'truncate'}`} style={{ color: point.pointColor || 'inherit' }}>
                                     {point.label.replace(/^#\d+\s/, '')}
                                 </div>
                             </div>
                             
-                            <div className="flex justify-between items-center bg-black/30 px-2 py-1 rounded border border-white/5">
-                                <span className="text-[9px] text-slate-400 font-bold uppercase">分數</span>
-                                <span className="text-xs font-mono font-black text-white">
+                            <div className="flex justify-between items-center bg-slate-100 dark:bg-black/30 px-2 py-1 rounded border border-slate-200 dark:border-white/5">
+                                <span className="text-[9px] text-slate-600 dark:text-slate-400 font-bold uppercase">分數</span>
+                                <span className="text-xs font-mono font-black text-slate-900 dark:text-white">
                                     {valueFormatter(point.value)}
                                 </span>
                             </div>
@@ -312,7 +312,7 @@ const LineChart: React.FC<LineChartProps> = ({
                     return (
                         <div 
                             key={`hit-${index}`} 
-                            className="absolute w-4 h-4 -ml-[8px] -mt-[8px] rounded-full cursor-pointer z-20 hover:bg-white/10" 
+                            className="absolute w-4 h-4 -ml-[8px] -mt-[8px] rounded-full cursor-pointer z-20 hover:bg-slate-900/10 dark:hover:bg-white/10" 
                             style={{ left: `${point.x}%`, top: `${point.y}%` }}
                             onMouseEnter={(e) => {
                                 tooltipRef.current?.show(e.clientX, e.clientY, renderTooltipContent());
@@ -333,20 +333,20 @@ const LineChart: React.FC<LineChartProps> = ({
                      const x = getXPercent(rank);
                      if (isMobile && isHighlights && ![100, 1000, 10000].includes(rank)) return null;
                      return (
-                        <div key={`xl-${i}`} className="absolute top-1 transform -translate-x-1/2 text-[10px] md:text-xs text-slate-500 font-mono" style={{ left: `${x}%` }}>
+                        <div key={`xl-${i}`} className="absolute top-1 transform -translate-x-1/2 text-[10px] md:text-xs text-slate-600 dark:text-slate-500 font-mono" style={{ left: `${x}%` }}>
                             {rank >= 1000 ? `${rank/1000}k` : rank}
                         </div>
                      );
                  })}
                  
                  {isTrend && yearTicks.map((tick, i) => (
-                     <div key={`year-${i}`} className="absolute top-5 transform -translate-x-1/2 text-[10px] md:text-xs text-slate-400 font-bold border-l border-slate-700 pl-1" style={{ left: `${tick.x}%` }}>
+                     <div key={`year-${i}`} className="absolute top-5 transform -translate-x-1/2 text-[10px] md:text-xs text-slate-600 dark:text-slate-400 font-bold border-l border-slate-300 dark:border-slate-700 pl-1" style={{ left: `${tick.x}%` }}>
                          {tick.year}
                      </div>
                  ))}
             </div>
 
-             <div className="absolute bottom-0 right-4 text-[10px] md:text-sm text-slate-400 font-bold uppercase tracking-wider transform translate-y-full mt-1">
+             <div className="absolute bottom-0 right-4 text-[10px] md:text-sm text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider transform translate-y-full mt-1">
                 {xAxisLabel}
             </div>
       </div>

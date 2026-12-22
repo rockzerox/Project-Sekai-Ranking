@@ -38,8 +38,8 @@ const Pagination: React.FC<PaginationProps> = ({
         onClick={() => onPageChange(i)}
         className={`px-3 py-1.5 text-xs font-bold rounded-md transition-colors duration-200 border border-transparent ${
           currentPage === i
-            ? 'bg-cyan-500 text-white shadow-md'
-            : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+            ? 'bg-cyan-700 dark:bg-cyan-500 text-white shadow-md'
+            : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'
         }`}
       >
         {`${startItem}-${endItem}`}
@@ -63,10 +63,10 @@ const Pagination: React.FC<PaginationProps> = ({
           disabled={isHighlightsDisabled}
           className={`px-3 py-1.5 text-xs font-bold rounded-md transition-all duration-200 flex items-center gap-1 border ${
             currentPage === 'highlights'
-              ? 'bg-pink-500 text-white shadow-md shadow-pink-500/20 border-transparent'
+              ? 'bg-pink-600 dark:bg-pink-500 text-white shadow-md shadow-pink-500/20 border-transparent'
               : isHighlightsDisabled
-                ? 'bg-slate-800 text-slate-600 cursor-not-allowed border-slate-700'
-                : 'bg-slate-700 text-pink-300 border-pink-500/30 hover:bg-pink-900/30 hover:border-pink-500'
+                ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed border-slate-200 dark:border-slate-700'
+                : 'bg-white dark:bg-slate-700 text-pink-700 dark:text-pink-300 border-pink-500/30 hover:bg-pink-50 dark:hover:bg-pink-900/30 hover:border-pink-500'
           }`}
           title={isHighlightsDisabled ? "僅在總分或日均排序時可用" : "查看特定排名分數線"}
         >

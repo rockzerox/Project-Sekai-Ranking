@@ -85,7 +85,7 @@ const SongCard: React.FC<SongCardProps> = ({
                 <div className="flex items-center gap-2 min-w-0">
                     {unitLogo && <img {...LAZY_IMG} src={unitLogo} alt={unitLabel} className="w-5 h-5 object-contain" />}
                     <span 
-                        className="truncate font-medium" 
+                        className="ink truncate font-medium" 
                         style={{ color: UNIT_MASTER[unit]?.color || 'inherit' }}
                         title={unitLabel}
                     >
@@ -111,7 +111,7 @@ const SongCard: React.FC<SongCardProps> = ({
                     )}
                     {banner !== '-' && (
                         <span 
-                            className="truncate font-medium"
+                            className="ink truncate font-medium"
                             style={{ color: bannerChar?.color || 'inherit' }}
                         >
                             {bannerChar?.name}

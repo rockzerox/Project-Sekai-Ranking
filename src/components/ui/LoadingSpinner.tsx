@@ -22,7 +22,7 @@ const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   label = '載入中...',
   stacked = false,
   className = 'py-20',
-  labelClassName = 'text-slate-300 text-lg',
+  labelClassName = 'text-slate-600 dark:text-slate-300 text-lg',
 }) => {
   return (
     <div className={`flex justify-center items-center ${stacked ? 'flex-col gap-3' : 'gap-4'} ${className}`}>

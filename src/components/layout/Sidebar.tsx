@@ -120,7 +120,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                         title={isCollapsed ? item.label : undefined}
                       >
                         <div 
-                          className="flex-shrink-0 transition-transform group-hover:scale-110" 
+                          className="ink flex-shrink-0 transition-transform group-hover:scale-110" 
                           style={{ color: currentView === item.id ? item.charColor : 'inherit' }}
                         >
                           {item.icon}

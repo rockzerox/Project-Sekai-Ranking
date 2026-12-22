@@ -264,7 +264,7 @@ const ChartAnalysis: React.FC<ChartAnalysisProps> = ({
     <div className="space-y-4">
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 w-full lg:w-auto">
-          <h3 className="font-semibold text-slate-200 whitespace-nowrap">{title}</h3>
+          <h3 className="font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">{title}</h3>
 
           {/* ── Top100 Live Stats ── */}
           {!isHighlights && isLiveCondition && showScoreStats && remainingSafeSlots !== undefined && (
@@ -363,16 +363,16 @@ const ChartAnalysis: React.FC<ChartAnalysisProps> = ({
                 <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-white/20 shadow-sm"
                   style={{ backgroundColor: `${activeCharColor}20`, borderColor: `${activeCharColor}40`, color: activeCharColor }}
                   title="上一輪同一角色的對應名次分數">
-                  <span className="text-[10px] sm:text-xs font-bold whitespace-nowrap">📊 上輪 T{selectedHighlightRank}:</span>
-                  <span className="text-xs sm:text-sm font-mono font-black">{valueFormatter(prevRoundScores[`top${selectedHighlightRank}` as keyof typeof prevRoundScores] || 0)}</span>
+                  <span className="ink text-[10px] sm:text-xs font-bold whitespace-nowrap">📊 上輪 T{selectedHighlightRank}:</span>
+                  <span className="ink text-xs sm:text-sm font-mono font-black">{valueFormatter(prevRoundScores[`top${selectedHighlightRank}` as keyof typeof prevRoundScores] || 0)}</span>
                 </div>
               ) : (
                 <>
                   {[{ key: 'top1', label: '📊 上輪 T1' }, { key: 'top10', label: 'T10' }, { key: 'top100', label: 'T100' }].map(({ key, label }) => (
                     <div key={key} className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-white/20 shadow-sm"
                       style={{ backgroundColor: `${activeCharColor}20`, borderColor: `${activeCharColor}40`, color: activeCharColor }}>
-                      <span className="text-[10px] sm:text-xs font-bold whitespace-nowrap">{label}:</span>
-                      <span className="text-xs sm:text-sm font-mono font-black">{valueFormatter(prevRoundScores[key as keyof typeof prevRoundScores] || 0)}</span>
+                      <span className="ink text-[10px] sm:text-xs font-bold whitespace-nowrap">{label}:</span>
+                      <span className="ink text-xs sm:text-sm font-mono font-black">{valueFormatter(prevRoundScores[key as keyof typeof prevRoundScores] || 0)}</span>
                     </div>
                   ))}
                 </>

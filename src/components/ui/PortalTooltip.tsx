@@ -53,7 +53,7 @@ export const PortalTooltip = forwardRef<TooltipHandle, PortalTooltipProps>(({ cl
     return ReactDOM.createPortal(
         <div
             ref={tooltipRef}
-            className={`fixed z-[9999] pointer-events-none transition-opacity duration-150 bg-slate-900/95 text-white p-3 rounded-xl shadow-2xl border border-slate-700 backdrop-blur-md ${className}`}
+            className={`fixed z-[9999] pointer-events-none transition-opacity duration-150 bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-white p-3 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 backdrop-blur-md ${className}`}
             style={tooltipStyle}
         >
             {content}

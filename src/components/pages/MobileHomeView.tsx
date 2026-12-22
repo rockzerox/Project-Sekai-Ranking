@@ -180,7 +180,7 @@ const MobileHomeView: React.FC = () => {
                 <div className="px-4 pt-3 pb-4 flex flex-col items-center gap-2 text-center">
                     {/* 活動名稱 */}
                     <h2
-                        className="font-black text-base leading-snug line-clamp-2"
+                        className="ink font-black text-base leading-snug line-clamp-2"
                         style={{ color: eventColor }}
                     >
                         {isLoading ? '載入中...' : (eventName || '暫無活動')}
@@ -231,7 +231,7 @@ const MobileHomeView: React.FC = () => {
                             onClick={() => setActiveTab('thresholds')}
                             className={`pb-1.5 text-xs font-black uppercase tracking-widest transition-all border-b-2 ${
                                 activeTab === 'thresholds'
-                                    ? 'border-cyan-500 dark:text-white'
+                                    ? 'border-cyan-500 text-slate-900 dark:text-white'
                                     : 'border-transparent text-slate-400 dark:text-slate-500'
                             }`}
                         >
@@ -241,7 +241,7 @@ const MobileHomeView: React.FC = () => {
                             onClick={() => setActiveTab('leaders')}
                             className={`pb-1.5 text-xs font-black uppercase tracking-widest transition-all border-b-2 ${
                                 activeTab === 'leaders'
-                                    ? 'border-cyan-500 dark:text-white'
+                                    ? 'border-cyan-500 text-slate-900 dark:text-white'
                                     : 'border-transparent text-slate-400 dark:text-slate-500'
                             }`}
                         >
@@ -289,13 +289,13 @@ const MobileHomeView: React.FC = () => {
                                     {prevRoundScores && activeCharColor && prevRoundScores[`top${rank}` as keyof typeof prevRoundScores] !== undefined && (
                                         <div className="flex flex-col items-end justify-center border-l border-slate-100 dark:border-slate-700 pl-3 w-[90px] flex-shrink-0">
                                             <span 
-                                                className="text-[9px] font-black uppercase tracking-widest opacity-80 mb-0.5"
+                                                className="ink text-[9px] font-black uppercase tracking-widest opacity-80 mb-0.5"
                                                 style={{ color: activeCharColor }}
                                             >
                                                 上輪 {label}
                                             </span>
                                             <span 
-                                                className="text-sm font-mono font-black"
+                                                className="ink text-sm font-mono font-black"
                                                 style={{ color: activeCharColor }}
                                             >
                                                 {prevRoundScores[`top${rank}` as keyof typeof prevRoundScores] > 0 
@@ -334,12 +334,12 @@ const MobileHomeView: React.FC = () => {
                                             <img
                                                 src={avatar}
                                                 alt={item.name}
-                                                className="w-7 h-7 rounded-full object-cover border-2 bg-slate-800"
+                                                className="w-7 h-7 rounded-full object-cover border-2 bg-slate-200 dark:bg-slate-800"
                                                 style={{ borderColor: item.color, boxShadow: `0 0 5px ${item.color}50` }}
                                             />
                                         ) : (
                                             <div 
-                                                className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center text-[10px] font-bold border-2 text-white"
+                                                className="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-[10px] font-bold border-2 text-slate-700 dark:text-white"
                                                 style={{ borderColor: item.color }}
                                             >
                                                 ?
@@ -349,7 +349,7 @@ const MobileHomeView: React.FC = () => {
                                     
                                     {/* 角色名字 - 套用角色色 */}
                                     <div className="min-w-0 flex items-center">
-                                        <span className="font-bold text-sm truncate" style={{ color: item.color }}>
+                                        <span className="ink font-bold text-sm truncate" style={{ color: item.color }}>
                                             {item.name}
                                         </span>
                                     </div>

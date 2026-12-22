@@ -308,7 +308,7 @@ const MySekaiMiningView: React.FC = () => {
             </div>
 
             {/* Global Settings */}
-            <div className="bg-slate-800 dark:bg-slate-900 rounded-2xl p-6 shadow-lg mb-6 border border-slate-700 overflow-hidden">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-lg mb-6 border border-slate-200 dark:border-slate-700 overflow-hidden">
                 <h3 className="text-slate-400 text-xs font-black uppercase tracking-widest mb-4 flex items-center gap-2">
                     <div className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></div>
                     {UI_TEXT.mySekaiMining.title} / Global Settings
@@ -335,11 +335,11 @@ const MySekaiMiningView: React.FC = () => {
                     
                     {/* Real-time Base Pt Display */}
                     <div className="lg:col-span-2 flex gap-4">
-                        <div className="flex-1 bg-black/20 rounded-xl p-3 border border-white/10 flex flex-col items-center justify-center">
+                        <div className="flex-1 bg-slate-50 dark:bg-black/20 rounded-xl p-3 border border-slate-200 dark:border-white/10 flex flex-col items-center justify-center">
                             <span className="text-[10px] text-slate-400 font-black uppercase">{UI_TEXT.mySekaiMining.globalSettings.basePt}</span>
                             <span className="text-2xl font-mono font-black text-cyan-400">{base}</span>
                         </div>
-                        <div className="flex-1 bg-black/20 rounded-xl p-3 border border-white/10 flex flex-col items-center justify-center">
+                        <div className="flex-1 bg-slate-50 dark:bg-black/20 rounded-xl p-3 border border-slate-200 dark:border-white/10 flex flex-col items-center justify-center">
                             <span className="text-[10px] text-slate-400 font-black uppercase">{UI_TEXT.mySekaiMining.globalSettings.tier}</span>
                             <span className="text-2xl font-mono font-black text-emerald-400">Tier {tier}</span>
                         </div>

@@ -136,7 +136,7 @@ const PlayerAnalysisView: React.FC = () => {
                                 return (
                                     <span 
                                         key={unit} 
-                                        className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-sm font-bold whitespace-nowrap text-white shadow-sm overflow-hidden"
+                                        className="shade inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-sm font-bold whitespace-nowrap text-white shadow-sm overflow-hidden"
                                         style={{ backgroundColor: bgColor }}
                                         title={`${unitConfig?.name || unit}: ${count} 次`}
                                     >
@@ -203,7 +203,7 @@ const PlayerAnalysisView: React.FC = () => {
                     title={
                         <div className="flex items-baseline gap-2">
                             <span>{UI_TEXT.playerAnalysis.tableTop100.title}</span>
-                            <span className="text-xs font-normal opacity-80">(共 {uniquePlayersCount.toLocaleString()} 人)</span>
+                            <span className="text-xs font-normal dark:opacity-80">(共 {uniquePlayersCount.toLocaleString()} 人)</span>
                         </div>
                     }
                     subtitle={UI_TEXT.playerAnalysis.tableTop100.subtitle}
@@ -223,12 +223,12 @@ const PlayerAnalysisView: React.FC = () => {
                     title={
                         <div className="flex items-center gap-2">
                             <span>{UI_TEXT.playerAnalysis.tableSpecific.title}</span>
-                            <span className="text-xs font-normal opacity-80">(共 {uniqueSpecificRankCount.toLocaleString()} 人)</span>
+                            <span className="text-xs font-normal dark:opacity-80">(共 {uniqueSpecificRankCount.toLocaleString()} 人)</span>
                         </div>
                     }
                     headerAction={
                         <div className="flex items-center gap-2 bg-white/20 dark:bg-black/20 p-1 rounded">
-                            <span className="text-[10px] text-white font-bold pl-1">Rank:</span>
+                            <span className="text-[10px] text-slate-700 dark:text-white font-bold pl-1">Rank:</span>
                             <Select
                                 value={selectedSpecificRank}
                                 onChange={(val) => setSelectedSpecificRank(Number(val))}

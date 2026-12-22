@@ -59,10 +59,10 @@ const HorizontalBarChart: React.FC<{
                 const charImg = getAssetUrl(char.charId, 'character');
                 return (
                     <div key={`${char.eventId}-${char.charId}`} className="flex items-center text-xs sm:text-sm group relative">
-                        <div className="hidden sm:block w-24 flex-shrink-0 text-right pr-3 truncate font-bold" style={{ color: char.color }}>{char.charName}</div>
-                        <div className="absolute left-0 -top-6 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 dark:bg-slate-800/90 px-2 py-1 rounded text-xs font-bold shadow-md z-30 pointer-events-none" style={{ color: char.color }}>{char.charName}</div>
+                        <div className="ink hidden sm:block w-24 flex-shrink-0 text-right pr-3 truncate font-bold" style={{ color: char.color }}>{char.charName}</div>
+                        <div className="ink absolute left-0 -top-6 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 dark:bg-slate-800/90 px-2 py-1 rounded text-xs font-bold shadow-md z-30 pointer-events-none" style={{ color: char.color }}>{char.charName}</div>
                         <div className={`flex-1 ${barH} bg-slate-200 dark:bg-slate-700/50 rounded-r relative flex items-center overflow-visible`}>
-                            <div className={`h-full rounded-r transition-all duration-500 ease-out flex items-center justify-end px-1`} style={{ width: `${percentage}%`, backgroundColor: char.color, opacity: 0.85 }}></div>
+                            <div className={`tint h-full rounded-r transition-all duration-500 ease-out flex items-center justify-end px-1`} style={{ width: `${percentage}%`, backgroundColor: char.color, opacity: 0.85 }}></div>
                             <span className={`absolute left-1.5 text-slate-700 dark:text-white font-mono drop-shadow-md font-bold z-10 pointer-events-none ${valSz}`}>{val.toLocaleString()}</span>
                             {charImg && <img {...LAZY_IMG} src={charImg} alt={char.charName} className={`absolute ${imgSz} rounded-full border border-slate-200 dark:border-slate-600 object-cover z-20 transition-all duration-500 ease-out`} style={{ left: `${percentage}%`, marginLeft: '0.35rem' }} />}
                         </div>
@@ -119,10 +119,10 @@ const GlobalScoreChart: React.FC<{
                 const charImg = getAssetUrl(char.charId, 'character');
                 return (
                     <div key={`${char.eventId}-${char.charId}`} className="flex items-center text-xs sm:text-sm group relative">
-                        <div className="hidden sm:block w-24 flex-shrink-0 text-right pr-3 truncate font-bold" style={{ color: char.color }}>{char.charName}</div>
-                        <div className="absolute left-0 -top-6 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 dark:bg-slate-800/90 px-2 py-1 rounded text-xs font-bold shadow-md z-30 pointer-events-none" style={{ color: char.color }}>{char.charName}</div>
+                        <div className="ink hidden sm:block w-24 flex-shrink-0 text-right pr-3 truncate font-bold" style={{ color: char.color }}>{char.charName}</div>
+                        <div className="ink absolute left-0 -top-6 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 dark:bg-slate-800/90 px-2 py-1 rounded text-xs font-bold shadow-md z-30 pointer-events-none" style={{ color: char.color }}>{char.charName}</div>
                         <div className={`flex-1 ${barH} bg-slate-100 dark:bg-slate-800/30 rounded-r relative border-l border-slate-300 dark:border-slate-700 overflow-visible`}>
-                            <div className="absolute top-0 left-0 h-full rounded-r transition-all duration-500 ease-out flex items-center justify-end px-1" style={{ width: `${barWidth}%`, backgroundColor: char.color, opacity: 0.4 }}>
+                            <div className="tint absolute top-0 left-0 h-full rounded-r transition-all duration-500 ease-out flex items-center justify-end px-1" style={{ width: `${barWidth}%`, backgroundColor: char.color, opacity: 0.4 }}>
                                 <div className={`${valSz} text-slate-700 dark:text-white font-mono font-bold whitespace-nowrap drop-shadow-sm pointer-events-none`}>{displayMode === 'daily' ? val.toLocaleString() : `${(val / 10000).toFixed(1)}萬`}</div>
                             </div>
                             {scatterRanks.map(rank => {
@@ -229,7 +229,7 @@ const WorldLinkView: React.FC = () => {
     const renderRow = (stat: AggregatedCharStat, idx: number, value: number) => (
         <tr key={`${stat.eventId}-${stat.charId}`} className="border-b border-slate-100 dark:border-slate-700/50 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
             <td className={`px-3 py-2 font-bold ${idx < 3 ? 'text-yellow-500 dark:text-yellow-400' : 'text-slate-400 dark:text-slate-500'}`}>{idx + 1}</td>
-            <td className="px-3 py-2"><div className="flex items-center gap-2"><div className="w-2 h-8 rounded-sm flex-shrink-0" style={{ backgroundColor: stat.color }}></div><div className="min-w-0"><div className="font-bold truncate" title={stat.charName} style={{ color: stat.color }}>{stat.charName}</div><div className="text-[10px] text-slate-500 font-mono flex items-center gap-1"><span>Event #{stat.eventId}</span><span className="bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1 rounded text-[9px] font-bold">Ch.{stat.chapterOrder}</span></div></div></div></td>
+            <td className="px-3 py-2"><div className="flex items-center gap-2"><div className="w-2 h-8 rounded-sm flex-shrink-0" style={{ backgroundColor: stat.color }}></div><div className="min-w-0"><div className="ink font-bold truncate" title={stat.charName} style={{ color: stat.color }}>{stat.charName}</div><div className="text-[10px] text-slate-500 font-mono flex items-center gap-1"><span>Event #{stat.eventId}</span><span className="bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1 rounded text-[9px] font-bold">Ch.{stat.chapterOrder}</span></div></div></div></td>
             <td className="px-3 py-2 text-right font-mono text-slate-700 dark:text-white font-medium">{value.toLocaleString()}</td>
         </tr>
     );

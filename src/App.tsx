@@ -14,6 +14,7 @@ import { useRoute } from './hooks/useRoute';
 import { canShowRoute, HOME } from './utils/route';
 import { lazyPage } from './utils/lazyPage';
 import LoadingSpinner from './components/ui/LoadingSpinner';
+import { readTheme, saveTheme } from './utils/theme';
 
 // 各頁用到才下載
 const MobileHomeView = lazyPage(() => import('./components/pages/MobileHomeView'));
@@ -42,7 +43,7 @@ const MainContent: React.FC = () => {
   const [allEvents, setAllEvents] = useState<EventSummary[]>([]);
   // 清單請求是否已回應（成功或失敗）
   const [isEventListAnswered, setIsEventListAnswered] = useState(false);
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState(readTheme);
   const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
 
   useEffect(() => {
@@ -76,6 +77,7 @@ const MainContent: React.FC = () => {
   useEffect(() => {
       if (theme === 'dark') document.documentElement.classList.add('dark');
       else document.documentElement.classList.remove('dark');
+      saveTheme(theme);
   }, [theme]);
 
   const toggleTheme = () => setTheme(prev => prev === 'dark' ? 'light' : 'dark');

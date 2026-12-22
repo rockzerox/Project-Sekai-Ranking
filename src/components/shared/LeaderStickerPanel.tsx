@@ -215,7 +215,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
 
   return (
     <div 
-      className="flex flex-col p-2 lg:p-4 bg-slate-900/40 dark:bg-slate-950/20 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-inner"
+      className="on-dark text-slate-200 flex flex-col p-2 lg:p-4 bg-slate-900 dark:bg-slate-950/20 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-inner"
       onClick={handleContainerClick}
     >
       {/* 📱 1. 手機端橫跨整寬頂部資訊列 (block lg:hidden) */}
@@ -337,7 +337,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
                       }}
                     />
                   ) : (
-                    <div className="w-[35%] h-[35%] rounded-full bg-slate-900 border border-dashed border-slate-800" />
+                    <div className="w-[35%] h-[35%] rounded-full bg-slate-900 border border-dashed border-gray-200" />
                   )}
                 </div>
               );

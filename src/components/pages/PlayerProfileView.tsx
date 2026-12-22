@@ -345,7 +345,7 @@ const PlayerProfileView: React.FC = () => {
                                                     <tr key={`${record.eventId}-${record.chapterCharId}`} className="hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
                                                         <td className="px-3 py-3 w-16 md:w-20">
                                                             <div className="flex flex-col justify-center">
-                                                                <span className="font-mono font-black text-[10px] md:text-slate-400 whitespace-nowrap" style={{ color: window.innerWidth < 768 ? bannerColor : undefined }}>
+                                                                <span className="ink font-mono font-black text-[10px] md:text-slate-400 whitespace-nowrap" style={{ color: window.innerWidth < 768 ? bannerColor : undefined }}>
                                                                     第 {record.eventId} 期
                                                                 </span>
                                                                 {/* 手機版 WL 章節小徽章 */}
@@ -375,7 +375,7 @@ const PlayerProfileView: React.FC = () => {
                                                             {activeHonorTab === 'normal' ? (
                                                                 /* 桌機版活動名稱：一般活動單行顯示 */
                                                                 <span 
-                                                                    className="font-bold whitespace-nowrap overflow-hidden block transition-all leading-normal" 
+                                                                    className="ink font-bold whitespace-nowrap overflow-hidden block transition-all leading-normal" 
                                                                     style={{ 
                                                                         color: bannerColor,
                                                                         fontSize: 'clamp(9px, 1vw, 12px)',
@@ -492,7 +492,7 @@ const PlayerProfileView: React.FC = () => {
                                     <div key={unitId} className="flex flex-col bg-slate-50/50 dark:bg-slate-900/30 p-2 rounded-2xl border border-slate-100 dark:border-slate-800/50">
                                         <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-1.5 mb-2 px-1">
                                             {getAssetUrl(unitId, 'unit') && <img {...LAZY_IMG} {...UNIT_LOGO_SIZE} src={getAssetUrl(unitId, 'unit')} alt="u" className="h-4 w-auto" />}
-                                            <span className="text-[10px] font-black uppercase tracking-[0.1em]" style={{ color: unitInfo.color }}>{unitInfo.name}</span>
+                                            <span className="ink text-[10px] font-black uppercase tracking-[0.1em]" style={{ color: unitInfo.color }}>{unitInfo.name}</span>
                                         </div>
                                         <div className="grid grid-cols-2 gap-2">
                                             {unitChars.map((char) => {
@@ -522,7 +522,7 @@ const PlayerProfileView: React.FC = () => {
                                                             <img {...LAZY_IMG} src={imgUrl} alt={char.name} className="w-full h-full rounded-full border border-white dark:border-slate-700 object-cover shadow-sm bg-white dark:bg-slate-800" />
                                                         </div>
                                                         <div className="flex flex-col min-w-0 leading-none">
-                                                            <div className="text-[11px] font-black truncate tracking-tighter mb-0.5" style={{ color: char.color }}>{char.name}</div>
+                                                            <div className="ink text-[11px] font-black truncate tracking-tighter mb-0.5" style={{ color: char.color }}>{char.name}</div>
                                                             <div className="text-sm font-black text-slate-800 dark:text-white font-mono">{displayLabel}</div>
                                                         </div>
                                                     </div>

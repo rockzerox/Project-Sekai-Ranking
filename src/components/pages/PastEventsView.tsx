@@ -96,7 +96,7 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
         if (sortType === 'duration') {
             const durA = calculatePreciseDuration(a.start_at, a.aggregate_at);
             const durB = calculatePreciseDuration(b.start_at, b.aggregate_at);
-            if (durA !== durB) return sortOrder === 'desc' ? durA - durB : durB - durA;
+            if (durA !== durB) return sortOrder === 'desc' ? durB - durA : durA - durB;
             return b.id - a.id;
         }
         return sortOrder === 'desc' ? b.id - a.id : a.id - b.id;

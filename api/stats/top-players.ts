@@ -77,20 +77,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       if (userIdsArray.length > 0) {
         // [A] 取得暱稱
-        const { data: usersData } = await supabase
+        const { data: usersData, error: usersErr } = await supabase
           .from('players')
           .select('user_id, user_name')
           .in('user_id', userIdsArray);
+        if (usersErr) throw usersErr;
         if (usersData) {
           usersData.forEach(u => nameMap.set(u.user_id, u.user_name));
         }
 
         // [B] 取得團體徽章次數 (dimension_type = 'unit_id')
-        const { data: unitStats } = await supabase
+        const { data: unitStats, error: unitErr } = await supabase
           .from('player_activity_stats')
           .select('user_id, dimension_id, top100_count')
           .eq('dimension_type', 'unit_id')
           .in('user_id', userIdsArray);
+        if (unitErr) throw unitErr;
         if (unitStats) {
           unitStats.forEach(st => {
              unitCountsMap[st.user_id][st.dimension_id.toString()] = st.top100_count;
@@ -122,9 +124,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       };
     },
     // ② 備援來源：無 (目前 Hisekai API 沒有提供此類聚合統計)
-    async () => ({ 
-      data: { topFrequent100: [], topFrequentSpecific: {} }, 
-      metadata: { totalTop100: 0, rankCounts: {} } 
-    })
+    null
   );
 }

@@ -84,7 +84,7 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
         .in('rank', targetRanks);
 
       if (error) throw error;
-      if (!data || data.length === 0) return { stats: [], wlStats: [] };
+      if (!data || data.length === 0) throw new Error('event_rankings returned no border rows');
 
       const statsMap: Record<number, any> = {};
       const wlStatsMap: Record<string, any> = {};

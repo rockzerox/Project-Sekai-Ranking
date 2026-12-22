@@ -97,6 +97,10 @@ const PlayerAnalysisView: React.FC = () => {
                 }
             } catch (e) {
                 console.error("PlayerAnalysis: Failed to fetch stats", e);
+                // 清掉上一組篩選條件的結果，避免被當成目前條件的資料
+                setTopFrequent100([]);
+                setTopFrequentSpecificAll({});
+                setMetadata(null);
             } finally {
                 setIsAnalyzing(false);
             }

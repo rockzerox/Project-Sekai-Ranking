@@ -87,11 +87,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         };
       },
       // ② 備援來源：無
-      async () => ({
-        eventId: FINALE_EVENT_ID,
-        finale: [],
-        history: []
-      }),
+      null,
       'public, s-maxage=86400, stale-while-revalidate=3600'
     );
   }
@@ -115,6 +111,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return data;
     },
     // ② 備援來源：無 (目前 Hisekai API 沒有提供單一玩家所有活動排名的端點)
-    async () => []
+    null
   );
 }

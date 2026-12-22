@@ -4,6 +4,7 @@ import { useConfig } from '../../contexts/ConfigContext';
 import { SortOption } from '../../types';
 import { getAssetUrl } from '../../utils/gameUtils';
 import { calculateCV } from '../../utils/mathUtils';
+import { limitToTop100 } from '../../utils/rankingUtils';
 import { MS_PER_DAY, CHARACTERS } from '../../config/constants';
 import { WlChapterTiming } from '../../utils/timeUtils';
 import { useMobile } from '../../hooks/useMobile';
@@ -90,7 +91,7 @@ const LiveEventView: React.FC = () => {
         const filtered = rankings.filter(entry => entry.user.display_name.toLowerCase().includes(searchTerm.toLowerCase()));
         const viewList = currentPage === 'highlights'
             ? filtered.filter(entry => entry.rank >= 100)
-            : filtered;
+            : limitToTop100(filtered);
 
         const sorted = [...viewList].sort((a, b) => {
             if (sortOption === 'score') return b.score - a.score;
@@ -121,7 +122,7 @@ const LiveEventView: React.FC = () => {
 
     const paginatedRankings = useMemo(() => {
         if (currentPage === 'highlights') return sortedAndFilteredRankings;
-        // 手機端不分頁，但限制前 100 筆，避免 border entries 混入
+        // 手機端不分頁
         if (isMobile) return sortedAndFilteredRankings.slice(0, 100);
         const pageNum = typeof currentPage === 'number' ? currentPage : 1;
         return sortedAndFilteredRankings.slice((pageNum - 1) * ITEMS_PER_PAGE, pageNum * ITEMS_PER_PAGE);

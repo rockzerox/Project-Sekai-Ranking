@@ -86,7 +86,7 @@ const ResourceEstimatorView: React.FC = () => {
                 }
             } catch (e) {
                 console.error(e);
-                if (isLatest()) setPastEventScore(0);
+                if (isLatest()) setPastEventScore(null);
             } finally {
                 if (isLatest()) setIsFetchingScore(false);
             }
@@ -217,9 +217,10 @@ const ResourceEstimatorView: React.FC = () => {
                         <Select label={UI_TEXT.resourceEstimator.step1.selectEvent} value={selectedPastId} onChange={(v) => setSelectedPastId(Number(v))} placeholder="請選擇活動..." options={refEventOptions} />
                         <div className="grid grid-cols-1 gap-3">
                             <Select label={UI_TEXT.resourceEstimator.step1.selectRank} value={selectedRank} onChange={(v) => setSelectedRank(Number(v))} options={RANK_OPTIONS.map(r => ({ value: r, label: `Top ${r}` }))} />
-                            {pastEventScore && !isFetchingScore && (
+                            {!!pastEventScore && !isFetchingScore && (
                                 <div className="p-3 bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-700 animate-fadeIn"><div className="flex justify-between items-baseline mb-1.5"><span className="text-[10px] text-slate-400 uppercase font-black">{UI_TEXT.resourceEstimator.step1.baseScore}</span><span className="text-base font-mono font-black text-cyan-600 dark:text-cyan-400">{pastEventScore.toLocaleString()} pt</span></div><div className="flex justify-between items-baseline"><span className="text-[10px] text-slate-400 uppercase font-black">{UI_TEXT.resourceEstimator.step1.duration}</span><span className="text-base font-mono font-black text-slate-600 dark:text-slate-300">{pastEventDuration?.toFixed(2)} 天</span></div></div>
                             )}
+                            {pastEventScore === 0 && !isFetchingScore && <div className="text-center text-xs text-slate-500 dark:text-slate-400 py-4">{UI_TEXT.resourceEstimator.step1.noRankData}</div>}
                             {isFetchingScore && <div className="text-center text-xs text-cyan-500 py-4 animate-pulse">{UI_TEXT.resourceEstimator.step1.loading}</div>}
                         </div>
                     </div>

@@ -23,6 +23,21 @@ export const getEventStatus = (start: string, aggregate: string, closed: string,
     return 'past';
 };
 
+/** 只留已結束（排名已公佈）的活動 */
+export const getEndedEvents = <T extends { start_at: string; aggregate_at: string; closed_at: string; ranking_announce_at: string }>(events: T[]): T[] =>
+    events.filter(e => getEventStatus(e.start_at, e.aggregate_at, e.closed_at, e.ranking_announce_at) === 'past');
+
+/** 倒數文字；滿一天才顯示天數 */
+export const formatCountdown = (distanceMs: number): string => {
+    if (distanceMs < 0) return '即將公佈';
+    const total = Math.floor(distanceMs / 1000);
+    const days = Math.floor(total / 86400);
+    const hours = Math.floor(total / 3600) % 24;
+    const minutes = Math.floor(total / 60) % 60;
+    const text = `${hours}小時 ${minutes}分 ${total % 60}秒`;
+    return days > 0 ? `${days}天 ${text}` : text;
+};
+
 // ─── World Link Round Algorithm ──────────────────────────────────────────────
 
 /**

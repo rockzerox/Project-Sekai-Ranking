@@ -2,6 +2,7 @@ import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { getAssetUrl } from '../../utils/gameUtils';
 import { CardsMap } from '../../types';
 import { PortalTooltip, TooltipHandle } from '../ui/PortalTooltip';
+import { selectChartPoints } from '../../utils/rankingUtils';
 
 interface ChartData {
   label: string;
@@ -14,6 +15,14 @@ interface ChartData {
 }
 
 type ChartVariant = 'live' | 'trend' | 'highlights' | 'default';
+
+// 圖表底色在兩種主題下都是深色，除 cyan 外取較亮的色階
+const LINE_COLORS: Record<string, string> = {
+  cyan: '#06b6d4',
+  teal: '#2dd4bf',
+  indigo: '#818cf8',
+  purple: '#c084fc',
+};
 
 interface LineChartProps {
   data: ChartData[];
@@ -60,20 +69,7 @@ const LineChart: React.FC<LineChartProps> = ({
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  const sortedData = useMemo(() => {
-    if (variant === 'highlights') {
-      return [...data]
-        .filter(d => (d.rank || 0) >= 100 && (d.rank || 0) <= 10000 && d.value > 0)
-        .sort((a, b) => (a.rank || 0) - (b.rank || 0));
-    }
-    // Top 100 views (default or live)
-    if (variant === 'default' || variant === 'live') {
-      return [...data]
-        .filter(d => (d.rank || 0) <= 100 && (d.rank || 0) > 0 && d.value > 0)
-        .sort((a, b) => (a.rank || 0) - (b.rank || 0));
-    }
-    return [...data].sort((a, b) => (a.rank || 0) - (b.rank || 0));
-  }, [data, variant]);
+  const sortedData = useMemo(() => selectChartPoints(data, variant), [data, variant]);
 
   const hasEnoughData = sortedData && sortedData.length >= 2;
 
@@ -94,7 +90,8 @@ const LineChart: React.FC<LineChartProps> = ({
       
       const yDomainMin = Math.max(0, minScore - (maxScore - minScore) * 0.05);
       const yDomainMax = maxScore + (maxScore - minScore) * 0.1;
-      const yRange = yDomainMax - yDomainMin || 1;
+      // 全部同值時給 4 的範圍，五條刻度才是不重複的整數
+      const yRange = yDomainMax - yDomainMin || 4;
 
       const minRank = sortedData[0].rank || 1;
       const maxRank = sortedData[sortedData.length - 1].rank || sortedData.length;
@@ -285,10 +282,6 @@ const LineChart: React.FC<LineChartProps> = ({
 
             <div className="absolute left-12 md:left-16 right-4 top-0 bottom-6">
                 <svg viewBox="0 0 100 100" className="w-full h-full overflow-visible" preserveAspectRatio="none">
-                     <defs>
-                        <style>{`:root { --color-cyan-500: #06b6d4; }`}</style>
-                    </defs>
-
                     {/* 安全區渲染 */}
                     {isSafeLineVisible && safeThreshold !== undefined && safeRankCutoff !== undefined && (
                         <rect x="0" y="0" width={getXPercent(safeRankCutoff)} height={100} fill="rgba(16, 185, 129, 0.2)" className="transition-all duration-500" />
@@ -307,7 +300,7 @@ const LineChart: React.FC<LineChartProps> = ({
                         <line x1="50" y1="0" x2="50" y2="100" stroke="#94a3b8" strokeWidth="1" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" opacity="0.5" />
                     )}
                     
-                    <path d={pathD} fill="none" stroke={hasFiltering ? "#94a3b8" : `var(--color-${lineColor}-500, #06b6d4)`} strokeWidth={isTrend ? 1.5 : 2} vectorEffect="non-scaling-stroke" strokeOpacity={hasFiltering ? 0.4 : 1} className="drop-shadow-sm transition-all duration-300" strokeDasharray="none" />
+                    <path d={pathD} fill="none" stroke={hasFiltering ? "#94a3b8" : LINE_COLORS[lineColor] ?? LINE_COLORS.cyan} strokeWidth={isTrend ? 1.5 : 2} vectorEffect="non-scaling-stroke" strokeOpacity={hasFiltering ? 0.4 : 1} className="drop-shadow-sm transition-all duration-300" strokeDasharray="none" />
 
                     {meanValue !== undefined && (
                         <line x1="0" y1={getYPercent(meanValue)} x2="100" y2={getYPercent(meanValue)} stroke="#a855f7" strokeWidth="1.5" strokeDasharray="5 3" vectorEffect="non-scaling-stroke" />

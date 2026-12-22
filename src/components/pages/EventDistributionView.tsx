@@ -449,7 +449,7 @@ const EventDistributionView: React.FC = () => {
                             </div>
                         </div>
                         <div className="flex-1 text-right">
-                             <span className="text-sm font-bold text-slate-600 dark:text-slate-300">{UI_TEXT.eventDistribution.viewMode.total} <span className="font-mono text-cyan-600 dark:text-cyan-400 text-2xl">{events.length}</span> {UI_TEXT.eventDistribution.labels.total}</span>
+                             <span className="text-sm font-bold text-slate-600 dark:text-slate-300">{UI_TEXT.eventDistribution.viewMode.total} <span className="font-mono text-cyan-600 dark:text-cyan-400 text-2xl">{stats.totalCount}</span> {UI_TEXT.eventDistribution.labels.total}</span>
                         </div>
                     </div>
                 ) : (

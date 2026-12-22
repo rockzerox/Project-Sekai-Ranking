@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateDisplayDuration, calculatePreciseDuration, getEventStatus, getWlChapterTimings, getWlRound } from '../../src/utils/timeUtils';
+import { calculateDisplayDuration, calculatePreciseDuration, formatCountdown, getEndedEvents, getEventStatus, getWlChapterTimings, getWlRound } from '../../src/utils/timeUtils';
 
 const HOUR = 3_600_000;
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -38,4 +38,27 @@ test('World Link 章節狀態', () => {
     assert.equal(statusAt(start + HOUR), 'active');
     assert.equal(statusAt(start + 10 * HOUR), 'calculating');
     assert.equal(statusAt(start + 11 * HOUR), 'ended');
+});
+
+test('倒數文字：超過一天顯示天數', () => {
+    assert.equal(formatCountdown(2 * 24 * HOUR + 3 * HOUR + 4 * 60_000 + 5_000), '2天 3小時 4分 5秒');
+    assert.equal(formatCountdown(24 * HOUR), '1天 0小時 0分 0秒');
+    assert.equal(formatCountdown(24 * HOUR - 1000), '23小時 59分 59秒');
+    assert.equal(formatCountdown(0), '0小時 0分 0秒');
+    assert.equal(formatCountdown(-1), '即將公佈');
+});
+
+test('已結束活動以排名公佈時間為準', () => {
+    const now = Date.now();
+    const event = (id: number, start: number, aggregate: number, announce: number) => ({
+        id, start_at: iso(now + start), aggregate_at: iso(now + aggregate),
+        ranking_announce_at: iso(now + announce), closed_at: iso(now + announce),
+    });
+    const events = [
+        event(1, -3 * HOUR, -2 * HOUR, -HOUR),
+        event(2, -2 * HOUR, -HOUR, HOUR),
+        event(3, -HOUR, HOUR, 2 * HOUR),
+        event(4, HOUR, 2 * HOUR, 3 * HOUR),
+    ];
+    assert.deepEqual(getEndedEvents(events).map(e => e.id), [1]);
 });

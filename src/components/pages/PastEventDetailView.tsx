@@ -115,6 +115,9 @@ const PastEventDetailView: React.FC<PastEventDetailViewProps> = ({ event, onBack
         return sorted.map((entry, index) => ({ ...entry, rank: index + 1 }));
     }, [searchTerm, rankings, sortOption, currentPage, currentEventDuration]);
 
+    // 圖表用完整榜單與原始名次，不受列表的篩選與重新編號影響
+    const chartRankings = useMemo(() => [...rankings].sort((a, b) => a.rank - b.rank), [rankings]);
+
     const paginatedRankings = useMemo(() => {
         if (currentPage === 'highlights') return sortedAndFilteredRankings;
         // 手機端不分頁，但只取前 100 筆，避免 border entries 混入（重新編號後仍在前100）
@@ -262,7 +265,7 @@ const PastEventDetailView: React.FC<PastEventDetailViewProps> = ({ event, onBack
                 <>
                     {worldLinkTabsNode && <div className="mb-6">{worldLinkTabsNode}</div>}
                     <CollapsibleSection title="圖表分析 (Chart Analysis)" isOpen={isChartsOpen} onToggle={() => setIsChartsOpen(!isChartsOpen)}>
-                        <ChartAnalysis rankings={sortedAndFilteredRankings} sortOption={sortOption} isHighlights={isHighlights} eventId={event.id} cards={cards || undefined} aggregateAt={evtInfo?.aggregate_at} />
+                        <ChartAnalysis rankings={chartRankings} sortOption={sortOption} isHighlights={isHighlights} eventId={event.id} cards={cards || undefined} aggregateAt={evtInfo?.aggregate_at} />
                     </CollapsibleSection>
                     <CollapsibleSection title={rankingsTitle} isOpen={isRankingsOpen} onToggle={() => setIsRankingsOpen(!isRankingsOpen)}>
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">

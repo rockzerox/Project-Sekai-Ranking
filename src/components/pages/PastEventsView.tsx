@@ -4,7 +4,7 @@ import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import ErrorMessage from '../../components/ui/ErrorMessage';
 import { UNIT_MASTER } from '../../config/constants';
 import { getAssetUrl, getChar } from '../../utils/gameUtils';
-import { calculateDisplayDuration, calculatePreciseDuration, getEventStatus } from '../../utils/timeUtils';
+import { calculateDisplayDuration, calculatePreciseDuration, getEndedEvents } from '../../utils/timeUtils';
 import { useEventList } from '../../hooks/useEventList';
 import SearchBar from '../../components/ui/SearchBar';
 import EventFilterGroup, { EventFilterState } from '../../components/ui/EventFilterGroup';
@@ -35,37 +35,30 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
   const [sortType, setSortType] = useState<'id' | 'duration'>('id');
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
 
-  const pastEventsTotalCount = useMemo(() => {
-    const now = new Date().getTime();
-    return events.filter(e => new Date(e.closed_at).getTime() < now).length;
-  }, [events]);
-
-  const initialYearSet = useRef(false);
-  useEffect(() => {
-      if (!initialYearSet.current && events.length > 0 && selectedYear === 'all') {
-        const currentYear = new Date().getFullYear();
-        const hasCurrentYear = events.some(e => new Date(e.start_at).getFullYear() === currentYear);
-        if (hasCurrentYear) {
-            setTimeout(() => setSelectedYear(currentYear), 0);
-        } else {
-            const latestYear = new Date(events[0].start_at).getFullYear();
-            if (!isNaN(latestYear)) setTimeout(() => setSelectedYear(latestYear), 0);
-        }
-        initialYearSet.current = true;
-      }
-  }, [events, selectedYear]);
+  const endedEvents = useMemo(() => getEndedEvents(events), [events]);
 
   const years = useMemo(() => {
     const uniqueYears = new Set<number>();
-    events.forEach(e => {
+    endedEvents.forEach(e => {
         const year = new Date(e.start_at).getFullYear();
         if (!isNaN(year)) uniqueYears.add(year);
     });
     return Array.from(uniqueYears).sort((a, b) => b - a);
-  }, [events]);
+  }, [endedEvents]);
+
+  // 預設今年；今年還沒有已結束的活動就選最近有活動的年份
+  const initialYearSet = useRef(false);
+  useEffect(() => {
+      if (!initialYearSet.current && years.length > 0 && selectedYear === 'all') {
+        const currentYear = new Date().getFullYear();
+        const defaultYear = years.includes(currentYear) ? currentYear : years[0];
+        setTimeout(() => setSelectedYear(defaultYear), 0);
+        initialYearSet.current = true;
+      }
+  }, [years, selectedYear]);
 
   const filteredEvents = useMemo(() => {
-    let currentEvents = [...events];
+    let currentEvents = [...endedEvents];
 
     if (searchTerm.trim() !== '') {
         const term = searchTerm.toLowerCase();
@@ -101,7 +94,7 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
         }
         return sortOrder === 'desc' ? b.id - a.id : a.id - b.id;
     });
-  }, [events, selectedYear, searchTerm, filters, sortOrder, sortType, eventDetails]);
+  }, [endedEvents, selectedYear, searchTerm, filters, sortOrder, sortType, eventDetails]);
 
   const toggleSortOrder = () => setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc');
 
@@ -161,7 +154,7 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
           <div>
               <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">{UI_TEXT.pastEvents.title}</h2>
-              <p className="text-slate-500 dark:text-slate-400 text-sm font-bold">{UI_TEXT.pastEvents.totalCountPrefix} {pastEventsTotalCount} {UI_TEXT.pastEvents.totalCountSuffix}</p>
+              <p className="text-slate-500 dark:text-slate-400 text-sm font-bold">{UI_TEXT.pastEvents.totalCountPrefix} {endedEvents.length} {UI_TEXT.pastEvents.totalCountSuffix}</p>
           </div>
           <div className="w-full sm:w-auto">
               <SearchBar searchTerm={searchTerm} setSearchTerm={setSearchTerm} placeholder={UI_TEXT.pastEvents.searchPlaceholder} />
@@ -197,8 +190,6 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
         {filteredEvents.length > 0 ? (
             filteredEvents.map(event => {
-                const status = getEventStatus(event.start_at, event.aggregate_at, event.closed_at, event.ranking_announce_at);
-                const isClickable = status === 'past';
                 const duration = calculateDisplayDuration(event.start_at, event.aggregate_at);
                 
                 const details = eventDetails[event.id] || { unit: "99", type: "marathon", banner: "", storyType: "unit_event", cardType: "permanent" };
@@ -214,31 +205,13 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
                 const starCards = details["4starcard"]?.split(',').map(id => id.trim()).filter(id => id && id !== '-') || [];
 
                 return (
-                    <button key={event.id} disabled={!isClickable} onClick={() => isClickable && onSelectEvent(event.id, event.name)} className={`text-left bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg p-4 transition-all duration-200 w-full relative overflow-hidden flex flex-col justify-between h-full ${isClickable ? 'hover:border-cyan-500/50 hover:bg-slate-50 dark:hover:bg-slate-800 group cursor-pointer hover:-translate-y-1 shadow-sm hover:shadow-md' : 'opacity-60 cursor-not-allowed grayscale-[0.5]'}`}>
+                    <button key={event.id} onClick={() => onSelectEvent(event.id, event.name)} className="text-left bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg p-4 transition-all duration-200 w-full relative overflow-hidden flex flex-col justify-between h-full hover:border-cyan-500/50 hover:bg-slate-50 dark:hover:bg-slate-800 group cursor-pointer hover:-translate-y-1 shadow-sm hover:shadow-md">
                         
-                        {/* 右上角狀態標籤 - 絕對定位覆蓋日期區 */}
-                        {status !== 'past' && (
-                            <div className="absolute top-0 right-0 z-20">
-                                <div className={`px-3 py-1.5 rounded-bl-xl font-black text-[11px] text-white shadow-lg flex items-center gap-1.5 transition-all ${
-                                    status === 'live' ? 'bg-cyan-500 animate-pulse' : 
-                                    status === 'aggregating' ? 'bg-amber-500' : 'bg-slate-500'
-                                }`}>
-                                    {status === 'live' && (
-                                        <span className="relative flex h-2 w-2">
-                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                                            <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-                                        </span>
-                                    )}
-                                    {status === 'live' ? UI_TEXT.pastEvents.status.live : status === 'aggregating' ? UI_TEXT.pastEvents.status.aggregating : UI_TEXT.pastEvents.status.upcoming}
-                                </div>
-                            </div>
-                        )}
-
                         <div>
                             <div className="flex items-start justify-between mb-3">
                                 <div className="flex flex-col gap-1.5 items-start">
                                     <div className="flex items-center gap-1">
-                                        <span className={`text-xs font-mono py-0.5 px-1.5 rounded transition-colors ${isClickable ? 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 group-hover:bg-cyan-100 dark:group-hover:bg-cyan-900/50 group-hover:text-cyan-700 dark:group-hover:text-cyan-300' : 'bg-slate-100 dark:bg-slate-700 text-slate-400'}`}>#{event.id}</span>
+                                        <span className="text-xs font-mono py-0.5 px-1.5 rounded transition-colors bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 group-hover:bg-cyan-100 dark:group-hover:bg-cyan-900/50 group-hover:text-cyan-700 dark:group-hover:text-cyan-300">#{event.id}</span>
                                         <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-600">{getTypeLabel(details.type)}</span>
                                     </div>
                                     <div className="flex gap-1 mt-0.5">
@@ -259,7 +232,7 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
                             
                             <div className="flex flex-col mb-1">
                                 {eventLogoUrl && <img src={eventLogoUrl} alt="Logo" className="h-auto object-contain my-2 rounded-md max-h-24 self-start max-w-full" onError={(e) => e.currentTarget.style.display = 'none'} />}
-                                <h3 className={`text-lg font-bold transition-colors line-clamp-2 leading-snug`} style={{ color: isClickable && eventColor ? eventColor : undefined }}>{event.name}</h3>
+                                <h3 className={`text-lg font-bold transition-colors line-clamp-2 leading-snug`} style={{ color: eventColor || undefined }}>{event.name}</h3>
                             </div>
                             
                             {/* Banner 區塊：World Link 時直接隱藏，並改為 [角色名][角色頭像] 順序 */}

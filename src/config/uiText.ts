@@ -86,7 +86,6 @@ export const UI_TEXT = {
     searchPlaceholder: "搜尋活動名稱...",
     filterAll: "全部 (All)",
     sortLabel: { id: "依照期數", duration: "依照天數" },
-    status: { live: "進行中", aggregating: "結算中", upcoming: "尚未開始" },
     labels: { banner: "Banner:", back: "返回列表 (Back)" },
     noData: { title: "找不到符合條件的活動", desc: "請嘗試變更搜尋關鍵字或篩選條件" }
   },
@@ -166,7 +165,8 @@ export const UI_TEXT = {
         selectRank: "參考名次",
         baseScore: "基準分數線",
         duration: "活動時長",
-        loading: "讀取數據中..."
+        loading: "讀取數據中...",
+        noRankData: "該期無此名次資料"
     },
     step2: {
         title: "2. 設定目標活動",

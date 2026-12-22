@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useMobile } from '../../hooks/useMobile';
 import { WorldBloomChapter, WorldBloomChapterBorder } from '../../types';
 import { CHARACTERS, API_BASE_URL } from '../../config/constants';
@@ -10,14 +10,9 @@ import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { useConfig } from '../../contexts/ConfigContext';
 import { UI_TEXT } from '../../config/uiText';
 import { useLatestRequest } from '../../hooks/useLatestRequest';
+import { formatWlRoundLabel, getDefaultWlRound, getWlRounds } from '../../utils/wlRounds';
 
 const BORDER_OPTIONS = [200, 300, 400, 500, 1000, 2000, 5000, 10000];
-
-const ROUND_OPTIONS = [
-    { value: 1, label: '第一輪 (Round 1)' },
-    { value: 2, label: '第二輪 (Round 2)' },
-    { value: 3, label: '第三輪 (Round 3)' },
-];
 
 interface AggregatedCharStat {
     charName: string;
@@ -144,14 +139,14 @@ const GlobalScoreChart: React.FC<{
 };
 
 const WorldLinkView: React.FC = () => {
-    const { getWlIdsByRound, getWlDetail } = useConfig();
+    const { wlDetails, getWlIdsByRound, getWlDetail, isLoading: isConfigLoading } = useConfig();
     const isMobile = useMobile();
-    const [aggregatedData, setAggregatedData] = useState<AggregatedCharStat[]>([]);
-    const [loadingProgress, setLoadingProgress] = useState(0);
-    const [isAnalyzing, setIsAnalyzing] = useState(true);
+    // null = 尚未取得統計資料
+    const [wlStats, setWlStats] = useState<any[] | null>(null);
     
     // View States
-    const [currentRound, setCurrentRound] = useState<number>(1);
+    // null = 使用者尚未選擇，跟著預設輪次
+    const [selectedRound, setSelectedRound] = useState<number | null>(null);
     const [contentMode, setContentMode] = useState<'chart' | 'table'>('chart');
     const [chartViewMode, setChartViewMode] = useState<'activity' | 'global'>('activity');
     const [displayMode, setDisplayMode] = useState<'total' | 'daily'>('total');
@@ -161,67 +156,66 @@ const WorldLinkView: React.FC = () => {
 
     const beginRequest = useLatestRequest();
 
+    // 一次取得所有輪次的 WL 章節統計，切換輪次不再重新請求
     useEffect(() => {
         const isLatest = beginRequest();
         const fetchData = async () => {
-            setIsAnalyzing(true);
-            setAggregatedData([]);
-            setLoadingProgress(0);
-
-            const targetIds = getWlIdsByRound(currentRound);
-            if (targetIds.length === 0) { setIsAnalyzing(false); return; }
-
             try {
-                // 一次性獲取所有 WL 章節統計 (極速)
                 const res = await fetch(`/api/stats/border-stats`);
                 if (!res.ok) throw new Error("Failed to fetch border stats");
                 const borderStatsData = await res.json();
-                if (!isLatest()) return;
-                const wlStats = borderStatsData.wlStats || borderStatsData.data?.wlStats || [];
-
-                const tempStats: AggregatedCharStat[] = [];
-                
-                // 只篩選目前輪次 (currentRound) 的活動
-                const currentRoundStats = (wlStats || []).filter((s: any) => targetIds.includes(s.eventId));
-
-                currentRoundStats.forEach((stat: any) => {
-                    const eventId = stat.eventId;
-                    const charId = String(stat.chapterCharId);
-                    const wlDetail = getWlDetail(eventId);
-                    const chapterIds = wlDetail?.chorder || [];
-                    const duration = wlDetail?.chDavg || 3;
-                    const orderIdx = chapterIds.indexOf(charId);
-                    const charInfo = CHARACTERS[charId];
-
-                    if (charInfo && orderIdx !== -1 && charId !== '0') {
-                        tempStats.push({
-                            charName: charInfo.name,
-                            charId: charInfo.id,
-                            color: charInfo.color,
-                            eventId,
-                            top1: stat.top1,
-                            top10: stat.top10,
-                            top100: stat.top100,
-                            borders: stat.borders || {},
-                            duration,
-                            chapterOrder: orderIdx + 1
-                        });
-                    }
-                });
-
-                // 照 eventId 和 chapterOrder 排序
-                tempStats.sort((a, b) => a.eventId !== b.eventId ? a.eventId - b.eventId : a.chapterOrder - b.chapterOrder);
-                
-                setAggregatedData(tempStats);
-                setLoadingProgress(100);
+                if (isLatest()) setWlStats(borderStatsData.wlStats || borderStatsData.data?.wlStats || []);
             } catch (e) {
                 console.error("WorldLink Analysis Error:", e);
-            } finally {
-                if (isLatest()) setIsAnalyzing(false);
+                if (isLatest()) setWlStats([]);
             }
         };
         fetchData();
-    }, [currentRound, getWlIdsByRound, getWlDetail, beginRequest]);
+    }, [beginRequest]);
+
+    const isAnalyzing = wlStats === null || isConfigLoading;
+    const roundOptions = useMemo(
+        () => getWlRounds(wlDetails).map(round => ({ value: round, label: formatWlRoundLabel(round) })),
+        [wlDetails]
+    );
+    // 統計到齊前不決定預設輪次，避免先顯示一輪再跳到另一輪
+    const currentRound = selectedRound
+        ?? (isAnalyzing ? undefined : getDefaultWlRound(wlDetails, wlStats.map(s => s.eventId)));
+
+    const aggregatedData = useMemo(() => {
+        if (currentRound === undefined) return [];
+        const targetIds = getWlIdsByRound(currentRound);
+        const tempStats: AggregatedCharStat[] = [];
+
+        // 只篩選目前輪次 (currentRound) 的活動
+        (wlStats || []).filter((s: any) => targetIds.includes(s.eventId)).forEach((stat: any) => {
+            const eventId = stat.eventId;
+            const charId = String(stat.chapterCharId);
+            const wlDetail = getWlDetail(eventId);
+            const chapterIds = wlDetail?.chorder || [];
+            const duration = wlDetail?.chDavg || 3;
+            const orderIdx = chapterIds.indexOf(charId);
+            const charInfo = CHARACTERS[charId];
+
+            if (charInfo && orderIdx !== -1 && charId !== '0') {
+                tempStats.push({
+                    charName: charInfo.name,
+                    charId: charInfo.id,
+                    color: charInfo.color,
+                    eventId,
+                    top1: stat.top1,
+                    top10: stat.top10,
+                    top100: stat.top100,
+                    borders: stat.borders || {},
+                    duration,
+                    chapterOrder: orderIdx + 1
+                });
+            }
+        });
+
+        // 照 eventId 和 chapterOrder 排序
+        return tempStats.sort((a, b) => a.eventId !== b.eventId ? a.eventId - b.eventId : a.chapterOrder - b.chapterOrder);
+    }, [wlStats, currentRound, getWlIdsByRound, getWlDetail]);
 
     const getValue = (stat: AggregatedCharStat, raw: number) => displayMode === 'daily' ? Math.ceil(raw / stat.duration) : raw;
     const getSortedList = (key: 'top1' | 'top10' | 'top100') => [...aggregatedData].sort((a, b) => getValue(b, b[key]) - getValue(a, a[key]));
@@ -250,9 +244,10 @@ const WorldLinkView: React.FC = () => {
                     <div className="flex flex-wrap gap-3 items-center w-full md:w-auto">
                         <Select 
                             label="活動輪次 (Round)"
-                            options={ROUND_OPTIONS}
-                            value={currentRound}
-                            onChange={(val) => setCurrentRound(Number(val))}
+                            options={roundOptions}
+                            value={currentRound ?? ''}
+                            placeholder={currentRound === undefined ? '載入中...' : undefined}
+                            onChange={(val) => setSelectedRound(Number(val))}
                             className="w-full sm:w-48 text-sm font-bold"
                             containerClassName="w-full sm:w-auto"
                         />
@@ -283,10 +278,7 @@ const WorldLinkView: React.FC = () => {
             {isAnalyzing ? (
                 <div className="bg-white dark:bg-slate-800 rounded-lg p-8 border border-slate-200 dark:border-slate-700 relative overflow-hidden shadow-sm flex flex-col items-center justify-center">
                     <div className="w-16 h-16 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-                    <span className="text-cyan-600 dark:text-cyan-400 font-bold text-sm animate-pulse">正在同步跨期數據... ({loadingProgress}%)</span>
-                    <div className="w-64 h-2 bg-slate-200 dark:bg-slate-700 rounded-full mt-4 overflow-hidden">
-                        <div className="bg-cyan-500 h-full transition-all duration-300 ease-out" style={{ width: `${loadingProgress}%` }}></div>
-                    </div>
+                    <span className="text-cyan-600 dark:text-cyan-400 font-bold text-sm animate-pulse">正在同步跨期數據...</span>
                 </div>
             ) : (
                 <div className="min-h-[400px]">

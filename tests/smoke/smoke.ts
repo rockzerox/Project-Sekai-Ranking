@@ -47,6 +47,11 @@ async function main() {
                 if (job.reject && (await opened.page.locator('main').innerText()).includes(job.reject)) {
                     problems.push({ check: 'content', reason: `畫面上不該有「${job.reject}」` });
                 }
+                // World Link 章節頁籤只能有一組
+                if (job.name === LIVE_PAGE && job.state === 'worldLink') {
+                    const sets = await opened.page.locator('main button', { hasText: /^總榜/ }).count();
+                    if (sets !== 1) problems.push({ check: 'content', reason: `章節頁籤應有 1 組，實際 ${sets} 組` });
+                }
                 for (const problem of problems) report(width, job, problem);
                 for (const problem of problems) seen.add(`${job.name}|${width}|${problem.check}`);
             } finally {

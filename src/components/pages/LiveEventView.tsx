@@ -250,19 +250,6 @@ const LiveEventView: React.FC = () => {
     const isHighlights = currentPage === 'highlights';
     const shouldHideStats = isHighlights;
 
-    // ── World Link Tabs ───────────────────────────────────────────────────────
-    let worldLinkTabsNode: React.ReactNode = null;
-
-    if (isWl && liveEventId) {
-        worldLinkTabsNode = (
-            <WorldLinkTabs
-                chapters={chapterTimings}
-                activeChapter={activeChapter}
-                onChapterChange={setActiveChapter}
-            />
-        );
-    }
-
     // 手機端：切換按鈕嵌入標題欄 - 文字為目的地名稱
     const highlightsToggleBtn = !isHighlights
         ? <button
@@ -274,24 +261,13 @@ const LiveEventView: React.FC = () => {
             className="sm:hidden px-2 py-0.5 text-[10px] font-bold rounded border border-cyan-500/40 text-cyan-400 hover:bg-cyan-900/30 transition-colors whitespace-nowrap flex-shrink-0"
           >↩ 前百排行榜</button>;
 
-    // ── Rankings title (includes WL tabs + mobile toggle) ────────────────────
-    let rankingsTitle: React.ReactNode = (
+    // ── Rankings title (includes mobile toggle) ──────────────────────────────
+    const rankingsTitle = (
         <span className="flex items-center gap-2 w-full">
             <span>{isHighlights ? '精彩片段 (Highlights)' : '前百排行榜 (Top 100 Rankings)'}</span>
             {highlightsToggleBtn}
         </span>
     );
-    if (isWl) {
-        rankingsTitle = (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full gap-3">
-                <div className="flex items-center gap-2">
-                    <span className="font-black whitespace-nowrap">{isHighlights ? '精彩片段' : '前百排行榜'}</span>
-                    {highlightsToggleBtn}
-                </div>
-                {worldLinkTabsNode}
-            </div>
-        );
-    }
 
     // ── aggregateAt for ChartAnalysis ─────────────────────────────────────────
     const chartAggregateAt = (isWl && activeChapter !== 'all' && activeChapterTiming)
@@ -301,10 +277,6 @@ const LiveEventView: React.FC = () => {
     // ── Chapter-calculating replacement block ─────────────────────────────────
     const ChapterCalculatingBlock = isChapterCalculating && activeChapterTiming ? (
         <div className="space-y-4">
-            {/* Tabs are kept visible so user can navigate away */}
-            <div className="bg-white dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
-                {worldLinkTabsNode}
-            </div>
             <div className="flex flex-col items-center justify-center py-12 text-center">
                 <div className="bg-amber-900/30 p-6 rounded-2xl border border-amber-700 max-w-sm w-full">
                     <svg className="w-12 h-12 text-amber-400 animate-pulse mx-auto mb-3"

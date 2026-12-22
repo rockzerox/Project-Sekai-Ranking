@@ -217,23 +217,12 @@ const PastEventDetailView: React.FC<PastEventDetailViewProps> = ({ event, onBack
             className="sm:hidden px-2 py-0.5 text-[10px] font-bold rounded border border-cyan-500/40 text-cyan-400 hover:bg-cyan-900/30 transition-colors whitespace-nowrap flex-shrink-0"
           >↩ 前百排行榜</button>;
 
-    let rankingsTitle: React.ReactNode = (
+    const rankingsTitle = (
         <span className="flex items-center gap-2 w-full">
             <span>{isHighlights ? "精彩片段 (Highlights)" : "前百排行榜 (Top 100 Rankings)"}</span>
             {highlightsToggleBtn}
         </span>
     );
-    if (isWl) {
-        rankingsTitle = (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full gap-3">
-                <div className="flex items-center gap-2">
-                    <span className="font-black whitespace-nowrap">{isHighlights ? "精彩片段" : "前百排行榜"}</span>
-                    {highlightsToggleBtn}
-                </div>
-                {worldLinkTabsNode}
-            </div>
-        );
-    }
 
     return (
         <div className="animate-fadeIn">

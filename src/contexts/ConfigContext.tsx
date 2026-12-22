@@ -145,17 +145,9 @@ export const ConfigProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         // D6: character: 0 (全體) 無跨輪同角色，直接回傳 null
         if (!currentDetail || !charId || charId === 'all' || charId === '0') return null;
         
-        const round = currentDetail.round;
-        let prevEventId = 0;
-        
-        if (round === 1) {
-            // Time Travel Mock logic: pretend it's referencing itself for UI verification
-            prevEventId = eventId;
-        } else if (round > 1) {
-            // Find an event ID from (round - 1) that has the same charId
-            const prevIds = getWlIdsByRound(round - 1);
-            prevEventId = prevIds.find(id => wlDetails[id]?.chorder.includes(charId)) || 0;
-        }
+        // 上一輪中含同一角色的活動；第一輪沒有上一輪
+        const prevEventId = getWlIdsByRound(currentDetail.round - 1)
+            .find(id => wlDetails[id]?.chorder.includes(charId));
 
         if (!prevEventId) return null;
 

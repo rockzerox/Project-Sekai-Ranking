@@ -1,4 +1,5 @@
 // 瀏覽器冒煙測試。需要先建置（dist/）與 .env。
+import { UI_TEXT } from '../../src/config/uiText';
 import { LIVE_PAGE, startHarness, WIDTHS, type PageName, type Problem, type Width } from './harness';
 import { KNOWN_ISSUES } from './known-issues';
 import { PLAYER_PREFIX, type LiveState } from '../fixtures/live';
@@ -13,7 +14,10 @@ const LIVE_STATES: Record<LiveState, string> = {
     aggregating: '結算中',
 };
 
-interface Job { name: PageName; state: LiveState; expect?: string }
+// 榜線排名頁只在一般活動進行時有 NOW 列
+const RANK_PAGE: PageName = UI_TEXT.sidebar.items.analysis;
+
+interface Job { name: PageName; state: LiveState; expect?: string; reject?: string }
 
 async function main() {
     const started = Date.now();
@@ -40,6 +44,9 @@ async function main() {
                 if (job.expect && !(await opened.page.locator('main').innerText()).includes(job.expect)) {
                     problems.push({ check: 'content', reason: `畫面上沒有「${job.expect}」` });
                 }
+                if (job.reject && (await opened.page.locator('main').innerText()).includes(job.reject)) {
+                    problems.push({ check: 'content', reason: `畫面上不該有「${job.reject}」` });
+                }
                 for (const problem of problems) report(width, job, problem);
                 for (const problem of problems) seen.add(`${job.name}|${width}|${problem.check}`);
             } finally {
@@ -60,7 +67,8 @@ async function main() {
 
             const jobs: Job[] = [
                 { name: 'home', state: 'normal' },
-                ...pages.filter(name => name !== LIVE_PAGE).map(name => ({ name, state: 'normal' as const })),
+                ...pages.filter(name => name !== LIVE_PAGE).map(name => ({ name, state: 'normal' as const, expect: name === RANK_PAGE ? 'NOW' : undefined })),
+                { name: RANK_PAGE, state: 'worldLink', reject: 'NOW' },
                 ...Object.entries(LIVE_STATES).map(([state, expect]) => ({ name: LIVE_PAGE, state: state as LiveState, expect })),
                 { name: 'pastDetail', state: 'normal' },
             ];

@@ -46,14 +46,13 @@ const RankAnalysisView: React.FC = () => {
                 if (!alive || !listData) return;
                 
                 const now = new Date();
-                const closedEvents = listData.filter(e => new Date(e.closed_at) < now && !isWorldLink(e.id)).sort((a, b) => b.id - a.id);
-
                 const statsMap = new Map<number, EventStat>();
 
                 // 1. 獲取正在進行中的活動即時數據 (使用大一統 API)
                 try {
                     const liveData: any = await fetchJsonWithBigInt(`${API_BASE_URL}/event/live/rankings`);
-                    if (liveData && alive) {
+                    // World Link 的總分不與一般活動並列（與下方歷代資料同一判斷）
+                    if (liveData && alive && !isWorldLink(liveData.id)) {
                         const start = new Date(liveData.start_at);
                         const agg = new Date(liveData.aggregate_at);
                         const remainingMs = Math.max(0, agg.getTime() - now.getTime());

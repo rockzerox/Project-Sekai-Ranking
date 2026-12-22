@@ -4,6 +4,8 @@ export const UI_TEXT = {
     siteName: "PJSK TW Observatory",
     subTitle: "Database",
     unofficialLabel: "非官方粉絲製作網站",
+    retry: "重試",
+    listFailed: "無法載入活動列表。",
     dataBy: "Data by",
     stats: {
       max: "最高分紀錄",
@@ -171,7 +173,8 @@ export const UI_TEXT = {
         baseScore: "基準分數線",
         duration: "活動時長",
         loading: "讀取數據中...",
-        noRankData: "該期無此名次資料"
+        noRankData: "該期無此名次資料",
+        scoreFailed: "無法載入該期分數。"
     },
     step2: {
         title: "2. 設定目標活動",
@@ -387,6 +390,7 @@ export const UI_TEXT = {
     title: "World Link 綜合分析 (World Link Chapter Analysis)",
     description: "彙整所有 World Link 期數，比較各角色分數排行",
     chartTitle: "圖表分析",
+    statsFailed: "無法載入跨期統計數據。",
     modes: { activity: "活躍度", global: "全域顯示" }
   },
   finaleStats: {

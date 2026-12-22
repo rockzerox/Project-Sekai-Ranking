@@ -13,6 +13,7 @@ import { ConfigProvider, useConfig } from './contexts/ConfigContext';
 import { useRoute } from './hooks/useRoute';
 import { canShowRoute, HOME } from './utils/route';
 import { lazyPage } from './utils/lazyPage';
+import LoadingSpinner from './components/ui/LoadingSpinner';
 
 // 各頁用到才下載
 const MobileHomeView = lazyPage(() => import('./components/pages/MobileHomeView'));
@@ -39,6 +40,8 @@ const MainContent: React.FC = () => {
   const { isWorldLink } = useConfig();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const [allEvents, setAllEvents] = useState<EventSummary[]>([]);
+  // 清單請求是否已回應（成功或失敗）
+  const [isEventListAnswered, setIsEventListAnswered] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
 
@@ -58,6 +61,7 @@ const MainContent: React.FC = () => {
             setAllEvents(data);
             if (!canShowRoute(route, data, isWorldLink)) redirect(HOME);
         } catch (e) { console.error("App: Failed to fetch event list", e); }
+        finally { if (active) setIsEventListAnswered(true); }
     };
     fetchAllEvents();
     return () => { active = false; };
@@ -83,6 +87,7 @@ const MainContent: React.FC = () => {
           case 'live': return <LiveEventView />;
           case 'past':
               if (selectedEvent) {
+                  if (!isEventListAnswered) return <LoadingSpinner />;
                   return (
                       <PastEventDetailView 
                           key={selectedEvent.id}

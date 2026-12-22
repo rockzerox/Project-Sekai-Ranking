@@ -13,6 +13,7 @@ import { useConfig } from '../../contexts/ConfigContext';
 import { UI_TEXT } from '../../config/uiText';
 import { useLatestRequest } from '../../hooks/useLatestRequest';
 import SegmentedSwitch from '../../components/ui/SegmentedSwitch';
+import { EventSummary } from '../../types';
 
 const difficultyStyles: Record<string, string> = {
   easy: 'text-lime-600 dark:text-lime-400',    
@@ -105,6 +106,10 @@ const PlayerProfileView: React.FC = () => {
             // 排名請求失敗不影響個人資料，錯誤在掃描時才顯示
             const rankings = fetchPlayerRankings(input);
             rankingsRequest.current = rankings;
+            // 預先載入失敗就丟掉，第一次掃描即重送
+            rankings.catch(() => {
+                if (rankingsRequest.current === rankings) rankingsRequest.current = null;
+            });
             const [profileResult] = await Promise.allSettled([
                 fetchJsonWithBigInt(`${API_BASE_URL}/user/${input}/profile`),
                 rankings
@@ -123,7 +128,7 @@ const PlayerProfileView: React.FC = () => {
     };
 
     const startHonorScan = async () => {
-        if (!profileData || !allEvents.length) return;
+        if (!profileData) return;
         const isLatest = beginScan();
         setIsScanning(true); setHonorRecords([]); setError(null);
         const targetUserId = profileData.user.userId;
@@ -131,12 +136,17 @@ const PlayerProfileView: React.FC = () => {
         try {
             const request = rankingsRequest.current ?? fetchPlayerRankings(targetUserId);
             rankingsRequest.current = request;
-            const data = await request;
+            // 活動清單還沒到手時在這裡等它（取不到則走下方的錯誤訊息）
+            const [data, events] = await Promise.all([
+                request,
+                allEvents.length ? allEvents : fetchJsonWithBigInt<EventSummary[]>(`${API_BASE_URL}/event/list`),
+            ]);
             if (!isLatest()) return;
+            if (!events?.length) throw new Error('event list is empty');
 
             if (data) {
                 const results: HonorRecord[] = data.map(row => {
-                    const eventInfo = allEvents.find(e => e.id === row.event_id);
+                    const eventInfo = events.find(e => e.id === row.event_id);
                     return {
                         eventId: row.event_id,
                         eventName: eventInfo ? eventInfo.name : `Event ${row.event_id}`,

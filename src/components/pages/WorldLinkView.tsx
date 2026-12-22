@@ -13,6 +13,7 @@ import { useLatestRequest } from '../../hooks/useLatestRequest';
 import { formatWlRoundLabel, getDefaultWlRound, getWlRounds } from '../../utils/wlRounds';
 import SegmentedSwitch from '../../components/ui/SegmentedSwitch';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import ErrorMessage from '../../components/ui/ErrorMessage';
 
 const BORDER_OPTIONS = [200, 300, 400, 500, 1000, 2000, 5000, 10000];
 
@@ -145,6 +146,8 @@ const WorldLinkView: React.FC = () => {
     const isMobile = useMobile();
     // null = 尚未取得統計資料
     const [wlStats, setWlStats] = useState<any[] | null>(null);
+    const [statsFailed, setStatsFailed] = useState(false);
+    const [statsAttempt, setStatsAttempt] = useState(0);
     
     // View States
     // null = 使用者尚未選擇，跟著預設輪次
@@ -162,16 +165,18 @@ const WorldLinkView: React.FC = () => {
     useEffect(() => {
         const isLatest = beginRequest();
         const fetchData = async () => {
+            setStatsFailed(false);
+            setWlStats(null);
             try {
                 const borderStatsData = await fetchJsonWithBigInt(`${API_BASE_URL}/stats/border-stats`);
                 if (isLatest()) setWlStats(borderStatsData?.wlStats || []);
             } catch (e) {
                 console.error("WorldLink Analysis Error:", e);
-                if (isLatest()) setWlStats([]);
+                if (isLatest()) { setWlStats([]); setStatsFailed(true); }
             }
         };
         fetchData();
-    }, [beginRequest]);
+    }, [beginRequest, statsAttempt]);
 
     const isAnalyzing = wlStats === null || isConfigLoading;
     const roundOptions = useMemo(
@@ -287,6 +292,8 @@ const WorldLinkView: React.FC = () => {
                 <div className="bg-white dark:bg-slate-800 rounded-lg p-8 border border-slate-200 dark:border-slate-700 relative overflow-hidden shadow-sm flex flex-col items-center justify-center">
                     <LoadingSpinner stacked className="" label="正在同步跨期數據..." labelClassName="text-cyan-600 dark:text-cyan-400 font-bold text-sm animate-pulse" />
                 </div>
+            ) : statsFailed ? (
+                <ErrorMessage message={UI_TEXT.worldLink.statsFailed} onRetry={() => setStatsAttempt(n => n + 1)} />
             ) : (
                 <div className="min-h-[400px]">
                     {contentMode === 'chart' ? (

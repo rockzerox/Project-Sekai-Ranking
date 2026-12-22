@@ -13,6 +13,7 @@ import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { UI_TEXT } from '../../config/uiText';
 import { ENERGY_SCALING } from '../../config/energyScaling';
 import { useLatestRequest } from '../../hooks/useLatestRequest';
+import ErrorMessage from '../../components/ui/ErrorMessage';
 
 const ENERGY_OPTIONS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const RANK_OPTIONS = [1, 10, 100, 200, 300, 400, 500, 1000, 2000, 5000, 10000];
@@ -30,6 +31,10 @@ const ResourceEstimatorView: React.FC = () => {
     const { eventDetails, getEventColor, isWorldLink } = useConfig();
     const [events, setEvents] = useState<EventSummary[]>([]);
     const [isLoadingList, setIsLoadingList] = useState(true);
+    const [listFailed, setListFailed] = useState(false);
+    const [listAttempt, setListAttempt] = useState(0);
+    const [scoreFailed, setScoreFailed] = useState(false);
+    const [scoreAttempt, setScoreAttempt] = useState(0);
 
     const [refUnitFilter, setRefUnitFilter] = useState<string>('all');
     const [selectedPastId, setSelectedPastId] = useState<number | ''>('');
@@ -49,17 +54,20 @@ const ResourceEstimatorView: React.FC = () => {
 
     useEffect(() => {
         const fetchEvents = async () => {
+            setIsLoadingList(true);
+            setListFailed(false);
             try {
                 const data: EventSummary[] = await fetchJsonWithBigInt(`${API_BASE_URL}/event/list`);
                 if (data) setEvents(data);
             } catch (e) {
                 console.error("Estimator: Failed to load events", e);
+                setListFailed(true);
             } finally {
                 setIsLoadingList(false);
             }
         };
         fetchEvents();
-    }, []);
+    }, [listAttempt]);
 
     // 當目標活動切換時，重置目前分數
     useEffect(() => {
@@ -70,6 +78,7 @@ const ResourceEstimatorView: React.FC = () => {
 
     useEffect(() => {
         const isLatest = beginScoreRequest();
+        setScoreFailed(false);
         if (!selectedPastId) { setPastEventScore(null); setPastEventDuration(null); setIsFetchingScore(false); return; }
 
         const fetchScore = async () => {
@@ -86,13 +95,13 @@ const ResourceEstimatorView: React.FC = () => {
                 }
             } catch (e) {
                 console.error(e);
-                if (isLatest()) setPastEventScore(null);
+                if (isLatest()) { setPastEventScore(null); setScoreFailed(true); }
             } finally {
                 if (isLatest()) setIsFetchingScore(false);
             }
         };
         fetchScore();
-    }, [selectedPastId, selectedRank, events, beginScoreRequest]);
+    }, [selectedPastId, selectedRank, events, beginScoreRequest, scoreAttempt]);
 
     const { refEventOptions, targetEventOptions } = useMemo(() => {
         const now = new Date();
@@ -202,6 +211,7 @@ const ResourceEstimatorView: React.FC = () => {
     }, [pastEventScore, pastEventDuration, selectedTargetId, inputPt, inputEnergyUsed, planEnergyPerGame, events, userCurrentScore]);
 
     if (isLoadingList) return <LoadingSpinner />;
+    if (listFailed) return <ErrorMessage message={UI_TEXT.common.listFailed} onRetry={() => setListAttempt(n => n + 1)} />;
 
     return (
         <div className="w-full animate-fadeIn py-2">
@@ -221,6 +231,7 @@ const ResourceEstimatorView: React.FC = () => {
                                 <div className="p-3 bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-700 animate-fadeIn"><div className="flex justify-between items-baseline mb-1.5"><span className="text-[10px] text-slate-400 uppercase font-black">{UI_TEXT.resourceEstimator.step1.baseScore}</span><span className="text-base font-mono font-black text-cyan-600 dark:text-cyan-400">{pastEventScore.toLocaleString()} pt</span></div><div className="flex justify-between items-baseline"><span className="text-[10px] text-slate-400 uppercase font-black">{UI_TEXT.resourceEstimator.step1.duration}</span><span className="text-base font-mono font-black text-slate-600 dark:text-slate-300">{pastEventDuration?.toFixed(2)} 天</span></div></div>
                             )}
                             {pastEventScore === 0 && !isFetchingScore && <div className="text-center text-xs text-slate-500 dark:text-slate-400 py-4">{UI_TEXT.resourceEstimator.step1.noRankData}</div>}
+                            {scoreFailed && !isFetchingScore && <ErrorMessage className="" message={UI_TEXT.resourceEstimator.step1.scoreFailed} onRetry={() => setScoreAttempt(n => n + 1)} />}
                             {isFetchingScore && <div className="text-center text-xs text-cyan-500 py-4 animate-pulse">{UI_TEXT.resourceEstimator.step1.loading}</div>}
                         </div>
                     </div>

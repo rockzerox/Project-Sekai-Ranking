@@ -55,6 +55,7 @@ test('四星比對角色編號整段，含帶後綴的卡', () => {
     for (const id of ['2', '24', '4']) assert.equal(match({ fourStar: id }), true, id);
     for (const id of ['1', '22']) assert.equal(match({ fourStar: id }), false, id);
     assert.equal(match({ fourStar: '2' }, { ...DETAIL, '4starcard': undefined }), false);
+    assert.equal(match({ fourStar: '2' }, { ...DETAIL, '4starcard': '24-1' }), false);
 });
 
 test('活動清單欄位：團體、Banner（缺值時取第一張四星）與四星', () => {

@@ -16,6 +16,7 @@ import { UI_TEXT } from '../../config/uiText';
 import { PortalTooltip, TooltipHandle } from '../../components/ui/PortalTooltip';
 import { useLatestRequest } from '../../hooks/useLatestRequest';
 import SegmentedSwitch from '../../components/ui/SegmentedSwitch';
+import LoadingSpinner from '../../components/ui/LoadingSpinner';
 
 interface EventComparisonViewProps {
     /** 網址帶入的兩期，只在進入頁面時讀取 */
@@ -26,7 +27,7 @@ interface EventComparisonViewProps {
 
 const EventComparisonView: React.FC<EventComparisonViewProps> = ({ linkedIds, onCompareChange }) => {
     const { eventDetails, getEventColor, isWorldLink, getWlDetail } = useConfig();
-    const { events: allEvents, error: listError } = useEventList();
+    const { events: allEvents, isLoading: isListLoading, error: listError } = useEventList();
 
     const [compareMode, setCompareMode] = useState<'general' | 'world_link'>('general');
 
@@ -417,6 +418,8 @@ const EventComparisonView: React.FC<EventComparisonViewProps> = ({ linkedIds, on
         return { color1, color2, path1: result1.path, path2: result2.path, points1: result1.points, points2: result2.points, xTicks, yTicks, splitLineX: getXPercent(SPLIT_RANK), tooltipValues: hoveredRank === null ? null : getValuesAt(hoveredRank), trendStats: getTrendAnalysis(), handleMouseMove: (e: React.MouseEvent<HTMLDivElement>) => handleMouseMove(e, getXPercent, maxRank, uniqueRanks, getValuesAt), formatY: formatScoreForChart };
     }, [comparisonData, displayMode, hoveredRank, isMobile, getEventColor, handleMouseMove]);
 
+    // 比較連結要等清單到手才能開始比較
+    if (linkedIds && isListLoading) return <LoadingSpinner />;
     if (listError) return <ErrorMessage message={listError} />;
 
     return (

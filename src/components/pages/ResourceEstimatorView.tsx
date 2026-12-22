@@ -11,10 +11,7 @@ import { useConfig } from '../../contexts/ConfigContext';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { UI_TEXT } from '../../config/uiText';
-
-const ENERGY_SCALING: Record<number, number> = {
-    0: 1, 1: 5, 2: 10, 3: 15, 4: 19, 5: 23, 6: 26, 7: 29, 8: 31, 9: 33, 10: 35
-};
+import { ENERGY_SCALING } from '../../config/energyScaling';
 
 const ENERGY_OPTIONS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const RANK_OPTIONS = [1, 10, 100, 200, 300, 400, 500, 1000, 2000, 5000, 10000];

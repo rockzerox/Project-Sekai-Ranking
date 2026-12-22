@@ -1,0 +1,3 @@
+export const ENERGY_SCALING: Record<number, number> = {
+    0: 1, 1: 5, 2: 10, 3: 15, 4: 20, 5: 25, 6: 27, 7: 29, 8: 31, 9: 33, 10: 35
+};

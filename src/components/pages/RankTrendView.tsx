@@ -146,7 +146,7 @@ const RankTrendView: React.FC = () => {
     }, [allEvents, isLoadingList, rangeMode, selectedYear, idRange, selectedRank]);
 
     const { chartData, meanValue, medianValue, hasMatchingData } = useMemo(() => {
-        const hasActiveFilters = filters.unit !== 'all' || filters.type !== 'all' || filters.banner !== 'all' || filters.storyType !== 'all' || filters.cardType !== 'all' || filters.fourStar !== 'all';
+        const hasActiveFilters = filters.unit !== 'all' || filters.type !== 'all' || filters.banner !== 'all' || filters.storyType !== 'all' || filters.cardType !== 'all' || filters.theme !== 'all' || filters.fourStar !== 'all';
         let visibleCount = 0;
         const mappedData = trendData.map(d => {
             const details = eventDetails[d.eventId]; let isMatch = true;

@@ -8,6 +8,12 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   isLoading?: boolean;
 }
 
+/** 主色按鈕的底色；白字需要夠深的底，分段鈕的選取狀態也用這一套 */
+export const PRIMARY_COLORS = {
+  base: 'bg-cyan-700 dark:bg-cyan-600',
+  hover: 'hover:bg-cyan-800 dark:hover:bg-cyan-700',
+};
+
 const Button: React.FC<ButtonProps> = ({ 
   className = '', 
   variant = 'primary', 
@@ -21,7 +27,7 @@ const Button: React.FC<ButtonProps> = ({
   const baseStyles = 'inline-flex items-center justify-center font-bold transition-all duration-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-60 disabled:cursor-not-allowed';
   
   const variants = {
-    primary: 'bg-cyan-500 hover:bg-cyan-600 text-white focus:ring-cyan-500 shadow-md hover:shadow-lg hover:-translate-y-0.5',
+    primary: `${PRIMARY_COLORS.base} ${PRIMARY_COLORS.hover} text-white focus:ring-cyan-500 shadow-md hover:shadow-lg hover:-translate-y-0.5`,
     secondary: 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600 focus:ring-slate-500',
     outline: 'border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 focus:ring-slate-400',
     ghost: 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white',

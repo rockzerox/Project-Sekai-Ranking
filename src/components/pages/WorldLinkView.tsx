@@ -11,6 +11,8 @@ import { useConfig } from '../../contexts/ConfigContext';
 import { UI_TEXT } from '../../config/uiText';
 import { useLatestRequest } from '../../hooks/useLatestRequest';
 import { formatWlRoundLabel, getDefaultWlRound, getWlRounds } from '../../utils/wlRounds';
+import SegmentedSwitch from '../../components/ui/SegmentedSwitch';
+import LoadingSpinner from '../../components/ui/LoadingSpinner';
 
 const BORDER_OPTIONS = [200, 300, 400, 500, 1000, 2000, 5000, 10000];
 
@@ -252,41 +254,54 @@ const WorldLinkView: React.FC = () => {
                         
                         <div className="flex flex-col w-full sm:w-auto">
                             <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1 ml-1">分數模式</span>
-                            <div className="flex bg-slate-100 dark:bg-slate-900 rounded-lg p-1 border border-slate-200 dark:border-slate-700 w-full sm:w-auto">
-                                <button onClick={() => setDisplayMode('total')} className={`flex-1 sm:flex-none px-4 py-1.5 text-xs font-bold rounded-md transition-all ${displayMode === 'total' ? 'bg-cyan-500 text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}>總分</button>
-                                <button onClick={() => setDisplayMode('daily')} className={`flex-1 sm:flex-none px-4 py-1.5 text-xs font-bold rounded-md transition-all ${displayMode === 'daily' ? 'bg-pink-500 text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}>日均</button>
-                            </div>
+                            <SegmentedSwitch
+                                label="分數模式"
+                                size="lg"
+                                className="w-full sm:w-auto"
+                                buttonClassName="flex-1 sm:flex-none"
+                                value={displayMode}
+                                onChange={setDisplayMode}
+                                options={[{ value: 'total', label: '總分' }, { value: 'daily', label: '日均', tone: 'pink' }]}
+                            />
                         </div>
                     </div>
 
                     {/* Right: View Mode Toggle */}
-                    <div className="flex bg-slate-200 dark:bg-slate-700 rounded-lg p-1 w-full md:w-auto">
-                        <button onClick={() => setContentMode('chart')} className={`flex-1 md:flex-none px-6 py-2 text-sm font-black rounded-md transition-all flex items-center justify-center gap-2 ${contentMode === 'chart' ? 'bg-white dark:bg-slate-600 shadow text-cyan-600 dark:text-cyan-400' : 'text-slate-500 dark:text-slate-400'}`}>
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
-                            圖表分析
-                        </button>
-                        <button onClick={() => setContentMode('table')} className={`flex-1 md:flex-none px-6 py-2 text-sm font-black rounded-md transition-all flex items-center justify-center gap-2 ${contentMode === 'table' ? 'bg-white dark:bg-slate-600 shadow text-emerald-500 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`}>
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M3 14h18m-9-4v8m-7-4h14M2 20.535V3.465C2 2.656 2.656 2 3.465 2h17.07C21.344 2 22 2.656 22 3.465v17.07c0 .809-.656 1.465-1.465 1.465H3.465C2.656 22 2 21.344 2 20.535z" /></svg>
-                            排行榜
-                        </button>
-                    </div>
+                    <SegmentedSwitch
+                        label="檢視方式"
+                        size="xl"
+                        variant="raised"
+                        className="w-full md:w-auto"
+                        buttonClassName="flex-1 md:flex-none md:px-6"
+                        value={contentMode}
+                        onChange={setContentMode}
+                        options={[
+                            { value: 'chart', label: <><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>圖表分析</> },
+                            { value: 'table', label: <><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M3 14h18m-9-4v8m-7-4h14M2 20.535V3.465C2 2.656 2.656 2 3.465 2h17.07C21.344 2 22 2.656 22 3.465v17.07c0 .809-.656 1.465-1.465 1.465H3.465C2.656 22 2 21.344 2 20.535z" /></svg>排行榜</>, tone: 'emerald' },
+                        ]}
+                    />
                 </div>
             </div>
 
             {isAnalyzing ? (
                 <div className="bg-white dark:bg-slate-800 rounded-lg p-8 border border-slate-200 dark:border-slate-700 relative overflow-hidden shadow-sm flex flex-col items-center justify-center">
-                    <div className="w-16 h-16 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-                    <span className="text-cyan-600 dark:text-cyan-400 font-bold text-sm animate-pulse">正在同步跨期數據...</span>
+                    <LoadingSpinner stacked className="" label="正在同步跨期數據..." labelClassName="text-cyan-600 dark:text-cyan-400 font-bold text-sm animate-pulse" />
                 </div>
             ) : (
                 <div className="min-h-[400px]">
                     {contentMode === 'chart' ? (
                         <div className="animate-fadeIn bg-white dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 lg:p-6 shadow-lg">
                             <div className="mb-6 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 border-b border-slate-100 dark:border-slate-700/50 pb-4">
-                                <div className="flex bg-slate-100 dark:bg-slate-700 rounded p-1">
-                                    <button onClick={() => setChartViewMode('activity')} className={`px-4 py-1.5 rounded text-xs font-bold transition-colors ${chartViewMode === 'activity' ? 'bg-cyan-600 text-white shadow' : 'text-slate-500 dark:text-slate-300'}`}>{UI_TEXT.worldLink.modes.activity}</button>
-                                    <button onClick={() => setChartViewMode('global')} className={`px-4 py-1.5 rounded text-xs font-bold transition-colors ${chartViewMode === 'global' ? 'bg-purple-600 text-white shadow' : 'text-slate-500 dark:text-slate-300'}`}>{UI_TEXT.worldLink.modes.global}</button>
-                                </div>
+                                <SegmentedSwitch
+                                    label="圖表範圍"
+                                    size="lg"
+                                    value={chartViewMode}
+                                    onChange={setChartViewMode}
+                                    options={[
+                                        { value: 'activity', label: UI_TEXT.worldLink.modes.activity },
+                                        { value: 'global', label: UI_TEXT.worldLink.modes.global, tone: 'purple' },
+                                    ]}
+                                />
                                 
                                 {chartViewMode === 'activity' && (
                                     <Select 
@@ -298,10 +313,15 @@ const WorldLinkView: React.FC = () => {
                                 )}
 
                                 {chartViewMode === 'global' && (
-                                    <div className="flex bg-slate-100 dark:bg-slate-700 rounded p-1">
-                                        <button onClick={() => setGlobalBase('T100')} className={`px-3 py-1 rounded text-xs font-bold transition-all ${globalBase === 'T100' ? 'bg-purple-600 text-white shadow' : 'text-slate-500 dark:text-slate-300'}`}>T100 Base</button>
-                                        <button onClick={() => setGlobalBase('T500')} className={`px-3 py-1 rounded text-xs font-bold transition-all ${globalBase === 'T500' ? 'bg-purple-600 text-white shadow' : 'text-slate-500 dark:text-slate-300'}`}>T500 Base</button>
-                                    </div>
+                                    <SegmentedSwitch
+                                        label="比較基準"
+                                        value={globalBase}
+                                        onChange={setGlobalBase}
+                                        options={[
+                                            { value: 'T100', label: 'T100 Base', tone: 'purple' },
+                                            { value: 'T500', label: 'T500 Base', tone: 'purple' },
+                                        ]}
+                                    />
                                 )}
                             </div>
                             

@@ -7,6 +7,7 @@ import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { EventSummary, PastEventApiResponse, RankingEntry } from '../../types';
 import { UI_TEXT } from '../../config/uiText';
 import { PortalTooltip, TooltipHandle } from '../ui/PortalTooltip';
+import LoadingSpinner from '../../components/ui/LoadingSpinner';
 
 interface AnalysisResult {
     id: string;
@@ -505,8 +506,7 @@ const PlayerStructureView: React.FC = () => {
                             )}
                             {isAnalyzing && (
                                 <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-white/10 dark:bg-black/20 backdrop-blur-[1px]">
-                                    <div className="w-12 h-12 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin"></div>
-                                    <span className="mt-4 text-[10px] font-black text-cyan-500 uppercase tracking-widest animate-pulse">分析進行中 {progress}%</span>
+                                    <LoadingSpinner size="md" stacked className="" label={`分析進行中 ${progress}%`} labelClassName="text-[10px] font-black text-cyan-500 uppercase tracking-widest animate-pulse" />
                                 </div>
                             )}
                         </div>

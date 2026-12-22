@@ -6,6 +6,9 @@ import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { API_BASE_URL, CHARACTERS, PLAYABLE_CHARACTERS, UNITS, FINALE_EVENT_ID, LAZY_IMG } from '../../config/constants';
 import { getAssetUrl } from '../../utils/gameUtils';
 import { UI_TEXT } from '../../config/uiText';
+import SegmentedSwitch from '../../components/ui/SegmentedSwitch';
+import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import Badge from '../../components/ui/Badge';
 
 interface FinalePlayerRecord {
   rank: number;
@@ -274,19 +277,11 @@ export const FinaleStatisticsView: React.FC = () => {
 
   const renderBadge = (tag: 'solo' | 'extinct' | null, small = false) => {
     if (!tag) return null;
-    const sizeCls = small ? 'text-[9px] px-1 py-px' : 'text-[10px] px-1.5 py-0.5';
+    const size = small ? 'xs' : 'md';
     if (tag === 'solo') {
-      return (
-        <span className={`whitespace-nowrap font-black rounded bg-amber-400 text-amber-950 ${sizeCls}`}>
-          獨佔
-        </span>
-      );
+      return <Badge tone="solidAmber" size={size} className="!font-black">獨佔</Badge>;
     }
-    return (
-      <span className={`whitespace-nowrap font-black rounded bg-slate-500 text-white ${sizeCls}`}>
-        絕版
-      </span>
-    );
+    return <Badge tone="solidSlate" size={size} className="!font-black">絕版</Badge>;
   };
 
   const renderRankCell = (r: number | null) => {
@@ -406,8 +401,7 @@ export const FinaleStatisticsView: React.FC = () => {
   if (isLoading) {
     return (
       <div className="w-full py-12 animate-fadeIn flex flex-col items-center justify-center min-h-[400px]">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-cyan-500 mb-4"></div>
-        <div className="text-slate-500 dark:text-slate-400 font-bold">載入終章統計數據中...</div>
+        <LoadingSpinner size="sm" stacked className="" label="載入終章統計數據中..." labelClassName="text-slate-500 dark:text-slate-400 font-bold" />
       </div>
     );
   }
@@ -448,28 +442,13 @@ export const FinaleStatisticsView: React.FC = () => {
           {/* Section Header with Mode Toggle */}
           <div className="flex items-center justify-between mb-1.5">
             <h3 className="font-black text-slate-800 dark:text-white text-sm">角色框分布</h3>
-            <div className="flex bg-slate-100 dark:bg-slate-900 rounded-lg p-0.5 border border-slate-200 dark:border-slate-700">
-              <button
-                onClick={() => setMode('avatar')}
-                className={`px-2.5 py-0.5 text-xs font-bold rounded-md transition ${
-                  mode === 'avatar'
-                    ? 'bg-cyan-500 text-white shadow-sm'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
-                }`}
-              >
-                頭像
-              </button>
-              <button
-                onClick={() => setMode('bar')}
-                className={`px-2.5 py-0.5 text-xs font-bold rounded-md transition ${
-                  mode === 'bar'
-                    ? 'bg-cyan-500 text-white shadow-sm'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
-                }`}
-              >
-                長條圖
-              </button>
-            </div>
+            <SegmentedSwitch
+                  label="顯示方式"
+                  size="sm"
+                  value={mode}
+                  onChange={setMode}
+                  options={[{ value: 'avatar', label: '頭像' }, { value: 'bar', label: '長條圖' }]}
+                />
           </div>
 
           {/* 3 Summary Cards */}

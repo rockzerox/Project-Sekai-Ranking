@@ -42,15 +42,16 @@ interface MonthSegment {
 
 const getCardTypeInfo = (type: string) => {
     switch(type) {
-        case 'permanent': return { label: '常駐', className: 'bg-slate-600 text-white' };
-        case 'limited': return { label: '限定', className: 'bg-rose-500 text-white' };
-        case 'special_limited': return { label: '特殊限定', className: 'bg-purple-500 text-white' };
-        default: return { label: '一般', className: 'bg-slate-500 text-white' };
+        case 'permanent': return { label: '常駐', tone: 'solidSlate' as const };
+        case 'limited': return { label: '限定', tone: 'solidRose' as const };
+        case 'special_limited': return { label: '特殊限定', tone: 'solidPurple' as const };
+        default: return { label: '一般', tone: 'solidSlate' as const };
     }
 };
 
 import { PortalTooltip, TooltipHandle } from '../../components/ui/PortalTooltip';
 import { useRef } from 'react';
+import Badge from '../../components/ui/Badge';
 
 const EventDistributionView: React.FC = () => {
     const { eventDetails } = useConfig();
@@ -360,9 +361,9 @@ const EventDistributionView: React.FC = () => {
                                                                 <div className="w-64 flex flex-col gap-2">
                                                                     <div className="flex justify-between items-center border-b border-slate-700/50 pb-2 mb-1">
                                                                         <span className="text-xs font-mono text-cyan-400 font-bold">#{seg.event.id}</span>
-                                                                        <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${getCardTypeInfo(seg.event.cardType).className}`}>
-                                                                            {getCardTypeInfo(seg.event.cardType).label}
-                                                                        </span>
+                                                                        <Badge tone={getCardTypeInfo(seg.event.cardType).tone}>
+                                                    {getCardTypeInfo(seg.event.cardType).label}
+                                                </Badge>
                                                                     </div>
                                                                     {getAssetUrl(seg.event.id.toString(), 'event') && (
                                                                         <div className="w-full bg-white/5 rounded p-1 flex justify-center">
@@ -387,9 +388,9 @@ const EventDistributionView: React.FC = () => {
                                                                 <div className="w-64 flex flex-col gap-2">
                                                                     <div className="flex justify-between items-center border-b border-slate-700/50 pb-2 mb-1">
                                                                         <span className="text-xs font-mono text-cyan-400 font-bold">#{seg.event.id}</span>
-                                                                        <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${getCardTypeInfo(seg.event.cardType).className}`}>
-                                                                            {getCardTypeInfo(seg.event.cardType).label}
-                                                                        </span>
+                                                                        <Badge tone={getCardTypeInfo(seg.event.cardType).tone}>
+                                                    {getCardTypeInfo(seg.event.cardType).label}
+                                                </Badge>
                                                                     </div>
                                                                     {getAssetUrl(seg.event.id.toString(), 'event') && (
                                                                         <div className="w-full bg-white/5 rounded p-1 flex justify-center">

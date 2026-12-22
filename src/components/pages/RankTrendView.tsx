@@ -5,7 +5,6 @@ import LineChart from '../../components/charts/LineChart';
 import { API_BASE_URL } from '../../config/constants';
 import { calculatePreciseDuration } from '../../utils/timeUtils';
 import Select from '../../components/ui/Select';
-import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import EventFilterGroup, { EventFilterState } from '../../components/ui/EventFilterGroup';
 import { useConfig } from '../../contexts/ConfigContext';
@@ -14,6 +13,7 @@ import { formatScoreForChart } from '../../utils/mathUtils';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { UI_TEXT } from '../../config/uiText';
+import SegmentedSwitch from '../../components/ui/SegmentedSwitch';
 
 interface TrendDataPoint {
     eventId: number;
@@ -170,20 +170,37 @@ const RankTrendView: React.FC = () => {
         <div className="w-full py-4 animate-fadeIn">
             <div className="mb-6"><h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">{UI_TEXT.rankTrend.title}</h2><p className="text-slate-500 dark:text-slate-400">{UI_TEXT.rankTrend.description}</p></div>
             <div className="bg-slate-100 dark:bg-slate-800/80 rounded-lg p-4 mb-4 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col md:flex-row gap-4 items-center">
-                <div className="flex bg-white dark:bg-slate-700 rounded-lg p-1 border border-slate-200 dark:border-slate-600 flex-shrink-0">
-                    <button onClick={() => setRangeMode('all')} className={`px-3 py-1.5 text-xs sm:text-sm font-bold rounded transition-all ${rangeMode === 'all' ? 'bg-cyan-500 text-white shadow' : 'text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}`}>{UI_TEXT.rankTrend.rangeMode.all}</button>
-                    <button onClick={() => setRangeMode('year')} className={`px-3 py-1.5 text-xs sm:text-sm font-bold rounded transition-all ${rangeMode === 'year' ? 'bg-cyan-500 text-white shadow' : 'text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}`}>{UI_TEXT.rankTrend.rangeMode.year}</button>
-                    <button onClick={() => setRangeMode('id')} className={`px-3 py-1.5 text-xs sm:text-sm font-bold rounded transition-all ${rangeMode === 'id' ? 'bg-cyan-500 text-white shadow' : 'text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}`}>{UI_TEXT.rankTrend.rangeMode.id}</button>
-                </div>
+                <SegmentedSwitch
+                    label="資料範圍"
+                    size="xl"
+                    className="flex-shrink-0"
+                    value={rangeMode}
+                    onChange={setRangeMode}
+                    options={[
+                        { value: 'all', label: UI_TEXT.rankTrend.rangeMode.all },
+                        { value: 'year', label: UI_TEXT.rankTrend.rangeMode.year },
+                        { value: 'id', label: UI_TEXT.rankTrend.rangeMode.id },
+                    ]}
+                />
                 <div className="flex-1 w-full md:w-auto">
                     {rangeMode === 'all' ? (<div className="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-200 dark:bg-slate-700/50 px-4 py-2.5 rounded-lg border border-dashed border-slate-300 dark:border-slate-600">{UI_TEXT.rankTrend.allDataWarning}</div>) 
                     : rangeMode === 'year' ? (<Select className="w-full md:max-w-xs" value={selectedYear} onChange={(val) => setSelectedYear(Number(val))} options={availableYears.map(y => ({ value: y, label: `${y} 年` }))} />) 
                     : (<div className="flex items-center gap-2 w-full md:max-w-sm"><Input placeholder="Start ID" type="number" value={idRange.start} onChange={(val) => setIdRange(prev => ({ ...prev, start: val }))} className="text-center font-mono font-bold" /><span className="text-slate-400 font-bold">~</span><Input placeholder="End ID" type="number" value={idRange.end} onChange={(val) => setIdRange(prev => ({ ...prev, end: val }))} className="text-center font-mono font-bold" /></div>)}
                 </div>
-                <div className="flex items-center gap-2 bg-white dark:bg-slate-700 rounded-lg p-1 border border-slate-200 dark:border-slate-700 ml-auto flex-shrink-0"><Button size="sm" variant={displayMode === 'total' ? 'primary' : 'ghost'} onClick={() => setDisplayMode('total')}>總分</Button><Button size="sm" variant={displayMode === 'daily' ? 'danger' : 'ghost'} className={displayMode === 'daily' ? 'bg-pink-500 hover:bg-pink-600 focus:ring-pink-500' : ''} onClick={() => setDisplayMode('daily')}>日均</Button></div>
+                <SegmentedSwitch
+                    label="分數模式"
+                    size="lg"
+                    className="ml-auto flex-shrink-0"
+                    value={displayMode}
+                    onChange={setDisplayMode}
+                    options={[
+                        { value: 'total', label: '總分' },
+                        { value: 'daily', label: '日均', tone: 'pink' },
+                    ]}
+                />
             </div>
             {fallbackNotice && (<div className="mb-4 p-2 px-4 bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 text-xs rounded-lg border border-amber-200 dark:border-amber-800 flex items-center animate-fadeIn"><svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>{fallbackNotice}</div>)}
-            {fetchError && (<div className="mb-4 p-3 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-sm rounded-lg border border-red-200 dark:border-red-800 flex items-center"><svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>{fetchError}</div>)}
+            {fetchError && (<div className="mb-4 p-3 bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 text-sm rounded-lg border border-rose-200 dark:border-rose-800 flex items-center"><svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>{fetchError}</div>)}
             <div className="bg-white dark:bg-slate-800/50 p-3 rounded-lg border border-slate-200 dark:border-slate-700 mb-6 flex flex-col xl:flex-row gap-4 items-center">
                  <div className="flex flex-wrap gap-2 items-center flex-1">
                      <span className="text-xs font-bold text-slate-500 dark:text-slate-400 mr-1">{UI_TEXT.rankTrend.rankBase}</span><Select className="py-1.5 text-xs w-32" value={selectedRank} onChange={(val) => setSelectedRank(Number(val))} options={RANK_OPTIONS.map(rank => ({ value: rank, label: `Top ${rank}` }))} />

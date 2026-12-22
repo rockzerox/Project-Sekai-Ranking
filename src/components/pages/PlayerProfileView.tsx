@@ -12,6 +12,7 @@ import { useEventList } from '../../hooks/useEventList';
 import { useConfig } from '../../contexts/ConfigContext';
 import { UI_TEXT } from '../../config/uiText';
 import { useLatestRequest } from '../../hooks/useLatestRequest';
+import SegmentedSwitch from '../../components/ui/SegmentedSwitch';
 
 const difficultyStyles: Record<string, string> = {
   easy: 'text-lime-600 dark:text-lime-400',    
@@ -275,28 +276,15 @@ const PlayerProfileView: React.FC = () => {
                             </div>
                             {/* Tab 切換按鈕 */}
                             {hasScanned && (
-                                <div className="flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[10px] scale-90 sm:scale-95 origin-right">
-                                    <button
-                                        onClick={(e) => { e.stopPropagation(); setActiveHonorTab('normal'); setHonorPage(1); }}
-                                        className={`px-2.5 py-0.5 rounded-md font-black transition-all ${
-                                            activeHonorTab === 'normal'
-                                                ? 'bg-white dark:bg-slate-600 text-cyan-600 dark:text-white shadow-sm'
-                                                : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
-                                        }`}
-                                    >
-                                        一般榜
-                                    </button>
-                                    <button
-                                        onClick={(e) => { e.stopPropagation(); setActiveHonorTab('wlChapter'); setHonorPage(1); }}
-                                        className={`px-2.5 py-0.5 rounded-md font-black transition-all ${
-                                            activeHonorTab === 'wlChapter'
-                                                ? 'bg-white dark:bg-slate-600 text-cyan-600 dark:text-white shadow-sm'
-                                                : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
-                                        }`}
-                                    >
-                                        WL章節榜
-                                    </button>
-                                </div>
+                                <SegmentedSwitch
+                                    label="榜單類型"
+                                    size="xs"
+                                    variant="raised"
+                                    className="scale-90 sm:scale-95 origin-right"
+                                    value={activeHonorTab}
+                                    onChange={(tab, e) => { e.stopPropagation(); setActiveHonorTab(tab); setHonorPage(1); }}
+                                    options={[{ value: 'normal', label: '一般榜' }, { value: 'wlChapter', label: 'WL章節榜' }]}
+                                />
                             )}
                         </div>
                     } className="shadow-md">
@@ -308,8 +296,7 @@ const PlayerProfileView: React.FC = () => {
                             </div>
                         ) : isScanning ? (
                             <div className="py-4 flex flex-col items-center">
-                                <div className="w-8 h-8 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mb-3"></div>
-                                <p className="text-cyan-600 dark:text-cyan-400 font-black text-sm">{UI_TEXT.playerProfile.processing}</p>
+                                <LoadingSpinner size="sm" stacked className="" label={UI_TEXT.playerProfile.processing} labelClassName="text-cyan-600 dark:text-cyan-400 font-black text-sm" />
                             </div>
                         ) : filteredHonors.length === 0 ? ( // 改成依據過濾後的長度判斷
                             <div className="py-4 text-center text-slate-400 font-bold text-xs italic">{UI_TEXT.playerProfile.noRecord}</div>
@@ -317,20 +304,18 @@ const PlayerProfileView: React.FC = () => {
                             <div className="space-y-4">
                                 {/* 排序控制列 */}
                                 <div className="flex items-center justify-between px-1">
-                                    <div className="flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 scale-95 origin-left">
-                                        <button 
-                                            onClick={() => toggleSortKey('eventId')}
-                                            className={`px-3 py-1 rounded-md text-[10px] font-black transition-all ${sortKey === 'eventId' ? 'bg-white dark:bg-slate-600 text-cyan-600 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
-                                        >
-                                            {UI_TEXT.playerProfile.tableHeaders.event}
-                                        </button>
-                                        <button 
-                                            onClick={() => toggleSortKey('score')}
-                                            className={`px-3 py-1 rounded-md text-[10px] font-black transition-all ${sortKey === 'score' ? 'bg-white dark:bg-slate-600 text-cyan-600 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
-                                        >
-                                            {UI_TEXT.playerProfile.tableHeaders.score}
-                                        </button>
-                                    </div>
+                                    <SegmentedSwitch
+                                        label="排序依據"
+                                        size="xs"
+                                        variant="raised"
+                                        className="scale-95 origin-left"
+                                        value={sortKey}
+                                        onChange={toggleSortKey}
+                                        options={[
+                                            { value: 'eventId', label: UI_TEXT.playerProfile.tableHeaders.event },
+                                            { value: 'score', label: UI_TEXT.playerProfile.tableHeaders.score },
+                                        ]}
+                                    />
                                     <button 
                                         onClick={() => setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc')}
                                         className="w-7 h-7 flex items-center justify-center bg-slate-100 dark:bg-slate-800 rounded-lg text-cyan-600 dark:text-cyan-400 border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-700 transition-colors shadow-sm"

@@ -1,5 +1,6 @@
 import React, { ErrorInfo, ReactNode } from 'react';
 import { UI_TEXT } from '../../config/uiText';
+import Button from './Button';
 
 interface Props {
   children?: ReactNode;
@@ -32,12 +33,12 @@ class ErrorBoundary extends React.Component<Props, State> {
           </div>
           <h2 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">{UI_TEXT.pageError.title}</h2>
           <p className="text-slate-600 dark:text-slate-300 mb-6 max-w-md">{UI_TEXT.pageError.description}</p>
-          <button
+          <Button
             onClick={() => window.location.reload()}
-            className="px-6 py-2 bg-cyan-500 hover:bg-cyan-600 text-white rounded-lg font-bold transition-colors shadow-lg"
+            className="px-6"
           >
             {UI_TEXT.pageError.reload}
-          </button>
+          </Button>
         </div>
       );
     }

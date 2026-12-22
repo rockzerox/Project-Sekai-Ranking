@@ -6,6 +6,8 @@ import { getUnitOptions, getBannerOptions, getEventTypeOptions, getStoryTypeOpti
 import Select from '../../components/ui/Select';
 import { UI_TEXT } from '../../config/uiText';
 import { MOBILE_CLASSES } from '../../config/mobileTokens';
+import Button from './Button';
+import Badge from './Badge';
 
 export interface EventFilterState {
     unit: string;
@@ -143,9 +145,9 @@ const EventFilterGroup: React.FC<EventFilterGroupProps> = ({
                 <Filter size={16} className="text-cyan-600 dark:text-cyan-400" />
                 <span>{UI_TEXT.common.filter.button}</span>
                 {activeKeys.length > 0 && (
-                    <span className="flex items-center justify-center bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px]">
+                    <Badge tone="cyan" size="lg" pill className="min-w-[20px]">
                         {activeKeys.length}
-                    </span>
+                    </Badge>
                 )}
             </button>
 
@@ -277,12 +279,12 @@ const EventFilterGroup: React.FC<EventFilterGroupProps> = ({
                             >
                                 {UI_TEXT.common.filter.clearAll}
                             </button>
-                            <button
+                            <Button
                                 onClick={applyFilters}
-                                className="px-6 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-lg shadow-sm transition-colors"
+                                className="px-6"
                             >
                                 {UI_TEXT.common.filter.apply}
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>,

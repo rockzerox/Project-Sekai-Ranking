@@ -11,6 +11,7 @@ import EventFilterGroup, { EventFilterState } from '../../components/ui/EventFil
 import { useConfig } from '../../contexts/ConfigContext';
 import { matchesEventFilters } from '../../utils/filterUtils';
 import { UI_TEXT } from '../../config/uiText';
+import Badge, { BadgeTone } from '../../components/ui/Badge';
 
 interface PastEventsViewProps {
     onSelectEvent: (id: number) => void;
@@ -104,12 +105,11 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
       }
   };
 
-  const getCardTypeStyle = (type: string) => {
+  const getCardTypeTone = (type: string): BadgeTone => {
       switch(type) {
-          case 'permanent': return 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300';
-          case 'limited': return 'bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-700';
-          case 'special_limited': return 'bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-700';
-          default: return 'bg-slate-100 dark:bg-slate-700 text-slate-500';
+          case 'limited': return 'rose';
+          case 'special_limited': return 'purple';
+          default: return 'slate';
       }
   };
 
@@ -200,15 +200,15 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
                                 <div className="flex flex-col gap-1.5 items-start">
                                     <div className="flex items-center gap-1">
                                         <span className="text-xs font-mono py-0.5 px-1.5 rounded transition-colors bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 group-hover:bg-cyan-100 dark:group-hover:bg-cyan-900/50 group-hover:text-cyan-700 dark:group-hover:text-cyan-300">#{event.id}</span>
-                                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-600">{getTypeLabel(details.type)}</span>
+                                        <Badge>{getTypeLabel(details.type)}</Badge>
                                     </div>
                                     <div className="flex gap-1 mt-0.5">
-                                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-600">{getStoryTypeLabel(details.storyType)}</span>
-                                        <span className={`text-[9px] px-1.5 py-0.5 rounded ${getCardTypeStyle(details.cardType)}`}>{getCardTypeLabel(details.cardType)}</span>
+                                        <Badge size="sm">{getStoryTypeLabel(details.storyType)}</Badge>
+                                        <Badge size="sm" tone={getCardTypeTone(details.cardType)}>{getCardTypeLabel(details.cardType)}</Badge>
                                         {details.tag && details.tag !== '-' && (
-                                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-700 font-bold">
+                                            <Badge size="sm" tone="amber">
                                                 {getThemeLabel(details.tag)}
-                                            </span>
+                                            </Badge>
                                         )}
                                     </div>
                                 </div>

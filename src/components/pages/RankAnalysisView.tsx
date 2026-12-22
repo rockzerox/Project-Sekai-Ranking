@@ -10,6 +10,7 @@ import { useConfig } from '../../contexts/ConfigContext';
 import { matchesEventFilters } from '../../utils/filterUtils';
 import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { UI_TEXT } from '../../config/uiText';
+import SegmentedSwitch from '../../components/ui/SegmentedSwitch';
 
 interface EventStat {
     eventId: number;
@@ -214,7 +215,16 @@ const RankAnalysisView: React.FC = () => {
         <div className="w-full py-4 animate-fadeIn">
             <div className="mb-6"><div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-4"><div><h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">{UI_TEXT.rankAnalysis.title}</h2><p className="text-slate-500 dark:text-slate-400">{UI_TEXT.rankAnalysis.description}</p></div>
             <div className="flex flex-wrap items-center gap-3"><EventFilterGroup filters={filters} onFilterChange={setFilters} mode="multi" containerClassName="flex flex-wrap gap-2 items-center" itemClassName="w-full sm:w-auto" />
-            <div className="bg-white dark:bg-slate-800 p-1 rounded-lg flex border border-slate-300 dark:border-slate-700 shadow-sm"><button onClick={() => setDisplayMode('total')} className={`px-4 py-2 text-sm font-bold rounded-md transition-colors ${displayMode === 'total' ? 'bg-cyan-500 text-white shadow' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}>{UI_TEXT.rankAnalysis.modes.total}</button><button onClick={() => setDisplayMode('daily')} className={`px-4 py-2 text-sm font-bold rounded-md transition-colors ${displayMode === 'daily' ? 'bg-pink-500 text-white shadow' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}>{UI_TEXT.rankAnalysis.modes.daily}</button></div></div></div>
+            <SegmentedSwitch
+                label="分數模式"
+                size="xl"
+                value={displayMode}
+                onChange={setDisplayMode}
+                options={[
+                    { value: 'total', label: UI_TEXT.rankAnalysis.modes.total },
+                    { value: 'daily', label: UI_TEXT.rankAnalysis.modes.daily, tone: 'pink' },
+                ]}
+            /></div></div>
             {isAnalyzing && (
                 <div className="bg-white dark:bg-slate-800 rounded-lg p-4 border border-slate-200 dark:border-slate-700 mb-6 flex justify-center items-center shadow-sm">
                     <span className="text-cyan-600 dark:text-cyan-400 font-bold text-sm animate-pulse">正在載入歷史數據...</span>

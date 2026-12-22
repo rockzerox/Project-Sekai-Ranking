@@ -7,6 +7,8 @@ import { CHARACTERS } from '../../config/constants';
 import { formatScoreForChart } from '../../utils/mathUtils';
 import { useConfig } from '../../contexts/ConfigContext';
 import { remainingSeconds } from '../../utils/liveSchedule';
+import SegmentedSwitch from '../ui/SegmentedSwitch';
+import Badge, { BadgeTone } from '../ui/Badge';
 
 interface ChartAnalysisProps {
   rankings: RankEntry[];
@@ -246,15 +248,12 @@ const ChartAnalysis: React.FC<ChartAnalysisProps> = ({
     return { safe, giveUp, battleSize: Math.max(0, giveUp - safe) };
   }, [isHighlights, safeRankCutoff, giveUpRankCutoff]);
 
-  const BadgeGreen = ({ children, title }: { children: React.ReactNode, title?: string }) => (
-    <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border bg-emerald-900/20 border-emerald-500/30 text-emerald-400" title={title}>{children}</div>
+  const chartBadge = (tone: BadgeTone) => ({ children, title }: { children: React.ReactNode, title?: string }) => (
+    <Badge tone={tone} title={title} size="inherit">{children}</Badge>
   );
-  const BadgeAmber = ({ children, title }: { children: React.ReactNode, title?: string }) => (
-    <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border bg-amber-900/20 border-amber-500/30 text-amber-400" title={title}>{children}</div>
-  );
-  const BadgeRose = ({ children, title }: { children: React.ReactNode, title?: string }) => (
-    <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border bg-rose-900/20 border-rose-500/30 text-rose-400" title={title}>{children}</div>
-  );
+  const BadgeGreen = chartBadge('emerald');
+  const BadgeAmber = chartBadge('amber');
+  const BadgeRose = chartBadge('rose');
   const LabelSm = ({ children }: { children: React.ReactNode }) => <span className="text-[10px] sm:text-xs font-bold">{children}</span>;
   const ValueSm = ({ children }: { children: React.ReactNode }) => <span className="text-xs sm:text-sm font-mono font-black">{children}</span>;
 
@@ -384,26 +383,24 @@ const ChartAnalysis: React.FC<ChartAnalysisProps> = ({
 
         {/* ── Highlights Rank Selector ── */}
         {isHighlights && isLiveCondition && showScoreStats && (
-          <div className="flex flex-wrap gap-1 bg-slate-800 p-1 rounded-lg border border-slate-700 self-start lg:self-auto">
-            {[100, 200, 300, 400, 500, 1000].map(r => (
-              <button key={r} onClick={() => setSelectedHighlightRank(r)}
-                className={`px-2 py-1 text-xs font-bold rounded transition-colors ${selectedHighlightRank === r ? 'bg-cyan-600 text-white shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-700'}`}>
-                T{r}
-              </button>
-            ))}
-          </div>
+          <SegmentedSwitch
+            label="圖表名次"
+            className="self-start lg:self-auto"
+            value={selectedHighlightRank}
+            onChange={setSelectedHighlightRank}
+            options={[100, 200, 300, 400, 500, 1000].map(r => ({ value: r, label: `T${r}` }))}
+          />
         )}
 
         {/* ── Top100 Rank Selector ── */}
         {!isHighlights && isLiveCondition && showScoreStats && (
-          <div className="flex flex-wrap gap-1 bg-slate-800 p-1 rounded-lg border border-slate-700 self-start lg:self-auto">
-            {LIVE_RANK_OPTIONS.map(r => (
-              <button key={r} onClick={() => setSelectedLiveRank(r)}
-                className={`px-2 py-1 text-xs font-bold rounded transition-colors ${selectedLiveRank === r ? 'bg-cyan-600 text-white shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-700'}`}>
-                T{r}
-              </button>
-            ))}
-          </div>
+          <SegmentedSwitch
+            label="圖表名次"
+            className="self-start lg:self-auto"
+            value={selectedLiveRank}
+            onChange={setSelectedLiveRank}
+            options={LIVE_RANK_OPTIONS.map(r => ({ value: r, label: `T${r}` }))}
+          />
         )}
       </div>
 

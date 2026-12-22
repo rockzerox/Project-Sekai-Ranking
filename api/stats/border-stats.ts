@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { supabaseAdmin } from '../_lib/supabase';
 import { withFallback } from '../_lib/withFallback';
+import { readAll } from '../_lib/paging';
 
 export default async function handler(_req: VercelRequest, res: VercelResponse) {
   await withFallback(
@@ -75,21 +76,14 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
       console.log('Fallback: Aggregating from event_rankings...');
       const targetRanks = [1, 10, 50, 100, 200, 300, 400, 500, 1000, 2000, 5000, 10000];
       
-      // 單次查詢最多回 1000 筆，需分頁讀完；任一頁失敗就整個備援失敗
-      const PAGE_SIZE = 1000;
-      const data: { event_id: number; rank: number; score: number; chapter_char_id: number }[] = [];
-      for (let from = 0; ; from += PAGE_SIZE) {
-        const { data: page, error } = await supabaseAdmin
+      // 超過單次上限，需分頁讀完；任一頁失敗就整個備援失敗
+      const data = await readAll<{ event_id: number; rank: number; score: number; chapter_char_id: number }>(
+        (from, to) => supabaseAdmin
           .from('event_rankings')
           .select('event_id, rank, score, chapter_char_id')
           .in('rank', targetRanks)
           .order('id', { ascending: true })
-          .range(from, from + PAGE_SIZE - 1);
-
-        if (error) throw error;
-        data.push(...page);
-        if (page.length < PAGE_SIZE) break;
-      }
+          .range(from, to));
       if (data.length === 0) throw new Error('event_rankings returned no border rows');
 
       const statsMap: Record<number, any> = {};

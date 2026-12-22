@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { supabase } from '../../_lib/supabase';
 import { withFallback } from '../../_lib/withFallback';
+import { readAll } from '../../_lib/paging';
 
 // 終章活動期數。前端對應常數在 src/config/constants.ts，兩邊需同步維護（WL3 時會重新設計）
 const FINALE_EVENT_ID = 180;
@@ -39,35 +40,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         if (!finaleData || finaleData.length === 0) return null;
 
         const userIds = finaleData.map((r: any) => r.user_id);
-        const historyData: any[] = [];
-        const PAGE_SIZE = 1000;
-        let page = 0;
-        let hasMore = true;
-
-        while (hasMore) {
-          const { data: pageRows, error: historyError } = await supabase
-            .from('event_rankings')
-            .select('user_id, event_id, chapter_char_id, rank')
-            .in('user_id', userIds)
-            .lt('event_id', FINALE_EVENT_ID)
-            .lte('rank', 100)
-            .order('event_id', { ascending: true })
-            .order('rank', { ascending: true })
-            .order('id', { ascending: true })
-            .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
-
-          if (historyError) throw historyError;
-          if (!pageRows || pageRows.length === 0) {
-            hasMore = false;
-          } else {
-            historyData.push(...pageRows);
-            if (pageRows.length < PAGE_SIZE) {
-              hasMore = false;
-            } else {
-              page++;
-            }
-          }
-        }
+        const historyData = await readAll((from, to) => supabase
+          .from('event_rankings')
+          .select('user_id, event_id, chapter_char_id, rank')
+          .in('user_id', userIds)
+          .lt('event_id', FINALE_EVENT_ID)
+          .lte('rank', 100)
+          .order('event_id', { ascending: true })
+          .order('rank', { ascending: true })
+          .order('id', { ascending: true })
+          .range(from, to));
 
         return {
           eventId: FINALE_EVENT_ID,
@@ -98,21 +80,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     `user-rankings-${id}`,
     // ① 主要來源：Supabase
     async () => {
-      const PAGE_SIZE = 1000;
-      const rows: unknown[] = [];
-      for (let from = 0; ; from += PAGE_SIZE) {
-        const { data, error } = await supabase
-          .from('event_rankings')
-          .select('event_id, rank, score, chapter_char_id')
-          .eq('user_id', id)
-          .order('event_id', { ascending: true })
-          .order('id', { ascending: true })
-          .range(from, from + PAGE_SIZE - 1);
-
-        if (error) throw error;
-        rows.push(...data);
-        if (data.length < PAGE_SIZE) return rows;
-      }
+      return readAll((from, to) => supabase
+        .from('event_rankings')
+        .select('event_id, rank, score, chapter_char_id')
+        .eq('user_id', id)
+        .order('event_id', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, to));
     },
     // ② 備援來源：無 (目前 Hisekai API 沒有提供單一玩家所有活動排名的端點)
     null

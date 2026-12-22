@@ -1,6 +1,19 @@
 import { supabase } from './supabase';
+import { readAll } from './paging';
 
 const HISEKAI_API_BASE = process.env.HISEKAI_API_BASE || 'https://api.hisekai.org/tw';
+
+// 過往榜單回傳給前端用到的欄位；卡片資料很大，只有完整榜單需要
+const RANKING_COLUMNS = 'user_id, rank, score, last_played_at, chapter_char_id, players(user_name)';
+
+// 單一活動的榜單列。章節多的活動會超過單次上限，依名次與章節排序（活動內唯一）分頁讀完
+const readEventRankings = (id: string, columns: string, filterRanks: (query: any) => any) =>
+  readAll<any>((from, to) => filterRanks(
+    supabase.from('event_rankings').select(columns).eq('event_id', parseInt(id))
+  )
+    .order('rank', { ascending: true })
+    .order('chapter_char_id', { ascending: true })
+    .range(from, to));
 
 export const getLiveRankings = async () => {
   try {
@@ -99,14 +112,16 @@ export const getUnifiedRankings = async (id: string, isLive: boolean) => {
       });
     } else {
       // Past: Fetch from Supabase with sparse list + top 100
-      const { data, error } = await supabase
-        .from('event_rankings')
-        .select('*, players(user_id, user_name)')
-        .eq('event_id', parseInt(id))
-        .or('rank.lte.100,rank.in.(200,300,400,500,600,700,800,900,1000,2000,3000,4000,5000,10000,20000,30000,40000,50000,60000,70000,80000,90000,100000)')
-        .order('rank', { ascending: true });
-
-      if (error) throw error;
+      const [data, { data: eventInfo }] = await Promise.all([
+        readEventRankings(id, `${RANKING_COLUMNS}, raw_user_card`, query =>
+          query.or('rank.lte.100,rank.in.(200,300,400,500,600,700,800,900,1000,2000,3000,4000,5000,10000,20000,30000,40000,50000,60000,70000,80000,90000,100000)')),
+        // Event basic info for metadata
+        supabase
+          .from('events')
+          .select('name, aggregate_at')
+          .eq('id', parseInt(id))
+          .single()
+      ]);
 
       const overallRankings: any[] = [];
       const chapterRankingsMap: Record<number, any[]> = {};
@@ -139,13 +154,6 @@ export const getUnifiedRankings = async (id: string, isLive: boolean) => {
         rankings: chapterRankingsMap[parseInt(charId)]
       }));
 
-      // Fetch event basic info for metadata
-      const { data: eventInfo } = await supabase
-        .from('events')
-        .select('name, aggregate_at')
-        .eq('id', parseInt(id))
-        .single();
-
       return JSON.stringify({
         id: parseInt(id),
         name: eventInfo?.name || "Unknown Event",
@@ -162,29 +170,19 @@ export const getUnifiedRankings = async (id: string, isLive: boolean) => {
 
 export const getPastRankings = async (id: string) => {
   try {
-    const { data, error } = await supabase
-      .from('event_rankings')
-      .select('*, players(user_id, user_name)')
-      .eq('event_id', parseInt(id))
-      .lte('rank', 100)
-      .order('rank', { ascending: true });
-
-    if (error) {
-      throw error;
-    }
+    const data = await readEventRankings(id, RANKING_COLUMNS, query => query.lte('rank', 100));
 
     const overallRankings: any[] = [];
     const chapterRankingsMap: Record<number, any[]> = {};
 
     data.forEach((row: any) => {
-      // 備忘：此處僅提供純榜單資料，前端或消費者僅取 rank/score/user_id，不經卡片形狀轉換
+      // 備忘：此處僅提供純榜單資料，前端或消費者僅取 rank/score/user_id，不含卡片
       const mappedRow = {
         userId: row.user_id,
         name: row.players?.user_name || 'Unknown',
         rank: row.rank,
         score: row.score,
         last_played_at: row.last_played_at,
-        userCard: row.raw_user_card,
         chapter_char_id: row.chapter_char_id
       };
 
@@ -241,27 +239,20 @@ export const getBorderRankings = async (id: string, isLive: boolean) => {
         });
       }
     } else {
-      const { data, error } = await supabase
-        .from('event_rankings')
-        .select('*, players(user_id, user_name)')
-        .eq('event_id', parseInt(id))
-        .in('rank', [1, 2, 3, 10, 20, 30, 40, 50, 100, 200, 300, 400, 500, 1000, 2000, 5000, 10000, 20000, 30000, 50000])
-        .order('rank', { ascending: true });
-
-      if (error) throw error;
+      const data = await readEventRankings(id, RANKING_COLUMNS, query =>
+        query.in('rank', [1, 2, 3, 10, 20, 30, 40, 50, 100, 200, 300, 400, 500, 1000, 2000, 5000, 10000, 20000, 30000, 50000]));
 
       const overallRankings: any[] = [];
       const chapterRankingsMap: Record<number, any[]> = {};
 
       data.forEach((row: any) => {
-        // 備忘：Border 端點僅讀 rank 與 score，不經卡片轉換
+        // 備忘：Border 端點僅讀 rank 與 score，不含卡片
         const mappedRow = {
           userId: row.user_id,
           name: row.players?.user_name || 'Unknown',
           rank: row.rank,
           score: row.score,
           last_played_at: row.last_played_at,
-          userCard: row.raw_user_card,
           chapter_char_id: row.chapter_char_id
         };
 

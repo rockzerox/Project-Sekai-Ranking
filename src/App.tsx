@@ -12,11 +12,8 @@ import RankTrendView from './components/pages/RankTrendView';
 import PlayerAnalysisView from './components/pages/PlayerAnalysisView';
 import WorldLinkView from './components/pages/WorldLinkView';
 import FinaleStatisticsView from './components/pages/FinaleStatisticsView';
-import UnitAnalysisView from './components/pages/UnitAnalysisView';
-import CharacterAnalysisView from './components/pages/CharacterAnalysisView';
 import ResourceEstimatorView from './components/pages/ResourceEstimatorView';
 import PlayerProfileView from './components/pages/PlayerProfileView';
-import PlayerStructureView from './components/pages/PlayerStructureView';
 import EventDistributionView from './components/pages/EventDistributionView';
 import MySekaiMiningView from './components/pages/MySekaiMiningView';
 import EventSongsView from './components/pages/EventSongsView';
@@ -29,11 +26,9 @@ import ScrollToTop from './components/layout/ScrollToTop';
 import { API_BASE_URL } from './config/constants';
 import { fetchJsonWithBigInt } from './hooks/useRankings';
 import { ConfigProvider } from './contexts/ConfigContext';
-import { FeatureFlagProvider } from './contexts/FeatureFlagContext';
 
 const MainContent: React.FC = () => {
   const [currentView, setCurrentView] = useState<ViewType>('home');
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const [selectedEvent, setSelectedEvent] = useState<{ id: number, name: string } | null>(null);
   const [allEvents, setAllEvents] = useState<EventSummary[]>([]);
@@ -104,8 +99,6 @@ const MainContent: React.FC = () => {
         <Sidebar
           currentView={currentView}
           setCurrentView={setCurrentView}
-          isOpen={isSidebarOpen}
-          toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
           isCollapsed={isSidebarCollapsed}
           toggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
           theme={theme}
@@ -145,9 +138,7 @@ const MainContent: React.FC = () => {
 
 const App: React.FC = () => (
     <ConfigProvider>
-        <FeatureFlagProvider>
-            <MainContent />
-        </FeatureFlagProvider>
+        <MainContent />
     </ConfigProvider>
 );
 

@@ -8,8 +8,6 @@ import { NAV_GROUPS } from '../../config/navConfig';
 interface SidebarProps {
   currentView: ViewType;
   setCurrentView: (view: ViewType) => void;
-  isOpen: boolean;
-  toggleSidebar: () => void;
   isCollapsed: boolean;
   toggleCollapse: () => void;
   theme: 'light' | 'dark';
@@ -21,8 +19,6 @@ interface SidebarProps {
 const Sidebar: React.FC<SidebarProps> = ({ 
   currentView, 
   setCurrentView, 
-  isOpen, 
-  toggleSidebar,
   isCollapsed,
   toggleCollapse,
   theme,
@@ -66,7 +62,6 @@ const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      {isOpen && <div className="fixed inset-0 bg-black/50 z-20 md:hidden" onClick={toggleSidebar} />}
       <aside className={`hidden md:flex fixed md:sticky top-0 h-screen z-30 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 transform transition-all duration-300 ease-in-out flex-col ${isCollapsed ? 'w-20' : 'w-60'}`}>
         
         {/* Header Section */}
@@ -120,7 +115,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                     {group.items.map((item) => (
                       <button 
                         key={item.id} 
-                        onClick={() => { setCurrentView(item.id); if (window.innerWidth < 768) toggleSidebar(); }} 
+                        onClick={() => setCurrentView(item.id)} 
                         className={itemClass(item.id)}
                         title={isCollapsed ? item.label : undefined}
                       >

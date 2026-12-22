@@ -9,8 +9,6 @@
     "typecheck": "tsc && tsc --noEmit -p api/tsconfig.json",
     "preview": "vite preview",
     "lint": "eslint .",
-    "migrate:events": "tsx scripts/archived/migrate-events.ts",
-    "migrate:songs": "tsx scripts/archived/migrate-songs.ts",
     "backfill:rankings": "tsx scripts/maintenance/backfill-rankings.ts",
     "compute:stats": "tsx scripts/maintenance/migrate-historic-stats.ts",
     "cron:run": "tsx scripts/cron/cron-runner.ts",
@@ -21,15 +19,12 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.99.1",
     "@vercel/analytics": "^2.0.1",
-    "axios": "^1.13.6",
-    "clsx": "^2.1.1",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
     "framer-motion": "^12.34.3",
     "lucide-react": "^0.575.0",
     "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "tailwind-merge": "^3.5.0"
+    "react-dom": "^18.2.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.3",

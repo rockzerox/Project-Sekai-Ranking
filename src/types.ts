@@ -271,9 +271,3 @@ export interface CardData {
 export interface CardsMap {
   [key: string]: CardData;
 }
-
-export interface FeatureFlag {
-  key: string;
-  enabled: boolean;
-  note: string | null;
-}

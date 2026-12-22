@@ -13,7 +13,6 @@ import { formatScoreForChart } from '../../utils/mathUtils';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { UI_TEXT } from '../../config/uiText';
-import { supabase } from '../../lib/supabase';
 
 interface TrendDataPoint {
     eventId: number;
@@ -24,6 +23,22 @@ interface TrendDataPoint {
 }
 
 const RANK_OPTIONS = [1, 10, 100, 200, 300, 400, 500, 1000, 2000, 5000, 10000];
+
+// /api/stats/border-stats 的一般活動資料列；0 代表沒有該名次
+interface BorderStat {
+    eventId: number;
+    top1: number;
+    top10: number;
+    top100: number;
+    borders: Record<number, number>;
+}
+
+const scoreAtRank = (stat: BorderStat, rank: number): number => {
+    if (rank === 1) return stat.top1;
+    if (rank === 10) return stat.top10;
+    if (rank === 100) return stat.top100;
+    return stat.borders[rank] || 0;
+};
 
 const RankTrendView: React.FC = () => {
     const { eventDetails, getEventColor } = useConfig();
@@ -104,19 +119,10 @@ const RankTrendView: React.FC = () => {
             setIsAnalyzing(true); setLoadingProgress(0); setTrendData([]); 
 
             try {
-                const targetEventIds = targetEvents.map(e => e.id);
-                
-                const { data, error } = await supabase
-                    .from('event_rankings')
-                    .select('event_id, score')
-                    .eq('rank', selectedRank)
-                    .eq('chapter_char_id', -1)
-                    .in('event_id', targetEventIds);
+                const borderStats = await fetchJsonWithBigInt<{ stats: BorderStat[] }>(`${API_BASE_URL}/stats/border-stats`, controller.signal);
 
-                if (error) throw error;
-
-                if (data) {
-                    const scoreMap = new Map(data.map(d => [d.event_id, d.score]));
+                if (borderStats) {
+                    const scoreMap = new Map(borderStats.stats.map(stat => [stat.eventId, scoreAtRank(stat, selectedRank)]));
                     
                     const validPoints: TrendDataPoint[] = targetEvents.map(event => {
                         const score = scoreMap.get(event.id) || 0;
@@ -135,7 +141,7 @@ const RankTrendView: React.FC = () => {
                     }
                 }
             } catch (err) {
-                console.error("Failed to fetch trend data from Supabase:", err);
+                console.error("Failed to fetch trend data:", err);
                 if (alive) setFetchError(UI_TEXT.rankTrend.fetchError);
             } finally {
                 if (alive) setIsAnalyzing(false);

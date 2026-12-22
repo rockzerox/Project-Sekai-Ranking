@@ -1,4 +1,7 @@
 // 瀏覽器冒煙測試。需要先建置（dist/）與 .env。
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { UI_TEXT } from '../../src/config/uiText';
 import { LIVE_PAGE, startHarness, WIDTHS, type PageName, type Problem, type Width } from './harness';
 import { KNOWN_ISSUES } from './known-issues';
@@ -17,12 +20,19 @@ const LIVE_STATES: Record<LiveState, string> = {
 // 榜線排名頁只在一般活動進行時有 NOW 列
 const RANK_PAGE: PageName = UI_TEXT.sidebar.items.analysis;
 
+// 打包結果不得含資料庫用戶端或其網址
+const DATABASE_CLIENT = /supabase\.(co|in)\b|supabase-js|GoTrueClient|PostgrestClient|RealtimeClient/i;
+const DIST = fileURLToPath(new URL('../../dist', import.meta.url));
+
+const filesWithDatabaseClient = () => readdirSync(DIST, { recursive: true, encoding: 'utf8' })
+    .filter(file => /\.(js|html)$/.test(file) && DATABASE_CLIENT.test(readFileSync(path.join(DIST, file), 'utf8')));
+
 interface Job { name: PageName; state: LiveState; expect?: string; reject?: string }
 
 async function main() {
     const started = Date.now();
     const harness = await startHarness();
-    const failures: string[] = [];
+    const failures: string[] = filesWithDatabaseClient().map(file => `[bundle] ${file}: 打包結果含資料庫用戶端`);
     const known = new Set<string>();
     const seen = new Set<string>();
     let total = 0;

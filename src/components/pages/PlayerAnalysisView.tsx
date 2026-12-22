@@ -7,7 +7,6 @@ import { useConfig } from '../../contexts/ConfigContext';
 import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { useLatestRequest } from '../../hooks/useLatestRequest';
 import { UI_TEXT } from '../../config/uiText';
-import { supabase } from '../../lib/supabase';
 import { getAssetUrl } from '../../utils/gameUtils';
 import EventFilterGroup, { EventFilterState } from '../../components/ui/EventFilterGroup';
 

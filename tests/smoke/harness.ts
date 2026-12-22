@@ -16,7 +16,7 @@ export const LIVE_PAGE: PageName = UI_TEXT.sidebar.items.live;
 export const PAST_PAGE: PageName = UI_TEXT.sidebar.items.past;
 
 export interface Problem {
-    check: 'content' | 'pageerror' | 'api' | 'overflow' | 'navigation';
+    check: 'content' | 'pageerror' | 'api' | 'database' | 'overflow' | 'navigation';
     reason: string;
 }
 
@@ -176,7 +176,12 @@ export async function startHarness() {
         const pending = new Set<unknown>();
         const isApi = (url: string) => new URL(url).pathname.startsWith('/api/');
         page.on('pageerror', error => problems.push({ check: 'pageerror', reason: error.message.slice(0, 300) }));
-        page.on('request', request => pending.add(request));
+        page.on('request', request => {
+            pending.add(request);
+            // 資料庫只能經由 /api 存取
+            const host = new URL(request.url()).hostname;
+            if (host.endsWith('.supabase.co')) problems.push({ check: 'database', reason: `瀏覽器直接請求 ${host}` });
+        });
         page.on('requestfinished', request => pending.delete(request));
         page.on('requestfailed', request => {
             pending.delete(request);

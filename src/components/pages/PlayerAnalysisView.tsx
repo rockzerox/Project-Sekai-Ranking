@@ -244,7 +244,7 @@ const PlayerAnalysisView: React.FC = () => {
                                 value={selectedSpecificRank}
                                 onChange={(val) => setSelectedSpecificRank(Number(val))}
                                 onClick={(e) => e.stopPropagation()}
-                                className="text-xs py-1 pr-6 min-w-[80px]"
+                                className="text-xs py-1 min-w-[80px]"
                                 options={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(r => ({ value: r, label: `${r}` }))}
                             />
                         </div>

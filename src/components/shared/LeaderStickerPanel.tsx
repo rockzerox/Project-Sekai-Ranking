@@ -306,7 +306,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
                       ?
                     </div>
                   ) : (
-                    <div className="w-[82%] h-[82%] rounded-full border border-dashed border-slate-800" />
+                    <div className="w-[82%] h-[82%] rounded-full border border-dashed border-gray-200" />
                   )}
                 </div>
               );

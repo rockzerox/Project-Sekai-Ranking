@@ -248,7 +248,7 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
                 {songs.length <= 20 && songs.map((_, idx) => (
                     <div 
                         key={idx}
-                        className={`w-2 h-2 rounded-full transition-all ${idx === activeIndex ? 'bg-cyan-500 w-6 shadow-[0_0_10px_rgba(6,182,212,0.5)]' : 'bg-slate-700'}`}
+                        className={`h-2 rounded-full transition-all ${idx === activeIndex ? 'w-6 bg-cyan-500 shadow-[0_0_10px_rgba(6,182,212,0.5)]' : 'w-2 bg-slate-700'}`}
                     />
                 ))}
                 {songs.length > 20 && (

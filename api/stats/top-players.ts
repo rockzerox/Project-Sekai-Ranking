@@ -5,9 +5,6 @@ import { withFallback } from '../_lib/withFallback';
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const { dimension_type = 'all', dimension_id = 0, limit = 50 } = req.query;
 
-  // 活躍玩家統計每次活動結束後才會更新，CDN 快取 10 分鐘
-  res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=120');
-
   return withFallback(
     res,
     `top-players-${dimension_type}-${dimension_id}-${limit}`,
@@ -124,6 +121,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       };
     },
     // ② 備援來源：無 (目前 Hisekai API 沒有提供此類聚合統計)
-    null
+    null,
+    // 活躍玩家統計每次活動結束後才會更新，CDN 快取 10 分鐘
+    'public, s-maxage=600, stale-while-revalidate=120'
   );
 }

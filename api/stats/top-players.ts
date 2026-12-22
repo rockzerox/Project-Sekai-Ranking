@@ -1,38 +1,36 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { supabase } from '../_lib/supabase';
 import { withFallback } from '../_lib/withFallback';
+import { readAll, readAllParallel } from '../_lib/paging';
+
+interface StatRow {
+  user_id: string;
+  top100_count: number;
+  specific_rank_counts: Record<number, number> | null;
+}
+
+// 次數相同時依 user_id 排，名單才不會隨資料庫回傳順序改變
+const byUserId = (a: StatRow, b: StatRow) => (a.user_id < b.user_id ? -1 : a.user_id > b.user_id ? 1 : 0);
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  const { dimension_type = 'all', dimension_id = 0, limit = 50 } = req.query;
+  const { dimension_type = 'all', dimension_id = 0 } = req.query;
 
   return withFallback(
     res,
-    `top-players-${dimension_type}-${dimension_id}-${limit}`,
+    `top-players-${dimension_type}-${dimension_id}`,
     // ① 主要來源：Supabase
     async () => {
-      // 1. 全量載入該維度所有人
-      let allStats: any[] = [];
-      let from = 0;
-      let hasMore = true;
-      while (hasMore) {
-        const { data: statsChunk, error: countErr } = await supabase
+      // 1. 全量載入該維度所有人（同一維度內 user_id 唯一，以它排序後平行分頁）
+      const allStats = await readAllParallel<StatRow>(
+        (from, to, withCount) => supabase
           .from('player_activity_stats')
-          .select('user_id, top100_count, specific_rank_counts')
+          .select('user_id, top100_count, specific_rank_counts', withCount ? { count: 'exact' } : undefined)
           .eq('dimension_type', dimension_type.toString())
           .eq('dimension_id', Number(dimension_id))
-          .range(from, from + 999);
-        
-        if (countErr) {
-          console.error("Supabase top-players query error:", countErr);
-          throw countErr;
-        }
-        allStats = [...allStats, ...(statsChunk || [])];
-        if (!statsChunk || statsChunk.length < 1000) {
-          hasMore = false;
-        } else {
-          from += 1000;
-        }
-      }
+          .order('user_id', { ascending: true })
+          .range(from, to),
+        row => row.user_id,
+      );
 
       // Metadata (總計資訊)
       const metadata = {
@@ -45,10 +43,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       // 2. 在記憶體中精準切片 (Slicing)
       const topFrequent100 = [...allStats]
-        .sort((a, b) => b.top100_count - a.top100_count)
+        .sort((a, b) => b.top100_count - a.top100_count || byUserId(a, b))
         .slice(0, 15);
 
-      const specificRanks: Record<number, any[]> = {};
+      const specificRanks: Record<number, StatRow[]> = {};
       for (let i = 1; i <= 10; i++) {
         specificRanks[i] = [...allStats]
           .filter(s => (s.specific_rank_counts?.[i] || 0) > 0)
@@ -56,7 +54,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
              const countA = a.specific_rank_counts?.[i] || 0;
              const countB = b.specific_rank_counts?.[i] || 0;
              if (countA !== countB) return countB - countA;
-             return b.top100_count - a.top100_count; // Tie-breaker
+             return b.top100_count - a.top100_count || byUserId(a, b); // Tie-breaker
           })
           .slice(0, 15);
       }
@@ -73,28 +71,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       userIdsArray.forEach(id => unitCountsMap[id] = {});
 
       if (userIdsArray.length > 0) {
-        // [A] 取得暱稱
-        const { data: usersData, error: usersErr } = await supabase
-          .from('players')
-          .select('user_id, user_name')
-          .in('user_id', userIdsArray);
+        const [{ data: usersData, error: usersErr }, unitStats] = await Promise.all([
+          // [A] 取得暱稱
+          supabase
+            .from('players')
+            .select('user_id, user_name')
+            .in('user_id', userIdsArray),
+          // [B] 取得團體徽章次數 (dimension_type = 'unit_id')
+          readAll((from, to) => supabase
+            .from('player_activity_stats')
+            .select('user_id, dimension_id, top100_count')
+            .eq('dimension_type', 'unit_id')
+            .in('user_id', userIdsArray)
+            .order('user_id', { ascending: true })
+            .order('dimension_id', { ascending: true })
+            .range(from, to))
+        ]);
         if (usersErr) throw usersErr;
-        if (usersData) {
-          usersData.forEach(u => nameMap.set(u.user_id, u.user_name));
-        }
-
-        // [B] 取得團體徽章次數 (dimension_type = 'unit_id')
-        const { data: unitStats, error: unitErr } = await supabase
-          .from('player_activity_stats')
-          .select('user_id, dimension_id, top100_count')
-          .eq('dimension_type', 'unit_id')
-          .in('user_id', userIdsArray);
-        if (unitErr) throw unitErr;
-        if (unitStats) {
-          unitStats.forEach(st => {
-             unitCountsMap[st.user_id][st.dimension_id.toString()] = st.top100_count;
-          });
-        }
+        usersData?.forEach(u => nameMap.set(u.user_id, u.user_name));
+        unitStats.forEach(st => {
+          unitCountsMap[st.user_id][st.dimension_id.toString()] = st.top100_count;
+        });
       }
 
       // 5. 組裝 JSON

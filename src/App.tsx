@@ -114,7 +114,8 @@ const MainContent: React.FC = () => {
             />
 
             <main className="p-4 md:p-6 w-full custom-scrollbar pb-24 md:pb-6">
-                <ErrorBoundary>
+                {/* 換頁即重置錯誤畫面 */}
+                <ErrorBoundary key={`${currentView}:${selectedEvent?.id ?? ''}`}>
                     {/* Mobile home: show live event widget */}
                     {currentView === 'home' && isMobile ? (
                         <MobileHomeView />

@@ -230,7 +230,7 @@ export async function startHarness() {
                     .some(sheet => new URL(sheet.href ?? location.href).pathname.endsWith('.css') && sheet.cssRules.length > 0),
             }));
             if (!info.hasStylesheet) found.push({ check: 'styles', reason: '沒有載入 CSS 檔' });
-            if (info.text.includes('發生了一些錯誤')) {
+            if (info.text.includes(UI_TEXT.pageError.title)) {
                 found.push({ check: 'content', reason: `顯示錯誤邊界：${info.text.replace(/\s+/g, ' ').slice(0, 200)}` });
             } else if (info.alert) {
                 found.push({ check: 'content', reason: `顯示錯誤訊息：${info.alert.replace(/\s+/g, ' ')}` });

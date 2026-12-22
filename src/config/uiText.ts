@@ -21,6 +21,11 @@ export const UI_TEXT = {
       activeFilters: "目前篩選："
     }
   },
+  pageError: {
+    title: "這個頁面無法顯示",
+    description: "你可以重新整理頁面，或改開其他頁面。",
+    reload: "重新整理頁面",
+  },
   liveRefresh: {
     button: "重新整理榜單",
     busy: "更新中",

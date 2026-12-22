@@ -183,8 +183,9 @@ const EventDistributionView: React.FC = () => {
         if (filter.type === 'character') {
             const charId = filter.value;
             const charEvents = events.filter(e => e.bannerCharId === charId);
-            charUnitCount = charEvents.filter(e => e.storyType === 'unit_event').length;
-            charMixedCount = charEvents.filter(e => e.storyType === 'mixed_event').length;
+            // 分項與總數用同一份清單；間隔仍以角色的全部活動計算
+            charUnitCount = unitCount;
+            charMixedCount = mixedCount;
             
             // 箱活間隔
             const uEvents = charEvents.filter(e => e.storyType === 'unit_event').sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
@@ -486,7 +487,7 @@ const EventDistributionView: React.FC = () => {
                                 <div className="flex flex-col"><span className="text-[10px] text-slate-400 font-black uppercase mb-1">{UI_TEXT.eventDistribution.labels.total}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.totalCount}</span></div>
                                 <div className="w-px h-12 bg-slate-200 dark:bg-slate-700"></div>
                                 {filter.type === 'unit' ? (
-                                    <><div className="flex flex-col"><span className="text-[10px] text-cyan-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.unit}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.unitCount}</span></div><div className="flex flex-col"><span className="text-[10px] text-emerald-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.wl}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.wlCount}</span></div></>
+                                    <><div className="flex flex-col"><span className="text-[10px] text-cyan-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.unit}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.unitCount}</span></div>{stats.mixedCount > 0 && <div className="flex flex-col"><span className="text-[10px] text-pink-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.mixed}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.mixedCount}</span></div>}<div className="flex flex-col"><span className="text-[10px] text-emerald-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.wl}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.wlCount}</span></div></>
                                 ) : (
                                     <><div className="flex flex-col"><span className="text-[10px] text-cyan-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.charUnit}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.charUnitCount}</span></div><div className="flex flex-col"><span className="text-[10px] text-pink-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.charMixed}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.charMixedCount}</span></div></>
                                 )}

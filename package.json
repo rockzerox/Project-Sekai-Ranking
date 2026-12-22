@@ -5,7 +5,8 @@
   "description": "PJSK TW Observatory - Project Sekai 台服排名觀測站",
   "scripts": {
     "dev": "tsx watch server.ts",
-    "build": "tsc && vite build",
+    "build": "npm run typecheck && vite build",
+    "typecheck": "tsc && tsc --noEmit -p api/tsconfig.json",
     "preview": "vite preview",
     "lint": "eslint .",
     "migrate:events": "tsx scripts/archived/migrate-events.ts",

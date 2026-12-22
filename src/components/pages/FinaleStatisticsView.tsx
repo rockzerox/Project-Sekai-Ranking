@@ -32,7 +32,7 @@ const membersOf = (u: string): number[] => {
 export const FinaleStatisticsView: React.FC = () => {
   const { isWorldLink, getWlIdsByRound, getWlDetail } = useConfig();
   const { events, isLoading: isEventsLoading } = useEventList();
-  const { cards, isLoading: isCardsLoading } = useCardData();
+  const { cards, isLoading: isCardsLoading, hasError: hasCardsError } = useCardData();
 
   const [apiData, setApiData] = useState<{
     finale: { userId: string; name: string; rank: number; score: number; userCard: unknown }[];
@@ -418,10 +418,10 @@ export const FinaleStatisticsView: React.FC = () => {
   }
 
   // Item 2: Error container matches other observatory pages
-  if (apiError || !apiData) {
+  if (apiError || hasCardsError || !apiData) {
     return (
       <div className="w-full py-12 animate-fadeIn text-center">
-        <div className="text-rose-500 font-bold text-lg mb-2">{apiError || '暫無數據'}</div>
+        <div className="text-rose-500 font-bold text-lg mb-2">{apiError || (hasCardsError ? '載入數據失敗，請稍後再試。' : '暫無數據')}</div>
         <p className="text-slate-500 text-sm">請確認網絡連線或稍後再試。</p>
       </div>
     );

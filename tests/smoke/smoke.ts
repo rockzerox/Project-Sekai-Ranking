@@ -1,0 +1,90 @@
+// 瀏覽器冒煙測試。需要先建置（dist/）與 .env。
+import { LIVE_PAGE, startHarness, WIDTHS, type PageName, type Problem, type Width } from './harness';
+import { KNOWN_ISSUES } from './known-issues';
+import { PLAYER_PREFIX, type LiveState } from '../fixtures/live';
+
+const CONCURRENCY = 4; // 每個寬度同時開的頁數
+const MIN_PAGES = 10; // 導覽列的頁面數下限，防止找不到頁面卻通過
+
+// 即時榜頁在各狀態下一定要出現的文字
+const LIVE_STATES: Record<LiveState, string> = {
+    normal: PLAYER_PREFIX,
+    worldLink: 'Ch.1',
+    aggregating: '結算中',
+};
+
+interface Job { name: PageName; state: LiveState; expect?: string }
+
+async function main() {
+    const started = Date.now();
+    const harness = await startHarness();
+    const failures: string[] = [];
+    const known = new Set<string>();
+    const seen = new Set<string>();
+    let total = 0;
+
+    const report = (width: Width, job: Job, problem: Problem) => {
+        const issue = KNOWN_ISSUES.find(k => k.page === job.name && k.width === width && k.check === problem.check);
+        const state = job.state === 'normal' ? '' : ` (${job.state})`;
+        const line = `[${width} ${WIDTHS[width]}] ${job.name}${state} - ${problem.check}: ${problem.reason}`;
+        if (issue) known.add(`${line}（${issue.note}）`);
+        else failures.push(line);
+    };
+
+    async function run(width: Width, job: Job) {
+        total++;
+        try {
+            const opened = await harness.open(job.name, width, job.state);
+            try {
+                const problems = await opened.check();
+                if (job.expect && !(await opened.page.locator('main').innerText()).includes(job.expect)) {
+                    problems.push({ check: 'content', reason: `畫面上沒有「${job.expect}」` });
+                }
+                for (const problem of problems) report(width, job, problem);
+                for (const problem of problems) seen.add(`${job.name}|${width}|${problem.check}`);
+            } finally {
+                await opened.close();
+            }
+        } catch (error) {
+            report(width, job, { check: 'navigation', reason: (error as Error).message.split('\n')[0] });
+        }
+    }
+
+    try {
+        await Promise.all((Object.keys(WIDTHS) as Width[]).map(async width => {
+            const pages = await harness.listPages(width);
+            if (pages.length < MIN_PAGES) {
+                failures.push(`[${width}] navigation: 導覽列只找到 ${pages.length} 頁（至少要 ${MIN_PAGES}）`);
+            }
+            if (!pages.includes(LIVE_PAGE)) failures.push(`[${width}] navigation: 導覽列找不到「${LIVE_PAGE}」`);
+
+            const jobs: Job[] = [
+                { name: 'home', state: 'normal' },
+                ...pages.filter(name => name !== LIVE_PAGE).map(name => ({ name, state: 'normal' as const })),
+                ...Object.entries(LIVE_STATES).map(([state, expect]) => ({ name: LIVE_PAGE, state: state as LiveState, expect })),
+                { name: 'pastDetail', state: 'normal' },
+            ];
+            const queue = [...jobs];
+            await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
+                for (let job = queue.shift(); job; job = queue.shift()) await run(width, job);
+            }));
+        }));
+    } finally {
+        await harness.close();
+    }
+
+    for (const line of known) console.log(`KNOWN ${line}`);
+    for (const k of KNOWN_ISSUES) {
+        if (!seen.has(`${k.page}|${k.width}|${k.check}`)) {
+            console.log(`FIXED? 已知問題沒有再出現，請從 known-issues.ts 刪除：[${k.width}] ${k.page} - ${k.check}`);
+        }
+    }
+    for (const line of failures) console.error(`FAIL ${line}`);
+    console.log(`smoke: ${total} 次頁面檢查，${failures.length} 個失敗，${((Date.now() - started) / 1000).toFixed(1)} 秒`);
+    process.exitCode = failures.length ? 1 : 0;
+}
+
+main().catch(error => {
+    console.error(error);
+    process.exit(1);
+});

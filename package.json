@@ -13,7 +13,10 @@
     "migrate:songs": "tsx scripts/archived/migrate-songs.ts",
     "backfill:rankings": "tsx scripts/maintenance/backfill-rankings.ts",
     "compute:stats": "tsx scripts/maintenance/migrate-historic-stats.ts",
-    "cron:run": "tsx scripts/cron/cron-runner.ts"
+    "cron:run": "tsx scripts/cron/cron-runner.ts",
+    "test": "npm run build && tsx tests/run.ts",
+    "test:unit": "tsx --test tests/unit/*.test.ts",
+    "test:smoke": "tsx tests/smoke/smoke.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.99.1",
@@ -43,6 +46,7 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.4.0",
+    "playwright-core": "^1.66.1",
     "postcss": "^8.4.32",
     "tailwindcss": "^3.4.0",
     "tsx": "^4.21.0",

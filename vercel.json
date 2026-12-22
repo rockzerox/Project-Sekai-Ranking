@@ -4,5 +4,11 @@
     { "source": "/api/event/live/border", "destination": "/api/event/live/rankings?type=border" },
     { "source": "/api/event/:id/top100", "destination": "/api/event/:id/rankings?type=top100" },
     { "source": "/api/event/:id/border", "destination": "/api/event/:id/rankings?type=border" }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
   ]
 }

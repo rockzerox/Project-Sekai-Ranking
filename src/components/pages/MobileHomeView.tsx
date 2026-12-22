@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { useRankings } from '../../hooks/useRankings';
+import React, { useState, useMemo } from 'react';
+import { useLiveRankings } from '../../hooks/useLiveRankings';
 import { useConfig } from '../../contexts/ConfigContext';
 import { getAssetUrl } from '../../utils/gameUtils';
-import { getWlChapterTimings, WlChapterTiming } from '../../utils/timeUtils';
 import { CHARACTERS, UNITS } from '../../config/constants';
+import RefreshButton from '../ui/RefreshButton';
 import EventHeaderCountdown from '../ui/EventHeaderCountdown';
 import CountdownTimer from '../ui/CountdownTimer';
 import LoadingSpinner from '../ui/LoadingSpinner';
@@ -29,72 +29,30 @@ const MobileHomeView: React.FC = () => {
     const {
         rankings,
         worldLinkChapters,
-        worldLinkChapterTimings,
         isLoading,
         eventName,
         liveEventId,
         liveEventTiming,
         lastUpdated,
-        fetchRankings,
-    } = useRankings();
+        now,
+        isWl,
+        chapterTimings,
+        isCalculating,
+        isRefreshing,
+        refreshFailed,
+        refresh,
+    } = useLiveRankings();
 
-    const { getEventColor, isWorldLink, getWlDetail, getPrevRoundWlChapterScore } = useConfig();
+    const { getEventColor, getPrevRoundWlChapterScore } = useConfig();
     const { cards } = useCardData();
 
-    const [activeChapter, setActiveChapter] = useState<string>('all');
+    const [selectedChapter, setActiveChapter] = useState<string>('all');
+    // 換成非 World Link 活動後，回到總榜
+    const activeChapter = isWl ? selectedChapter : 'all';
     const [activeTab, setActiveTab] = useState<'thresholds' | 'leaders'>('thresholds');
 
-    // 心跳計時：每 2 分鐘更新 now，供 WL 章節狀態計算使用
-    const [now, setNow] = useState(() => Date.now());
-    useEffect(() => {
-        const id = setInterval(() => setNow(Date.now()), 2 * 60 * 1000);
-        return () => clearInterval(id);
-    }, []);
-
-    useEffect(() => {
-        fetchRankings('live');
-    }, [fetchRankings]);
-
-    // 結算中偵測
-    const isCalculating = useMemo(() => {
-        if (!liveEventTiming) return false;
-        const n = new Date();
-        return n >= new Date(liveEventTiming.aggregateAt) && n < new Date(liveEventTiming.rankingAnnounceAt);
-    }, [liveEventTiming]);
-
     // 活動是否進行中（倒數計時顯示條件）
-    const isEventActive = useMemo(() => {
-        if (!liveEventTiming) return false;
-        return new Date() < new Date(liveEventTiming.aggregateAt);
-    }, [liveEventTiming]);
-
-    // ── World Link 設定 ──────────────────────────────────────────────────────
-    const isWl = !!(liveEventId && isWorldLink(liveEventId));
-
-    const chapterTimings: WlChapterTiming[] = useMemo(() => {
-        if (!isWl || !liveEventId) return [];
-        let timings: WlChapterTiming[] = [];
-
-        // 優先：API 回傳的真實章節時間戳
-        if (Object.keys(worldLinkChapterTimings).length > 0) {
-            const raw = Object.entries(worldLinkChapterTimings).map(([charId, timing]) => ({
-                charId,
-                startAt: timing.startAt,
-                aggregateAt: timing.aggregateAt,
-                closedAt: timing.closedAt,
-                chapterOrder: timing.chapterOrder
-            }));
-            timings = getWlChapterTimings(raw, now);
-        } else {
-            // Fallback：由 ConfigContext 動態 wlDetails 的各章時間
-            const wlInfo = getWlDetail(liveEventId);
-            if (wlInfo?.chapters) {
-                timings = getWlChapterTimings(wlInfo.chapters, now);
-            }
-        }
-
-        return timings.sort((a, b) => (a.chapterOrder || 0) - (b.chapterOrder || 0));
-    }, [isWl, liveEventId, getWlDetail, now, worldLinkChapterTimings]);
+    const isEventActive = !!liveEventTiming && now < new Date(liveEventTiming.aggregateAt).getTime();
 
     // 切換章節時重置
     const handleChapterChange = (charId: string) => {
@@ -192,6 +150,12 @@ const MobileHomeView: React.FC = () => {
                         <p className="text-[10px] text-slate-400 uppercase tracking-widest mb-1">距離結果公佈</p>
                         <CountdownTimer targetDate={liveEventTiming.rankingAnnounceAt} />
                     </div>
+                    <div className="mt-3 flex items-center justify-center gap-1 flex-wrap">
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                            更新: {lastUpdated?.toLocaleTimeString()}
+                        </p>
+                        <RefreshButton onClick={refresh} busy={isRefreshing} failed={refreshFailed} />
+                    </div>
                 </div>
             </div>
         );
@@ -235,11 +199,14 @@ const MobileHomeView: React.FC = () => {
                                 />
                             </>
                         )}
-                        {lastUpdated && (
-                            <p className="text-[10px] text-slate-400 font-mono">
-                                更新: {lastUpdated.toLocaleTimeString()}
-                            </p>
-                        )}
+                        <div className="flex items-center justify-center gap-1 flex-wrap">
+                            {lastUpdated && (
+                                <p className="text-[10px] text-slate-400 font-mono">
+                                    更新: {lastUpdated.toLocaleTimeString()}
+                                </p>
+                            )}
+                            <RefreshButton onClick={refresh} busy={isLoading || isRefreshing} failed={refreshFailed} className="-my-2" />
+                        </div>
                     </div>
                 </div>
             </div>

@@ -11,10 +11,11 @@ interface RankingListProps {
   eventDuration?: number;
   cardsMap?: CardsMap;
   isLiveEvent?: boolean;
-  now?: number;
+  scoreTime?: number;
+  dataTime?: number;
 }
 
-const RankingList: React.FC<RankingListProps> = ({ rankings, sortOption, hideStats = false, aggregateAt, eventDuration, cardsMap, isLiveEvent, now }) => {
+const RankingList: React.FC<RankingListProps> = ({ rankings, sortOption, hideStats = false, aggregateAt, eventDuration, cardsMap, isLiveEvent, scoreTime, dataTime }) => {
   if (rankings.length === 0) {
     return (
       <div className="text-center py-20">
@@ -42,7 +43,8 @@ const RankingList: React.FC<RankingListProps> = ({ rankings, sortOption, hideSta
                 eventDuration={eventDuration}
                 cardsMap={cardsMap}
                 isLiveEvent={isLiveEvent}
-                now={now}
+                scoreTime={scoreTime}
+                dataTime={dataTime}
             />
         );
       })}

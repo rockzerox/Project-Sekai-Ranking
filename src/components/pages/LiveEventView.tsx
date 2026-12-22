@@ -1,14 +1,15 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useRankings } from '../../hooks/useRankings';
+import { useLiveRankings } from '../../hooks/useLiveRankings';
 import { useConfig } from '../../contexts/ConfigContext';
 import { SortOption } from '../../types';
 import { getAssetUrl } from '../../utils/gameUtils';
 import { calculateCV } from '../../utils/mathUtils';
 import { MS_PER_DAY, CHARACTERS } from '../../config/constants';
-import { getWlChapterTimings, WlChapterTiming } from '../../utils/timeUtils';
+import { WlChapterTiming } from '../../utils/timeUtils';
 import { useMobile } from '../../hooks/useMobile';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import ErrorMessage from '../ui/ErrorMessage';
+import RefreshButton from '../ui/RefreshButton';
 import EventHeaderCountdown from '../ui/EventHeaderCountdown';
 import CountdownTimer from '../ui/CountdownTimer';
 import StatsDisplay from '../shared/StatsDisplay';
@@ -22,19 +23,18 @@ import { useCardData } from '../../services/cardService';
 import LeaderStickerPanel from '../shared/LeaderStickerPanel';
 
 const ITEMS_PER_PAGE = 20;
-const NOW_REFRESH_MS = 2 * 60 * 1000; // 2-minute heartbeat (frontend only)
 
 const LiveEventView: React.FC = () => {
     const {
-        rankings, setRankings, worldLinkChapters, worldLinkChapterTimings, isLoading, error, eventName, liveEventId, liveEventTiming, lastUpdated,
-        cachedLiveRankings, fetchRankings
-    } = useRankings();
+        worldLinkChapters, isLoading, error, eventName, liveEventId, liveEventTiming, lastUpdated, cachedLiveRankings,
+        now, dataTime, requestedAt, isWl, chapterTimings, isCalculating, isRefreshing, refreshFailed, refresh
+    } = useLiveRankings();
 
-    const { getEventColor, isWorldLink, getWlDetail } = useConfig();
+    const { getEventColor } = useConfig();
     const { cards } = useCardData();
     const isMobile = useMobile();
 
-    const [activeChapter, setActiveChapter] = useState<string>('all');
+    const [selectedChapter, setActiveChapter] = useState<string>('all');
     const [searchTerm] = useState('');
     const [sortOption, setSortOption] = useState<SortOption>('score');
     const [isRankingsOpen, setIsRankingsOpen] = useState(true);
@@ -42,61 +42,16 @@ const LiveEventView: React.FC = () => {
     const [currentPage, setCurrentPage] = useState<number | 'highlights'>(1);
     const [activeChartTab, setActiveChartTab] = useState<'chart' | 'leaders'>('chart');
 
-    // ── Heartbeat: update `now` every 2 minutes (pure frontend, no API calls) ──
-    const [now, setNow] = useState(() => Date.now());
-    useEffect(() => {
-        const id = setInterval(() => setNow(Date.now()), NOW_REFRESH_MS);
-        return () => clearInterval(id);
-    }, []);
-
-    // Initial fetch
-    useEffect(() => {
-        fetchRankings('live');
-        setTimeout(() => setCurrentPage(1), 0);
-    }, [fetchRankings]);
-
-    // Handle World Link chapter changes or cache updates
-    useEffect(() => {
-        if (activeChapter === 'all') {
-            if (cachedLiveRankings.length > 0) setRankings(cachedLiveRankings);
-        } else {
-            if (worldLinkChapters[activeChapter]) setRankings(worldLinkChapters[activeChapter]);
-            else setRankings([]);
-        }
-    }, [activeChapter, worldLinkChapters, cachedLiveRankings, setRankings]);
+    // 換成非 World Link 活動後，回到總榜
+    const activeChapter = isWl ? selectedChapter : 'all';
+    const rankings = useMemo(() =>
+        activeChapter === 'all' ? cachedLiveRankings : worldLinkChapters[activeChapter] ?? [],
+    [activeChapter, cachedLiveRankings, worldLinkChapters]);
 
     // Reset page on sort change
     useEffect(() => {
         setTimeout(() => setCurrentPage(prev => prev === 'highlights' ? prev : 1), 0);
     }, [searchTerm, sortOption]);
-
-    // ── World Link setup ──────────────────────────────────────────────────────
-    const isWl = !!(liveEventId && isWorldLink(liveEventId));
-
-    const chapterTimings: WlChapterTiming[] = useMemo(() => {
-        if (!isWl || !liveEventId) return [];
-        let timings: WlChapterTiming[] = [];
-
-        // 優先：API 回傳的真實章節時間戳
-        if (Object.keys(worldLinkChapterTimings).length > 0) {
-            const raw = Object.entries(worldLinkChapterTimings).map(([charId, timing]) => ({
-                charId,
-                startAt: timing.startAt,
-                aggregateAt: timing.aggregateAt,
-                closedAt: timing.closedAt,
-                chapterOrder: timing.chapterOrder
-            }));
-            timings = getWlChapterTimings(raw, now);
-        } else {
-            // Fallback：由 ConfigContext 動態 wlDetails 的各章時間
-            const wlInfo = getWlDetail(liveEventId);
-            if (wlInfo?.chapters) {
-                timings = getWlChapterTimings(wlInfo.chapters, now);
-            }
-        }
-
-        return timings.sort((a, b) => (a.chapterOrder || 0) - (b.chapterOrder || 0));
-    }, [isWl, liveEventId, getWlDetail, now, worldLinkChapterTimings]);
 
     const activeChapterTiming: WlChapterTiming | null = useMemo(() =>
         chapterTimings.find(c => c.charId === activeChapter) ?? null,
@@ -128,12 +83,7 @@ const LiveEventView: React.FC = () => {
     }, [isWl, activeChapter, activeChapterTiming, liveEventTiming]);
 
     // ── Page change — does NOT reset activeChapter ────────────────────────────
-    const handlePageChange = (page: number | 'highlights') => {
-        setCurrentPage(page);
-        if (page !== 'highlights' && cachedLiveRankings.length > 0 && activeChapter === 'all') {
-            setRankings(cachedLiveRankings);
-        }
-    };
+    const handlePageChange = (page: number | 'highlights') => setCurrentPage(page);
 
     // ── Sorting & filtering ───────────────────────────────────────────────────
     const sortedAndFilteredRankings = useMemo(() => {
@@ -176,13 +126,6 @@ const LiveEventView: React.FC = () => {
         const pageNum = typeof currentPage === 'number' ? currentPage : 1;
         return sortedAndFilteredRankings.slice((pageNum - 1) * ITEMS_PER_PAGE, pageNum * ITEMS_PER_PAGE);
     }, [sortedAndFilteredRankings, currentPage, isMobile]);
-
-    // ── Full-event calculating (all chapters ended) ───────────────────────────
-    const isCalculating = useMemo(() => {
-        if (!liveEventTiming) return false;
-        const n = new Date();
-        return n >= new Date(liveEventTiming.aggregateAt) && n < new Date(liveEventTiming.rankingAnnounceAt);
-    }, [liveEventTiming]);
 
     // ── Chapter-level calculating guard ──────────────────────────────────────
     const isChapterCalculating = isWl && activeChapter !== 'all' && activeChapterTiming?.status === 'calculating';
@@ -241,6 +184,12 @@ const LiveEventView: React.FC = () => {
                     <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
                         <p className="text-xs text-slate-400 uppercase tracking-widest mb-1">距離結果公佈 (Results in)</p>
                         <CountdownTimer targetDate={liveEventTiming.rankingAnnounceAt} />
+                    </div>
+                    <div className="mt-4 flex items-center justify-center gap-1 flex-wrap">
+                        <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                            最後更新: {lastUpdated?.toLocaleTimeString()}
+                        </span>
+                        <RefreshButton onClick={refresh} busy={isRefreshing} failed={refreshFailed} />
                     </div>
                 </div>
             </div>
@@ -331,6 +280,7 @@ const LiveEventView: React.FC = () => {
                                 <span className="text-[10px] text-slate-400 font-mono">
                                     更新 {lastUpdated ? lastUpdated.toLocaleTimeString() : '載入中...'}
                                 </span>
+                                <RefreshButton onClick={refresh} busy={isLoading || isRefreshing} failed={refreshFailed} className="-my-2" />
                             </div>
                         </div>
                     </div>
@@ -361,9 +311,12 @@ const LiveEventView: React.FC = () => {
                             >
                                 {eventName}
                             </h2>
-                            <p className="[grid-area:update] text-slate-500 dark:text-slate-400 text-xs font-mono text-center lg:text-left self-start">
-                                最後更新: {lastUpdated ? lastUpdated.toLocaleTimeString() : '更新中...'}
-                            </p>
+                            <div className="[grid-area:update] flex items-center justify-center lg:justify-start gap-1 flex-wrap self-start">
+                                <p className="text-slate-500 dark:text-slate-400 text-xs font-mono">
+                                    最後更新: {lastUpdated ? lastUpdated.toLocaleTimeString() : '更新中...'}
+                                </p>
+                                <RefreshButton onClick={refresh} busy={isLoading || isRefreshing} failed={refreshFailed} className="-my-2" />
+                            </div>
                             {countdownTarget && (
                                 <div className="[grid-area:countdown] w-full max-w-md mx-auto lg:mx-0 flex justify-center lg:justify-start lg:self-start lg:pt-1">
                                     <EventHeaderCountdown targetDate={countdownTarget} />
@@ -426,6 +379,8 @@ const LiveEventView: React.FC = () => {
                                         isLiveEvent={true}
                                         aggregateAt={chartAggregateAt}
                                         activeChapterId={activeChapter}
+                                        scoreTime={requestedAt ?? undefined}
+                                        dataTime={dataTime}
                                     />
                                 ) : (
                                     <LeaderStickerPanel
@@ -449,7 +404,8 @@ const LiveEventView: React.FC = () => {
                                     eventDuration={currentEventDuration}
                                     cardsMap={cards || undefined}
                                     isLiveEvent={true}
-                                    now={now}
+                                    scoreTime={requestedAt ?? undefined}
+                                    dataTime={dataTime}
                                 />
                             </CollapsibleSection>
                         </>

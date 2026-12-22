@@ -55,7 +55,7 @@ export interface WlChapterTiming {
     chapterOrder?: number;
 }
 
-const WARM_MS = 3 * 60 * 1000;   // 3 minutes
+export const WARM_MS = 3 * 60 * 1000;   // 3 minutes
 const CALC_MS = 10 * 60 * 1000;  // 10 minutes
 
 /**

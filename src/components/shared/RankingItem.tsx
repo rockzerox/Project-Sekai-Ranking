@@ -4,6 +4,7 @@ import { RankEntry, SortOption, CardsMap } from '../../types';
 import { formatScoreToChinese } from '../../utils/mathUtils';
 import { getAssetUrl } from '../../utils/gameUtils';
 import { MOBILE_CLASSES } from '../../config/mobileTokens';
+import { remainingSeconds } from '../../utils/liveSchedule';
 
 interface RankingItemProps {
   entry: RankEntry;
@@ -13,7 +14,10 @@ interface RankingItemProps {
   eventDuration?: number;
   cardsMap?: CardsMap;
   isLiveEvent?: boolean;
-  now?: number;
+  /** 分數的請求時間，安全線與死心線由此起算剩餘時間 */
+  scoreTime?: number;
+  /** 榜單資料的取得時間，用來判斷在線與休息時間 */
+  dataTime?: number;
 }
 
 const getRankStyles = (rank: number) => {
@@ -52,7 +56,7 @@ const formatLastPlayed = (dateString: string) => {
     });
 }
 
-const StatDisplay: React.FC<{ entry: RankEntry, sortOption: SortOption, hideStats: boolean, aggregateAt?: string, eventDuration?: number, now?: number }> = ({ entry, sortOption, hideStats, aggregateAt, eventDuration = 1, now }) => {
+const StatDisplay: React.FC<{ entry: RankEntry, sortOption: SortOption, hideStats: boolean, aggregateAt?: string, eventDuration?: number, scoreTime?: number }> = ({ entry, sortOption, hideStats, aggregateAt, eventDuration = 1, scoreTime }) => {
     const renderStat = (value: number, label: string) => (
         <>
             <p className={`${MOBILE_CLASSES.text.valueLg} font-bold text-cyan-600 dark:text-cyan-400`}>{Math.round(value).toLocaleString()}</p>
@@ -64,13 +68,11 @@ const StatDisplay: React.FC<{ entry: RankEntry, sortOption: SortOption, hideStat
     let safeLine: number | null = null;
 
     // 只有在排序為「總分」且有結算時間時才顯示安全線與死心線
-    if (hideStats && aggregateAt && sortOption === 'score' && now) {
-        const currentTime = now;
-        const end = new Date(aggregateAt).getTime();
-        const remainingSeconds = (end - currentTime) / 1000;
-        
-        if (remainingSeconds > 0) {
-            const maxGain = (remainingSeconds / 100) * 68000;
+    if (hideStats && aggregateAt && sortOption === 'score' && scoreTime) {
+        const seconds = remainingSeconds(aggregateAt, scoreTime);
+
+        if (seconds > 0) {
+            const maxGain = (seconds / 100) * 68000;
             const thresholdGiveUp = entry.score - maxGain;
             const thresholdSafe = entry.score + maxGain;
             
@@ -178,7 +180,7 @@ const DetailStatCard: React.FC<{ title: string, stat: { count: number, score: nu
   );
 };
 
-const RankingItem: React.FC<RankingItemProps> = ({ entry, sortOption, hideStats = false, aggregateAt, eventDuration, cardsMap, isLiveEvent, now }) => {
+const RankingItem: React.FC<RankingItemProps> = ({ entry, sortOption, hideStats = false, aggregateAt, eventDuration, cardsMap, isLiveEvent, scoreTime, dataTime }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const { rank, user, stats } = entry;
   const styles = getRankStyles(rank);
@@ -198,8 +200,8 @@ const RankingItem: React.FC<RankingItemProps> = ({ entry, sortOption, hideStats 
   };
 
   // ── 玩家活躍狀態計算（僅限現時活動）──────────────────────────────────────
-  const offlineMinutes = (isLiveEvent && entry.lastPlayedAt && now)
-      ? (now - new Date(entry.lastPlayedAt).getTime()) / 60000
+  const offlineMinutes = (isLiveEvent && entry.lastPlayedAt && dataTime)
+      ? (dataTime - new Date(entry.lastPlayedAt).getTime()) / 60000
       : -1;
   const isOnline = offlineMinutes >= 0 && offlineMinutes <= 2;
   const showRestBar = isLiveEvent && !isOnline && offlineMinutes > 2;
@@ -293,7 +295,7 @@ const RankingItem: React.FC<RankingItemProps> = ({ entry, sortOption, hideStats 
 
         {/* Stats Section */}
         <div className={`text-right flex-shrink-0 w-auto ${MOBILE_CLASSES.layout.statsMinW} px-2`}>
-          <StatDisplay entry={entry} sortOption={sortOption} hideStats={hideStats} aggregateAt={aggregateAt} eventDuration={eventDuration} now={now} />
+          <StatDisplay entry={entry} sortOption={sortOption} hideStats={hideStats} aggregateAt={aggregateAt} eventDuration={eventDuration} scoreTime={scoreTime} />
         </div>
 
         {/* Expand Icon - 整個容器只在 clickable 時渲染，避免 highlights 模式右側死區 */}

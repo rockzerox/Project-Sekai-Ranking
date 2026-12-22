@@ -3,6 +3,7 @@ import React, { useState, useCallback } from 'react';
 import { RankEntry, RankingEntry } from '../types';
 import { API_BASE_URL } from '../config/constants';
 import { transformUserCardToPlayerInfo } from '../utils/transform';
+import { useLatestRequest } from './useLatestRequest';
 
 const BIGINT_REGEX = /"([^"]+)"\s*:\s*(-?\d{15,})(?=[,}\s])/g;
 
@@ -40,9 +41,12 @@ interface UseRankingsReturn {
     liveEventId: number | null;
     liveEventTiming: { startAt: string, aggregateAt: string, rankingAnnounceAt: string } | null;
     lastUpdated: Date | null;
+    /** 目前資料的請求送出時間（毫秒） */
+    requestedAt: number | null;
     cachedLiveRankings: RankEntry[];
     cachedPastRankings: RankEntry[];
-    fetchRankings: (eventId: number | 'live') => Promise<void>;
+    /** background：保留現有畫面，不設定 isLoading 與 error；失敗時回傳 false */
+    fetchRankings: (eventId: number | 'live', options?: { background?: boolean }) => Promise<boolean>;
     setEventName: (name: string) => void;
 }
 
@@ -90,18 +94,26 @@ export const useRankings = (): UseRankingsReturn => {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+    const [requestedAt, setRequestedAt] = useState<number | null>(null);
+    const beginRequest = useLatestRequest();
     const [eventName, setEventName] = useState('載入中...');
     const [liveEventId, setLiveEventId] = useState<number | null>(null);
     const [liveEventTiming, setLiveEventTiming] = useState<{ startAt: string, aggregateAt: string, rankingAnnounceAt: string } | null>(null);
 
-    const fetchRankings = useCallback(async (eventId: number | 'live') => {
-        setIsLoading(true); 
-        setError(null);
+    const fetchRankings = useCallback(async (eventId: number | 'live', { background = false }: { background?: boolean } = {}) => {
+        const isLatest = beginRequest();
+        const startedAt = Date.now();
+        if (!background) {
+            setIsLoading(true);
+            setError(null);
+        }
         try {
             const url = `${API_BASE_URL}/event/${eventId}/rankings`;
             const data: any = await fetchJsonWithBigInt(url);
 
+            if (!isLatest()) return true;
             if (!data) throw new Error('API 無回應');
+            setError(null);
 
             const chapterMap: Record<string, RankEntry[]> = {};
             
@@ -189,15 +201,19 @@ export const useRankings = (): UseRankingsReturn => {
             }
 
             setWorldLinkChapters(chapterMap);
+            setRequestedAt(startedAt);
+            return true;
         } catch (e) {
-            setError(e instanceof Error ? e.message : '載入排名失敗');
+            if (!isLatest()) return true;
+            if (!background) setError(e instanceof Error ? e.message : '載入排名失敗');
+            return false;
         } finally {
-            setIsLoading(false);
+            if (isLatest()) setIsLoading(false);
         }
-    }, [setRankings, setWorldLinkChapters, setCachedLiveRankings, setCachedPastRankings, setIsLoading, setError, setEventName, setLiveEventId, setLastUpdated, setLiveEventTiming]);
+    }, [beginRequest, setRankings, setWorldLinkChapters, setCachedLiveRankings, setCachedPastRankings, setIsLoading, setError, setEventName, setLiveEventId, setLastUpdated, setLiveEventTiming]);
 
     return {
-        rankings, setRankings, worldLinkChapters, worldLinkChapterTimings, isLoading, error, eventName, liveEventId, liveEventTiming, lastUpdated,
+        rankings, setRankings, worldLinkChapters, worldLinkChapterTimings, isLoading, error, eventName, liveEventId, liveEventTiming, lastUpdated, requestedAt,
         cachedLiveRankings, cachedPastRankings, fetchRankings, setEventName
     };
 };

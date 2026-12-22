@@ -6,6 +6,7 @@ import CrownIcon from '../../components/icons/CrownIcon';
 import { CHARACTERS } from '../../config/constants';
 import { formatScoreForChart } from '../../utils/mathUtils';
 import { useConfig } from '../../contexts/ConfigContext';
+import { remainingSeconds } from '../../utils/liveSchedule';
 
 interface ChartAnalysisProps {
   rankings: RankEntry[];
@@ -16,6 +17,10 @@ interface ChartAnalysisProps {
   isLiveEvent?: boolean;
   aggregateAt?: string | null;
   activeChapterId?: string;
+  /** 分數的請求時間，安全線等數字由此起算；未提供時固定為開啟當下 */
+  scoreTime?: number;
+  /** 榜單資料的取得時間，用來計算離線分鐘數 */
+  dataTime?: number;
 }
 
 const LIVE_RANK_OPTIONS = [3, 10, 50, 100] as const;
@@ -23,12 +28,14 @@ type LiveRankOption = typeof LIVE_RANK_OPTIONS[number];
 
 const ChartAnalysis: React.FC<ChartAnalysisProps> = ({
   rankings, sortOption, isHighlights = false, eventId,
-  cards: cardsProp, isLiveEvent = false, aggregateAt: aggregateAtProp, activeChapterId
+  cards: cardsProp, isLiveEvent = false, aggregateAt: aggregateAtProp, activeChapterId,
+  scoreTime: scoreTimeProp, dataTime
 }) => {
   const { cards: cardsFromHook } = useCardData();
   const { getPrevRoundWlChapterScore } = useConfig();
   const cards = cardsProp || cardsFromHook;
-  const [now] = useState(() => Date.now());
+  const [mountedAt] = useState(() => Date.now());
+  const scoreTime = scoreTimeProp ?? mountedAt;
   const [selectedHighlightRank, setSelectedHighlightRank] = useState<number>(200);
   const [selectedLiveRank, setSelectedLiveRank] = useState<LiveRankOption>(100);
 
@@ -89,7 +96,7 @@ const ChartAnalysis: React.FC<ChartAnalysisProps> = ({
 
     // T100 border interpolation for extended stats (used when selectedLiveRank===100)
     if ((!eventId || isLiveEvent) && liveAggregateAt && t100Score > 0) {
-      const sec = (new Date(liveAggregateAt).getTime() - now) / 1000;
+      const sec = remainingSeconds(liveAggregateAt, scoreTime);
       if (sec > 0) {
         const giveUpScore = t100Score - (sec / 100) * 68000;
         const pts = [{ rank: 100, value: t100Score }, ...borderData.filter(b => b.rank > 100 && b.score > 0).map(b => ({ rank: b.rank, value: b.score }))].sort((a, b) => a.rank - b.rank);
@@ -121,7 +128,7 @@ const ChartAnalysis: React.FC<ChartAnalysisProps> = ({
           }).sort((a, b) => (a.rank || 0) - (b.rank || 0));
 
           if ((!eventId || isLiveEvent) && liveAggregateAt) {
-            const remSec = (new Date(liveAggregateAt).getTime() - now) / 1000;
+            const remSec = remainingSeconds(liveAggregateAt, scoreTime);
             if (remSec > 0) {
               const maxGain = (remSec / 100) * 68000;
               const rankScore = selectedHighlightRank === 100 ? t100Score : (borderData.find(b => b.rank === selectedHighlightRank)?.score || 0);
@@ -152,7 +159,7 @@ const ChartAnalysis: React.FC<ChartAnalysisProps> = ({
           });
 
           if ((!eventId || isLiveEvent) && liveAggregateAt && data.length > 0) {
-            const remSec = (new Date(liveAggregateAt).getTime() - now) / 1000;
+            const remSec = remainingSeconds(liveAggregateAt, scoreTime);
             if (remSec > 0) {
               const maxGain = (remSec / 100) * 68000;
               const targetRankScore = data.find(r => r.rank === selectedLiveRank)?.value || 0;
@@ -190,7 +197,7 @@ const ChartAnalysis: React.FC<ChartAnalysisProps> = ({
       }
       case 'lastPlayedAt': {
         chartTitle = '最後上線時間'; axisY = '分鐘 (Mins)';
-        data = isHighlights ? [] : sourceData.map(r => ({ label: `#${r.rank}`, value: Math.max(0, (now - new Date(r.lastPlayedAt).getTime()) / 60000), rank: r.rank }));
+        data = isHighlights ? [] : sourceData.map(r => ({ label: `#${r.rank}`, value: Math.max(0, ((dataTime ?? scoreTime) - new Date(r.lastPlayedAt).getTime()) / 60000), rank: r.rank }));
         chartColor = 'indigo'; axisFormatter = (v) => Math.round(v).toLocaleString();
         break;
       }
@@ -230,7 +237,7 @@ const ChartAnalysis: React.FC<ChartAnalysisProps> = ({
       remainingSafeSlots: calculatedRemainingSlots, t100ExtendedStats: calculatedT100Extended,
       liveGiveUpRankInTop100: calculatedLiveGiveUpRankInTop100, liveChasers: calculatedLiveChasers
     };
-  }, [rankings, sortOption, borderData, isHighlights, eventId, isLiveEvent, liveAggregateAt, selectedHighlightRank, selectedLiveRank, t100Score, now, cards]);
+  }, [rankings, sortOption, borderData, isHighlights, eventId, isLiveEvent, liveAggregateAt, selectedHighlightRank, selectedLiveRank, t100Score, scoreTime, dataTime, cards]);
 
   const dashboardStats = useMemo(() => {
     if (!isHighlights || safeRankCutoff === undefined || giveUpRankCutoff === undefined) return null;

@@ -21,6 +21,11 @@ export const UI_TEXT = {
       activeFilters: "目前篩選："
     }
   },
+  liveRefresh: {
+    button: "重新整理榜單",
+    busy: "更新中",
+    failed: "更新失敗，保留原資料",
+  },
   sidebar: {
     categories: {
       ranking: "查榜 SEKAI",

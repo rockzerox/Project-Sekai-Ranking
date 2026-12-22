@@ -1,26 +1,10 @@
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { EventSummary } from './types';
 import Sidebar from './components/layout/Sidebar';
 import MobileHeader from './components/layout/MobileHeader';
 import MobileTabBar from './components/layout/MobileTabBar';
-import MobileHomeView from './components/pages/MobileHomeView';
-import PastEventsView from './components/pages/PastEventsView';
-import EventComparisonView from './components/pages/EventComparisonView';
-import RankAnalysisView from './components/pages/RankAnalysisView';
-import RankTrendView from './components/pages/RankTrendView';
-import PlayerAnalysisView from './components/pages/PlayerAnalysisView';
-import WorldLinkView from './components/pages/WorldLinkView';
-import FinaleStatisticsView from './components/pages/FinaleStatisticsView';
-import ResourceEstimatorView from './components/pages/ResourceEstimatorView';
-import PlayerProfileView from './components/pages/PlayerProfileView';
-import EventDistributionView from './components/pages/EventDistributionView';
-import MySekaiMiningView from './components/pages/MySekaiMiningView';
-import EventSongsView from './components/pages/EventSongsView';
-import HomeView from './components/pages/HomeView';
-import LiveEventView from './components/pages/LiveEventView';
-import PastEventDetailView from './components/pages/PastEventDetailView';
-import MaintenanceView from './components/pages/MaintenanceView';
+import PageLoading from './components/ui/PageLoading';
 import ErrorBoundary from './components/ui/ErrorBoundary';
 import ScrollToTop from './components/layout/ScrollToTop';
 import { API_BASE_URL } from './config/constants';
@@ -28,6 +12,26 @@ import { fetchJsonWithBigInt } from './hooks/useRankings';
 import { ConfigProvider, useConfig } from './contexts/ConfigContext';
 import { useRoute } from './hooks/useRoute';
 import { canShowRoute, HOME } from './utils/route';
+import { lazyPage } from './utils/lazyPage';
+
+// 各頁用到才下載
+const MobileHomeView = lazyPage(() => import('./components/pages/MobileHomeView'));
+const PastEventsView = lazyPage(() => import('./components/pages/PastEventsView'));
+const EventComparisonView = lazyPage(() => import('./components/pages/EventComparisonView'));
+const RankAnalysisView = lazyPage(() => import('./components/pages/RankAnalysisView'));
+const RankTrendView = lazyPage(() => import('./components/pages/RankTrendView'));
+const PlayerAnalysisView = lazyPage(() => import('./components/pages/PlayerAnalysisView'));
+const WorldLinkView = lazyPage(() => import('./components/pages/WorldLinkView'));
+const FinaleStatisticsView = lazyPage(() => import('./components/pages/FinaleStatisticsView'));
+const ResourceEstimatorView = lazyPage(() => import('./components/pages/ResourceEstimatorView'));
+const PlayerProfileView = lazyPage(() => import('./components/pages/PlayerProfileView'));
+const EventDistributionView = lazyPage(() => import('./components/pages/EventDistributionView'));
+const MySekaiMiningView = lazyPage(() => import('./components/pages/MySekaiMiningView'));
+const EventSongsView = lazyPage(() => import('./components/pages/EventSongsView'));
+const HomeView = lazyPage(() => import('./components/pages/HomeView'));
+const LiveEventView = lazyPage(() => import('./components/pages/LiveEventView'));
+const PastEventDetailView = lazyPage(() => import('./components/pages/PastEventDetailView'));
+const MaintenanceView = lazyPage(() => import('./components/pages/MaintenanceView'));
 
 const MainContent: React.FC = () => {
   const { route, pageKey, navigate, openEvent, closeEvent, redirect, annotate } = useRoute();
@@ -135,12 +139,14 @@ const MainContent: React.FC = () => {
             <main className="p-4 md:p-6 w-full custom-scrollbar pb-24 md:pb-6">
                 {/* 換頁即重置錯誤畫面 */}
                 <ErrorBoundary key={pageKey}>
-                    {/* Mobile home: show live event widget */}
-                    {currentView === 'home' && isMobile ? (
-                        <MobileHomeView />
-                    ) : (
-                        viewContent()
-                    )}
+                    <Suspense fallback={<PageLoading />}>
+                        {/* Mobile home: show live event widget */}
+                        {currentView === 'home' && isMobile ? (
+                            <MobileHomeView />
+                        ) : (
+                            viewContent()
+                        )}
+                    </Suspense>
                 </ErrorBoundary>
             </main>
         </div>

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { UI_TEXT } from '../../src/config/uiText';
-import { LIVE_PAGE, startHarness, WIDTHS, type PageName, type Problem, type Width } from './harness';
+import { LIVE_PAGE, startHarness, WIDTHS, type OpenedPage, type PageName, type Problem, type Width } from './harness';
 import { KNOWN_ISSUES } from './known-issues';
 import { PLAYER_PREFIX, type LiveState } from '../fixtures/live';
 
@@ -93,6 +93,25 @@ async function checkRouting(harness: Awaited<ReturnType<typeof startHarness>>): 
     return failures;
 }
 
+// 首次開首頁要求的 JS（gzip）上限，且兩種首頁不互相下載
+const HOME_BUDGET: Record<Width, { bytes: number; forbidden: RegExp }> = {
+    mobile: { bytes: 130_000, forbidden: /\/HomeView-/ },
+    desktop: { bytes: 175_000, forbidden: /\/MobileHomeView-/ },
+};
+
+async function checkHomeBudget(opened: OpenedPage, width: Width): Promise<Problem[]> {
+    const scripts = await opened.scripts();
+    const total = scripts.reduce((sum, s) => sum + s.gzip, 0);
+    const { bytes, forbidden } = HOME_BUDGET[width];
+    console.log(`首頁 JS（${width}）：${scripts.length} 個檔，gzip ${(total / 1000).toFixed(1)} KB`);
+    const problems: Problem[] = [];
+    if (!scripts.length || total > bytes) problems.push({ check: 'bundle', reason: `gzip ${total} bytes，上限 ${bytes}` });
+    for (const s of scripts) {
+        if (forbidden.test(s.path)) problems.push({ check: 'bundle', reason: `不該下載 ${s.path}` });
+    }
+    return problems;
+}
+
 interface Job { name: PageName; state: LiveState; expect?: string; reject?: string }
 
 async function main() {
@@ -128,6 +147,7 @@ async function main() {
                     const sets = await opened.page.locator('main button', { hasText: /^總榜/ }).count();
                     if (sets !== 1) problems.push({ check: 'content', reason: `章節頁籤應有 1 組，實際 ${sets} 組` });
                 }
+                if (job.name === 'home') problems.push(...await checkHomeBudget(opened, width));
                 for (const problem of problems) report(width, job, problem);
                 for (const problem of problems) seen.add(`${job.name}|${width}|${problem.check}`);
             } finally {

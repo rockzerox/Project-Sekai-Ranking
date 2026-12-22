@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { ViewType } from '../types';
 import { buildHash, HOME, parseRoute, Route } from '../utils/route';
+import { retryFailedPages } from '../utils/lazyPage';
 
 // 目前頁面只以網址的 # 片段為準。entry 在「進入一頁」時加一（前往、上一頁、下一頁、改網址），
 // 只改寫目前網址時不變
@@ -11,7 +12,10 @@ const listeners = new Set<() => void>();
 const sync = (entered: boolean) => {
     if (window.location.hash === hash) return;
     hash = window.location.hash;
-    if (entered) entry++;
+    if (entered) {
+        entry++;
+        retryFailedPages();
+    }
     listeners.forEach(listener => listener());
 };
 

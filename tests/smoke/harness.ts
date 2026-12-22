@@ -1,6 +1,7 @@
 // 冒煙測試共用工具：啟動伺服器、開 Edge、攔截請求，並「以寬度 W、假資料狀態 S 開啟頁面 X」。
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import net from 'node:net';
+import { gzipSync } from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser, type Page, type Route } from 'playwright-core';
@@ -16,7 +17,7 @@ export const LIVE_PAGE: PageName = UI_TEXT.sidebar.items.live;
 export const PAST_PAGE: PageName = UI_TEXT.sidebar.items.past;
 
 export interface Problem {
-    check: 'content' | 'pageerror' | 'api' | 'database' | 'styles' | 'overflow' | 'navigation';
+    check: 'content' | 'pageerror' | 'api' | 'database' | 'styles' | 'overflow' | 'navigation' | 'bundle';
     reason: string;
 }
 
@@ -26,6 +27,8 @@ export interface OpenedPage {
     settle: () => Promise<void>;
     /** 目前累積到的問題（含版面與內容檢查） */
     check: () => Promise<Problem[]>;
+    /** 開啟以來瀏覽器向本站要過的 JS，以及各自 gzip 後的大小 */
+    scripts: () => Promise<{ path: string; gzip: number }[]>;
     close: () => Promise<void>;
 }
 
@@ -174,6 +177,7 @@ export async function startHarness() {
 
         const problems: Problem[] = [];
         const pending = new Set<unknown>();
+        const scripts: Promise<{ path: string; gzip: number }>[] = [];
         const isApi = (url: string) => new URL(url).pathname.startsWith('/api/');
         page.on('pageerror', error => problems.push({ check: 'pageerror', reason: error.message.slice(0, 300) }));
         page.on('request', request => {
@@ -194,6 +198,11 @@ export async function startHarness() {
             }
         });
         page.on('response', response => {
+            const { origin, pathname } = new URL(response.url());
+            // /_vercel/ 是本機的空白替身，不是打包結果
+            if (response.request().resourceType() === 'script' && origin === server.baseURL && !pathname.startsWith('/_vercel/')) {
+                scripts.push(response.body().then(body => ({ path: pathname, gzip: gzipSync(body).length })));
+            }
             if (isApi(response.url()) && response.status() >= 400) {
                 problems.push({ check: 'api', reason: `${new URL(response.url()).pathname} → HTTP ${response.status()}` });
             }
@@ -243,7 +252,7 @@ export async function startHarness() {
             return found;
         }
 
-        return { page, settle, check, problems, close: () => context.close() };
+        return { page, settle, check, problems, scripts: () => Promise.all(scripts), close: () => context.close() };
     }
 
     // ── 導覽 ────────────────────────────────────────────────────────────────

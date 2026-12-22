@@ -291,7 +291,7 @@ const EventComparisonView: React.FC = () => {
         }
     };
 
-    const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>, getXPercent: (rank: number) => number, maxRank: number, ranks: number[]) => {
+    const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>, getXPercent: (rank: number) => number, maxRank: number, ranks: number[], getValues: (rank: number) => { s1?: number; s2?: number }) => {
         if (!plotAreaRef.current) return;
         const rect = plotAreaRef.current.getBoundingClientRect();
         const relX = e.clientX - rect.left;
@@ -313,10 +313,7 @@ const EventComparisonView: React.FC = () => {
                 const plotRect = plotAreaRef.current.getBoundingClientRect();
                 const cursorX = plotRect.left + (plotRect.width * bestPercent / 100);
                 
-                const tooltipValues = {
-                    s1: comparisonData.event1?.data.find(d => d.rank === bestRank)?.score,
-                    s2: comparisonData.event2?.data.find(d => d.rank === bestRank)?.score
-                };
+                const tooltipValues = getValues(bestRank);
 
                 tooltipRef.current?.show(cursorX, plotRect.top, (
                     <div className="text-xs whitespace-nowrap">
@@ -368,7 +365,7 @@ const EventComparisonView: React.FC = () => {
         const xTicksList = isMobile ? [1, 100, 1000, 10000, 50000] : [1, 10, 50, 100, 500, 1000, 2000, 5000, 10000, 20000, 50000];
         const xTicks = xTicksList.filter(r => r <= maxRank).map(r => ({ label: r >= 1000 ? `${r/1000}k` : r.toString(), xPercent: getXPercent(r), rank: r }));
         const yTicks = [0, 0.25, 0.5, 0.75, 1].map(r => ({ label: formatScoreForChart(maxScore * r), yPercent: r * 100 }));
-        const getTooltipData = () => { if (hoveredRank === null) return null; return { s1: d1.find(d => d.rank === hoveredRank)?.score, s2: d2.find(d => d.rank === hoveredRank)?.score }; };
+        const getValuesAt = (rank: number) => ({ s1: d1.find(d => d.rank === rank)?.score, s2: d2.find(d => d.rank === rank)?.score });
         const getTrendAnalysis = () => {
              const ranges = [{ label: 'Top 1-10', min: 1, max: 10 }, { label: 'Top 10-100', min: 10, max: 100 }, { label: 'Top 100-1k', min: 100, max: 1000 }, { label: 'Top 1k-10k', min: 1000, max: 10001 }];
              const anaText = UI_TEXT.eventComparison.chart.analysis;
@@ -393,7 +390,7 @@ const EventComparisonView: React.FC = () => {
                 return { range: range.label, steepnessWinner, scoreWinner, evaluation };
             }).filter(res => res !== null);
         };
-        return { color1, color2, path1: result1.path, path2: result2.path, points1: result1.points, points2: result2.points, xTicks, yTicks, splitLineX: getXPercent(SPLIT_RANK), tooltipValues: getTooltipData(), trendStats: getTrendAnalysis(), handleMouseMove: (e: React.MouseEvent<HTMLDivElement>) => handleMouseMove(e, getXPercent, maxRank, uniqueRanks), formatY: formatScoreForChart };
+        return { color1, color2, path1: result1.path, path2: result2.path, points1: result1.points, points2: result2.points, xTicks, yTicks, splitLineX: getXPercent(SPLIT_RANK), tooltipValues: hoveredRank === null ? null : getValuesAt(hoveredRank), trendStats: getTrendAnalysis(), handleMouseMove: (e: React.MouseEvent<HTMLDivElement>) => handleMouseMove(e, getXPercent, maxRank, uniqueRanks, getValuesAt), formatY: formatScoreForChart };
     }, [comparisonData, displayMode, hoveredRank, isMobile, getEventColor, handleMouseMove]);
 
     if (listError) return <ErrorMessage message={listError} />;

@@ -3,7 +3,7 @@ import React, { useState, useMemo, useRef } from 'react';
 import { UserProfileResponse, PastEventApiResponse } from '../../types';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import ErrorMessage from '../../components/ui/ErrorMessage';
-import { CHARACTER_MASTER, UNIT_ORDER, API_BASE_URL, UNIT_MASTER } from '../../config/constants';
+import { CHARACTER_MASTER, UNIT_ORDER, API_BASE_URL, UNIT_MASTER, LAZY_IMG, UNIT_LOGO_SIZE } from '../../config/constants';
 import { getAssetUrl, getChar } from '../../utils/gameUtils';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -367,6 +367,7 @@ const PlayerProfileView: React.FC = () => {
                                                                     <div className="flex items-center gap-1 mt-0.5 md:hidden">
                                                                         {getAssetUrl(String(record.chapterCharId), 'character') && (
                                                                             <img
+                                                                                {...LAZY_IMG}
                                                                                 src={getAssetUrl(String(record.chapterCharId), 'character')}
                                                                                 alt=""
                                                                                 className="w-3.5 h-3.5 rounded-full border border-slate-200 dark:border-slate-700"
@@ -381,7 +382,7 @@ const PlayerProfileView: React.FC = () => {
                                                         </td>
                                                         <td className="px-2 py-3 w-20 md:w-24">
                                                             <div className="w-16 h-8 md:w-20 md:h-10 bg-black/10 rounded overflow-hidden flex items-center justify-center">
-                                                                <img src={getAssetUrl(record.eventId.toString(), 'event')} alt="logo" className="w-full h-full object-contain scale-110" />
+                                                                <img {...LAZY_IMG} src={getAssetUrl(record.eventId.toString(), 'event')} alt="logo" className="w-full h-full object-contain scale-110" />
                                                             </div>
                                                         </td>
                                                         <td className="px-2 py-3 hidden md:table-cell max-w-[180px] lg:max-w-[260px]">
@@ -423,6 +424,7 @@ const PlayerProfileView: React.FC = () => {
                                                                             >
                                                                                 {getAssetUrl(charIdStr, 'character') && (
                                                                                     <img
+                                                                                        {...LAZY_IMG}
                                                                                         src={getAssetUrl(charIdStr, 'character')}
                                                                                         alt=""
                                                                                         className="w-3.5 h-3.5 rounded-full border border-white/20"
@@ -503,7 +505,7 @@ const PlayerProfileView: React.FC = () => {
                                 return (
                                     <div key={unitId} className="flex flex-col bg-slate-50/50 dark:bg-slate-900/30 p-2 rounded-2xl border border-slate-100 dark:border-slate-800/50">
                                         <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-1.5 mb-2 px-1">
-                                            {getAssetUrl(unitId, 'unit') && <img src={getAssetUrl(unitId, 'unit')} alt="u" className="h-4 w-auto" />}
+                                            {getAssetUrl(unitId, 'unit') && <img {...LAZY_IMG} {...UNIT_LOGO_SIZE} src={getAssetUrl(unitId, 'unit')} alt="u" className="h-4 w-auto" />}
                                             <span className="text-[10px] font-black uppercase tracking-[0.1em]" style={{ color: unitInfo.color }}>{unitInfo.name}</span>
                                         </div>
                                         <div className="grid grid-cols-2 gap-2">
@@ -531,7 +533,7 @@ const PlayerProfileView: React.FC = () => {
                                                         style={{ backgroundColor: `${char.color}15`, borderColor: `${char.color}30` }}
                                                     >
                                                         <div className="relative w-9 h-9 flex-shrink-0">
-                                                            <img src={imgUrl} alt={char.name} className="w-full h-full rounded-full border border-white dark:border-slate-700 object-cover shadow-sm bg-white dark:bg-slate-800" />
+                                                            <img {...LAZY_IMG} src={imgUrl} alt={char.name} className="w-full h-full rounded-full border border-white dark:border-slate-700 object-cover shadow-sm bg-white dark:bg-slate-800" />
                                                         </div>
                                                         <div className="flex flex-col min-w-0 leading-none">
                                                             <div className="text-[11px] font-black truncate tracking-tighter mb-0.5" style={{ color: char.color }}>{char.name}</div>

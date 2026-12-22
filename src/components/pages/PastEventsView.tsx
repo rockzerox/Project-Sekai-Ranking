@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import ErrorMessage from '../../components/ui/ErrorMessage';
-import { UNIT_MASTER } from '../../config/constants';
+import { UNIT_MASTER, LAZY_IMG, EVENT_LOGO_SIZE } from '../../config/constants';
 import { getAssetUrl, getChar } from '../../utils/gameUtils';
 import { calculateDisplayDuration, calculatePreciseDuration, getEndedEvents } from '../../utils/timeUtils';
 import { useEventList } from '../../hooks/useEventList';
@@ -231,7 +231,7 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
                             </div>
                             
                             <div className="flex flex-col mb-1">
-                                {eventLogoUrl && <img src={eventLogoUrl} alt="Logo" className="h-auto object-contain my-2 rounded-md max-h-24 self-start max-w-full" onError={(e) => e.currentTarget.style.display = 'none'} />}
+                                {eventLogoUrl && <img {...LAZY_IMG} {...EVENT_LOGO_SIZE} src={eventLogoUrl} alt="Logo" className="h-auto object-contain my-2 rounded-md w-[calc(6rem*61/26)] aspect-[61/26] self-start max-w-full" onError={(e) => e.currentTarget.style.display = 'none'} />}
                                 <h3 className={`text-lg font-bold transition-colors line-clamp-2 leading-snug`} style={{ color: eventColor || undefined }}>{event.name}</h3>
                             </div>
                             
@@ -245,6 +245,7 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
                                         </span>
                                         {bannerImg && (
                                             <img 
+                                                {...LAZY_IMG} 
                                                 src={bannerImg} 
                                                 alt={bannerName} 
                                                 className="w-7 h-7 rounded-full border border-slate-200 dark:border-slate-600 object-cover flex-shrink-0" 
@@ -259,7 +260,7 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
                         <div className="mt-auto pt-3 border-t border-slate-200 dark:border-slate-700/50 flex items-center justify-between gap-2">
                             {/* 團體標籤 (置左) */}
                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${unitInfo?.style || "bg-slate-500 text-white"} flex items-center gap-1 flex-shrink-0`}>
-                                {details.unit !== '99' && getAssetUrl(details.unit, 'unit') && <img src={getAssetUrl(details.unit, 'unit')} alt={unitLabel} className="w-3 h-3 object-contain" />}
+                                {details.unit !== '99' && getAssetUrl(details.unit, 'unit') && <img {...LAZY_IMG} src={getAssetUrl(details.unit, 'unit')} alt={unitLabel} className="w-3 h-3 object-contain" />}
                                 {unitLabel}
                             </span>
 
@@ -270,7 +271,7 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
                                         const img = getAssetUrl(cId, 'character');
                                         const charName = getChar(cId.split('-')[0])?.name || cId;
                                         return img ? (
-                                            <img key={`${cId}-${idx}`} src={img} alt={charName} title={charName} className="w-6 h-6 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-100 object-cover shadow-sm" />
+                                            <img {...LAZY_IMG} key={`${cId}-${idx}`} src={img} alt={charName} title={charName} className="w-6 h-6 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-100 object-cover shadow-sm" />
                                         ) : null;
                                     })}
                                 </div>

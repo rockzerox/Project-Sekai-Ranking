@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { RankEntry, CardsMap } from '../../types';
-import { CHARACTERS } from '../../config/constants';
+import { CHARACTERS, LAZY_IMG } from '../../config/constants';
 import { getAssetUrl } from '../../utils/gameUtils';
 import { useMobile } from '../../hooks/useMobile';
 
@@ -290,6 +290,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
                   {/* 貼紙頭像 (使用百分比大小以適配 aspect 寬高) */}
                   {avatar ? (
                     <img
+                      {...LAZY_IMG}
                       src={avatar}
                       alt={charName}
                       className="w-[82%] h-[82%] rounded-full object-cover border-2 border-white/80 shadow-md transition-transform duration-200 hover:scale-110"
@@ -383,6 +384,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
                       <div className="relative flex-shrink-0">
                         {avatar ? (
                           <img
+                            {...LAZY_IMG}
                             src={avatar}
                             alt={item.name}
                             className="w-9 h-9 rounded-full object-cover border border-white/30 bg-slate-800 flex-shrink-0"
@@ -457,6 +459,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
                     <div className="relative flex-shrink-0">
                       {avatar ? (
                         <img
+                          {...LAZY_IMG}
                           src={avatar}
                           alt={item.name}
                           className="w-8 h-8 rounded-full object-cover border border-white/30 bg-slate-800 flex-shrink-0"

@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { EventSummary } from '../../types';
-import { UNIT_MASTER, UNIT_ORDER, CHARACTER_MASTER, PLAYABLE_CHARACTERS, API_BASE_URL } from '../../config/constants';
+import { UNIT_MASTER, UNIT_ORDER, CHARACTER_MASTER, PLAYABLE_CHARACTERS, API_BASE_URL, LAZY_IMG, EVENT_LOGO_SIZE, UNIT_LOGO_SIZE } from '../../config/constants';
 import { getAssetUrl, getChar } from '../../utils/gameUtils';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import ErrorMessage from '../../components/ui/ErrorMessage';
@@ -285,7 +285,7 @@ const EventDistributionView: React.FC = () => {
                         <div className="flex flex-wrap xl:flex-nowrap gap-2 justify-start xl:pr-2">
                             {UNIT_ORDER.filter(id => id !== '99').map(id => (
                                 <button key={id} onClick={() => setFilter(prev => (prev.type==='unit'&&prev.value===id) ? { ...prev, type:'all', value:'all'} : { ...prev, type:'unit', value:id })} disabled={filter.type==='character'} className={`h-8 px-1.5 sm:px-2 rounded-xl transition-all flex items-center border flex-shrink-0 ${filter.type==='unit'&&filter.value===id ? 'bg-slate-100 dark:bg-slate-700 border-cyan-500 shadow-md scale-105' : 'border-transparent hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:scale-105'} ${filter.type==='character' ? 'opacity-30 grayscale cursor-not-allowed' : 'cursor-pointer'}`}>
-                                    <img src={getAssetUrl(id, 'unit')} alt={UNIT_MASTER[id].name} className="h-full w-auto object-contain max-w-[80px]" />
+                                    <img {...UNIT_LOGO_SIZE} src={getAssetUrl(id, 'unit')} alt={UNIT_MASTER[id].name} className="h-full w-auto object-contain max-w-[80px]" />
                                 </button>
                             ))}
                         </div>
@@ -366,7 +366,7 @@ const EventDistributionView: React.FC = () => {
                                                                     </div>
                                                                     {getAssetUrl(seg.event.id.toString(), 'event') && (
                                                                         <div className="w-full bg-white/5 rounded p-1 flex justify-center">
-                                                                            <img src={getAssetUrl(seg.event.id.toString(), 'event')} alt="logo" className="h-14 w-auto object-contain" onError={(e) => e.currentTarget.style.display = 'none'} />
+                                                                            <img {...EVENT_LOGO_SIZE} src={getAssetUrl(seg.event.id.toString(), 'event')} alt="logo" className="h-14 w-auto object-contain" onError={(e) => e.currentTarget.style.display = 'none'} />
                                                                         </div>
                                                                     )}
                                                                     <div className="font-bold text-sm leading-tight" style={{ color: (filter.type === 'unit') ? seg.event.unitColor : seg.event.charColor }}>{seg.event.name}</div>
@@ -393,7 +393,7 @@ const EventDistributionView: React.FC = () => {
                                                                     </div>
                                                                     {getAssetUrl(seg.event.id.toString(), 'event') && (
                                                                         <div className="w-full bg-white/5 rounded p-1 flex justify-center">
-                                                                            <img src={getAssetUrl(seg.event.id.toString(), 'event')} alt="logo" className="h-14 w-auto object-contain" onError={(e) => e.currentTarget.style.display = 'none'} />
+                                                                            <img {...EVENT_LOGO_SIZE} src={getAssetUrl(seg.event.id.toString(), 'event')} alt="logo" className="h-14 w-auto object-contain" onError={(e) => e.currentTarget.style.display = 'none'} />
                                                                         </div>
                                                                     )}
                                                                     <div className="font-bold text-sm leading-tight" style={{ color: (filter.type === 'unit') ? seg.event.unitColor : seg.event.charColor }}>{seg.event.name}</div>
@@ -464,7 +464,7 @@ const EventDistributionView: React.FC = () => {
                                 return (
                                     <>
                                         <div className={`p-2 rounded-xl bg-white dark:bg-slate-700 shadow-lg ring-2 ring-cyan-500/20`}>
-                                            <img src={getAssetUrl(targetUnitId, 'unit')} alt={unitInfo?.name} className="h-10 w-auto object-contain" />
+                                            <img {...LAZY_IMG} {...UNIT_LOGO_SIZE} src={getAssetUrl(targetUnitId, 'unit')} alt={unitInfo?.name} className="h-10 w-auto object-contain" />
                                         </div>
                                         <div className="flex flex-wrap gap-2 pl-4 border-l-2 border-slate-200 dark:border-slate-700">
                                             {unitMembers.map(m => {
@@ -472,7 +472,7 @@ const EventDistributionView: React.FC = () => {
                                                 return (
                                                     <div key={m.id} className={`relative rounded-full transition-all duration-300 ${isM ? 'ring-2 ring-cyan-500 ring-offset-2 z-10 scale-110 shadow-lg' : 'opacity-40 grayscale hover:opacity-100 hover:grayscale-0 hover:scale-105'}`} style={{ borderColor: isM ? m.color : 'transparent' }}>
                                                         {getAssetUrl(m.id, 'character') && (
-                                                            <img src={getAssetUrl(m.id, 'character')} alt={m.name} className="w-10 h-10 rounded-full border-2 border-white dark:border-slate-800 bg-slate-200 object-cover shadow-sm" />
+                                                            <img {...LAZY_IMG} src={getAssetUrl(m.id, 'character')} alt={m.name} className="w-10 h-10 rounded-full border-2 border-white dark:border-slate-800 bg-slate-200 object-cover shadow-sm" />
                                                         )}
                                                     </div>
                                                 );

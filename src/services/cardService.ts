@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { CardsMap } from '../types';
+import { ASSET_BASE_URL } from '../config/constants';
 
-const CARDS_JSON_URL = 'https://raw.githubusercontent.com/rockzerox/Storage/refs/heads/main/Project-Sekai-Ranking/cards.json';
+const CARDS_JSON_URL = `${ASSET_BASE_URL}/cards.json`;
 
 // Simple in-memory cache
 let cardsCache: CardsMap | null = null;

@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useMobile } from '../../hooks/useMobile';
 import { WorldBloomChapter, WorldBloomChapterBorder } from '../../types';
-import { CHARACTERS, API_BASE_URL } from '../../config/constants';
+import { CHARACTERS, API_BASE_URL, LAZY_IMG } from '../../config/constants';
 import { getAssetUrl } from '../../utils/gameUtils';
 import DashboardTable from '../../components/ui/DashboardTable';
 import Select from '../../components/ui/Select';
@@ -61,7 +61,7 @@ const HorizontalBarChart: React.FC<{
                         <div className={`flex-1 ${barH} bg-slate-200 dark:bg-slate-700/50 rounded-r relative flex items-center overflow-visible`}>
                             <div className={`h-full rounded-r transition-all duration-500 ease-out flex items-center justify-end px-1`} style={{ width: `${percentage}%`, backgroundColor: char.color, opacity: 0.85 }}></div>
                             <span className={`absolute left-1.5 text-slate-700 dark:text-white font-mono drop-shadow-md font-bold z-10 pointer-events-none ${valSz}`}>{val.toLocaleString()}</span>
-                            {charImg && <img src={charImg} alt={char.charName} className={`absolute ${imgSz} rounded-full border border-slate-200 dark:border-slate-600 object-cover z-20 transition-all duration-500 ease-out`} style={{ left: `${percentage}%`, marginLeft: '0.35rem' }} />}
+                            {charImg && <img {...LAZY_IMG} src={charImg} alt={char.charName} className={`absolute ${imgSz} rounded-full border border-slate-200 dark:border-slate-600 object-cover z-20 transition-all duration-500 ease-out`} style={{ left: `${percentage}%`, marginLeft: '0.35rem' }} />}
                         </div>
                     </div>
                 );
@@ -129,7 +129,7 @@ const GlobalScoreChart: React.FC<{
                                 const pos = (score / globalMax) * 100;
                                 return (<div key={rank} className="absolute top-1/2 -translate-y-1/2 transform -translate-x-1/2 z-10" style={{ left: `${pos}%` }} title={`Top ${rank}: ${score.toLocaleString()}`}><RankShape rank={rank} color={char.color} /></div>);
                             })}
-                            {charImg && <img src={charImg} alt={char.charName} className={`absolute top-0 ${imgSz} rounded-full border border-slate-200 dark:border-slate-600 object-cover z-20 transition-all duration-500 ease-out`} style={{ left: `${barWidth}%`, marginLeft: '0.35rem' }} />}
+                            {charImg && <img {...LAZY_IMG} src={charImg} alt={char.charName} className={`absolute top-0 ${imgSz} rounded-full border border-slate-200 dark:border-slate-600 object-cover z-20 transition-all duration-500 ease-out`} style={{ left: `${barWidth}%`, marginLeft: '0.35rem' }} />}
                         </div>
                     </div>
                 );

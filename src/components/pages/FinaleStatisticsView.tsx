@@ -3,7 +3,7 @@ import { useConfig } from '../../contexts/ConfigContext';
 import { useEventList } from '../../hooks/useEventList';
 import { useCardData, getCharacterIdByCardId } from '../../services/cardService';
 import { fetchJsonWithBigInt } from '../../hooks/useRankings';
-import { API_BASE_URL, CHARACTERS, UNITS, FINALE_EVENT_ID } from '../../config/constants';
+import { API_BASE_URL, CHARACTERS, UNITS, FINALE_EVENT_ID, LAZY_IMG } from '../../config/constants';
 import { getAssetUrl } from '../../utils/gameUtils';
 import { UI_TEXT } from '../../config/uiText';
 
@@ -362,7 +362,7 @@ export const FinaleStatisticsView: React.FC = () => {
                   <tr key={w.char} className={isOwn ? 'bg-slate-100 dark:bg-slate-900/60 rounded' : ''}>
                     <td className="py-1 pl-2 pr-3">
                       <div className="flex items-center gap-1.5">
-                        {chibiUrl && <img src={chibiUrl} alt={charInfo?.name} className="w-4 h-4 rounded-full object-cover" />}
+                        {chibiUrl && <img {...LAZY_IMG} src={chibiUrl} alt={charInfo?.name} className="w-4 h-4 rounded-full object-cover" />}
                         <span className="text-xs font-bold" style={{ color: charInfo?.color }}>
                           {charInfo?.name}
                         </span>
@@ -517,6 +517,7 @@ export const FinaleStatisticsView: React.FC = () => {
                         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/80 flex items-center justify-center p-1">
                           {logoUrl && (
                             <img
+                              {...LAZY_IMG}
                               src={logoUrl}
                               alt={UNITS[u]?.name}
                               className="max-h-full max-w-full object-contain"
@@ -571,6 +572,7 @@ export const FinaleStatisticsView: React.FC = () => {
                               )}
                               {chibiUrl && (
                                 <img
+                                  {...LAZY_IMG}
                                   src={chibiUrl}
                                   alt={charInfo?.name}
                                   className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border border-slate-200 dark:border-slate-600 ${
@@ -625,6 +627,7 @@ export const FinaleStatisticsView: React.FC = () => {
                       >
                         {chibiUrl && (
                           <img
+                            {...LAZY_IMG}
                             src={chibiUrl}
                             alt=""
                             className={`w-3.5 h-3.5 rounded-full border border-slate-200 dark:border-slate-600 object-cover ${
@@ -689,7 +692,7 @@ export const FinaleStatisticsView: React.FC = () => {
                   <img
                     src={getAssetUrl(selectedUnitId, 'unit')}
                     alt=""
-                    className="h-4 max-w-[36px] object-contain"
+                    className="w-4 h-4 object-contain"
                   />
                 )}
                 <span className="text-xs font-bold" style={{ color: selectedUnit?.color }}>

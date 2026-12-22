@@ -1,6 +1,13 @@
 
 import { CharInfo, UnitInfo } from '../types';
 
+// 圖片與卡片對照表的來源
+export const ASSET_BASE_URL = "https://raw.githubusercontent.com/rockzerox/Storage/refs/heads/main/Project-Sekai-Ranking";
+// 清單與格狀版面的圖片：展開在 src 之前
+export const LAZY_IMG = { loading: 'lazy', decoding: 'async' } as const;
+// 原始圖檔尺寸：讓只設定單邊大小的圖片在載入前就保留比例
+export const EVENT_LOGO_SIZE = { width: 488, height: 208 } as const;
+export const UNIT_LOGO_SIZE = { width: 60, height: 60 } as const;
 export const API_BASE_URL = "/api";
 export const MS_PER_DAY = 86400000;
 export const WL_ROUND1_ANNIVERSARY_YEAR = 2024;

@@ -4,6 +4,7 @@ import { getAssetUrl, getChar } from '../../utils/gameUtils';
 import { ViewType } from '../../types';
 import { UI_TEXT } from '../../config/uiText';
 import TrophyIcon from '../../components/icons/TrophyIcon';
+import { ASSET_BASE_URL } from '../../config/constants';
 
 interface Feature {
     id: string;
@@ -197,7 +198,7 @@ const SekaiHomeView: React.FC<SekaiHomeViewProps> = ({
                                 >
                                     {/* 背景 Sekai 圖片 (object-cover 達到窗戶局部可見，Hover 時平滑放大) */}
                                     <img
-                                        src={`https://raw.githubusercontent.com/rockzerox/Storage/refs/heads/main/Project-Sekai-Ranking/SekaiWorld/${sekaiImages[index]}`}
+                                        src={`${ASSET_BASE_URL}/SekaiWorld/${sekaiImages[index]}`}
                                         alt=""
                                         className="w-full h-full object-cover transition-transform duration-700 ease-out scale-105 group-hover:scale-115"
                                     />

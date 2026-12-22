@@ -5,6 +5,7 @@ import { getAssetUrl } from '../../utils/gameUtils';
 import Card from '../../components/ui/Card';
 import Input from '../../components/ui/Input';
 import Select from '../../components/ui/Select';
+import { LAZY_IMG } from '../../config/constants';
 
 // 嚴格遵守查表區間 (即使數值相同也不合併，便於維護)
 const getBasePt = (power: number): { base: number; tier: number } => {
@@ -477,7 +478,7 @@ const MySekaiMiningView: React.FC = () => {
                                                         {/* Images Row */}
                                                         <div className="flex gap-1 items-center justify-center mt-0.5">
                                                             {tool.imgs.map((img, idx) => (
-                                                                <img key={idx} src={getAssetUrl(img, 'item')} alt="" className="w-4 h-4 object-contain opacity-95 group-hover:scale-110 transition-transform" />
+                                                                <img {...LAZY_IMG} key={idx} src={getAssetUrl(img, 'item')} alt="" className="w-4 h-4 object-contain opacity-95 group-hover:scale-110 transition-transform" />
                                                             ))}
                                                         </div>
                                                     </button>
@@ -589,7 +590,7 @@ const MySekaiMiningView: React.FC = () => {
                                         <div className="flex justify-between items-center mb-1">
                                             <div className="flex items-center gap-2">
                                                 <span className="text-[10px] font-black text-pink-500 uppercase tracking-tight">[Pass] 電鋸/電鑽</span>
-                                                <img src={getAssetUrl('chainsaw.png', 'item')} alt="chainsaw" className="w-5 h-5 object-contain" />
+                                                <img {...LAZY_IMG} src={getAssetUrl('chainsaw.png', 'item')} alt="chainsaw" className="w-5 h-5 object-contain" />
                                             </div>
                                             <span className="text-xs font-mono font-bold text-slate-500">{strategyResult.chainsaw.energy.toFixed(1)} 🔥</span>
                                         </div>
@@ -605,7 +606,7 @@ const MySekaiMiningView: React.FC = () => {
                                         <div className="flex justify-between items-center mb-1">
                                             <div className="flex items-center gap-2">
                                                 <span className="text-[10px] font-black text-blue-500 uppercase tracking-tight">[F2P] 最強的</span>
-                                                <img src={getAssetUrl('best-axe.png', 'item')} alt="axe" className="w-5 h-5 object-contain" />
+                                                <img {...LAZY_IMG} src={getAssetUrl('best-axe.png', 'item')} alt="axe" className="w-5 h-5 object-contain" />
                                             </div>
                                             <span className="text-xs font-mono font-bold text-slate-500">{strategyResult.bestAxe.energy.toFixed(1)} 🔥</span>
                                         </div>
@@ -638,12 +639,12 @@ const MySekaiMiningView: React.FC = () => {
                                                 <div className="flex items-center gap-1.5">
                                                     <div className="flex items-center gap-1 bg-white/50 dark:bg-black/20 p-1 rounded">
                                                         <span className="text-[10px] text-slate-500">電鋸</span>
-                                                        <img src={getAssetUrl('chainsaw.png', 'item')} alt="" className="w-4 h-4 object-contain" />
+                                                        <img {...LAZY_IMG} src={getAssetUrl('chainsaw.png', 'item')} alt="" className="w-4 h-4 object-contain" />
                                                     </div>
                                                     <span className="text-slate-300">/</span>
                                                     <div className="flex items-center gap-1 bg-white/50 dark:bg-black/20 p-1 rounded">
                                                         <span className="text-[10px] text-slate-500">電鑽</span>
-                                                        <img src={getAssetUrl('drill.png', 'item')} alt="" className="w-4 h-4 object-contain" />
+                                                        <img {...LAZY_IMG} src={getAssetUrl('drill.png', 'item')} alt="" className="w-4 h-4 object-contain" />
                                                     </div>
                                                 </div>
                                             </div>

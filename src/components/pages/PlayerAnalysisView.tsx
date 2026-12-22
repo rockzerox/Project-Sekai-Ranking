@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { EventSummary } from '../../types';
-import { UNITS, API_BASE_URL } from '../../config/constants';
+import { UNITS, API_BASE_URL, LAZY_IMG } from '../../config/constants';
 import DashboardTable from '../../components/ui/DashboardTable';
 import Select from '../../components/ui/Select';
 import { useConfig } from '../../contexts/ConfigContext';
@@ -152,7 +152,7 @@ const PlayerAnalysisView: React.FC = () => {
                                         title={`${unitConfig?.name || unit}: ${count} 次`}
                                     >
                                         {iconUrl && !isMix ? (
-                                            <img src={iconUrl} alt={unitConfig?.name} className="h-3.5 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                                            <img {...LAZY_IMG} src={iconUrl} alt={unitConfig?.name} className="w-3.5 h-3.5 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                                         ) : (
                                             <span>{unitConfig?.abbr || unit}</span>
                                         )}

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence, PanInfo } from 'framer-motion';
 import SongCard, { SongCardProps } from './SongCard';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ASSET_BASE_URL, LAZY_IMG } from '../../config/constants';
 
 interface SongCarouselProps {
     songs: SongCardProps[];
@@ -88,7 +89,7 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
     const getSongCover = (index: number) => {
         const song = songs[index];
         if (!song) return '';
-        return `https://raw.githubusercontent.com/rockzerox/Storage/refs/heads/main/Project-Sekai-Ranking/songs/${song.songId.padStart(3, '0')}.webp`;
+        return `${ASSET_BASE_URL}/songs/${song.songId.padStart(3, '0')}.webp`;
     };
 
     const prevIndex = (activeIndex - 1 + songs.length) % songs.length;
@@ -136,6 +137,7 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
                 >
                     <div className="w-16 h-16 rounded-lg border-2 border-slate-600 overflow-hidden shadow-lg bg-slate-800">
                         <img 
+                            {...LAZY_IMG} 
                             src={getSongCover(prevIndex)} 
                             alt="Previous" 
                             className="w-full h-full object-cover"
@@ -152,6 +154,7 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
                 >
                     <div className="w-16 h-16 rounded-lg border-2 border-slate-600 overflow-hidden shadow-lg bg-slate-800">
                         <img 
+                            {...LAZY_IMG} 
                             src={getSongCover(nextIndex)} 
                             alt="Next" 
                             className="w-full h-full object-cover"

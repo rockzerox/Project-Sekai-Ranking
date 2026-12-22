@@ -5,6 +5,7 @@ import { formatScoreToChinese } from '../../utils/mathUtils';
 import { getAssetUrl } from '../../utils/gameUtils';
 import { MOBILE_CLASSES } from '../../config/mobileTokens';
 import { remainingSeconds } from '../../utils/liveSchedule';
+import { LAZY_IMG } from '../../config/constants';
 
 interface RankingItemProps {
   entry: RankEntry;
@@ -253,6 +254,7 @@ const RankingItem: React.FC<RankingItemProps> = ({ entry, sortOption, hideStats 
         <div className={`relative flex-shrink-0 ${MOBILE_CLASSES.layout.avatarMx}`}>
             {avatarUrl ? (
                 <img 
+                    {...LAZY_IMG} 
                     src={avatarUrl} 
                     alt="Leader" 
                     className={`${MOBILE_CLASSES.avatar.md} rounded-full border border-slate-200 dark:border-slate-600 object-cover bg-slate-100 dark:bg-slate-700`}

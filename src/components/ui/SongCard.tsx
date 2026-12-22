@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { getAssetUrl, getChar } from '../../utils/gameUtils';
-import { UNIT_MASTER } from '../../config/constants';
+import { UNIT_MASTER, ASSET_BASE_URL, LAZY_IMG } from '../../config/constants';
 import { Info, X } from 'lucide-react';
 
 export interface SongCardProps {
@@ -42,7 +42,7 @@ const SongCard: React.FC<SongCardProps> = ({
     const bannerChar = getChar(banner);
     const bannerImg = (banner !== '-') ? getAssetUrl(banner, 'character') : null;
     const eventBannerUrl = getAssetUrl(eventId.toString(), 'event');
-    const songCoverUrl = `https://raw.githubusercontent.com/rockzerox/Storage/refs/heads/main/Project-Sekai-Ranking/songs/${songId.padStart(3, '0')}.webp`;
+    const songCoverUrl = `${ASSET_BASE_URL}/songs/${songId.padStart(3, '0')}.webp`;
 
     if (variant === 'compact') {
         return (
@@ -51,6 +51,7 @@ const SongCard: React.FC<SongCardProps> = ({
                 onClick={onClick}
             >
                 <img 
+                    {...LAZY_IMG} 
                     src={songCoverUrl} 
                     alt={title} 
                     className="w-full h-full object-cover"
@@ -82,7 +83,7 @@ const SongCard: React.FC<SongCardProps> = ({
             <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-700/50 pb-2 border-dashed shrink-0">
                 <span className="text-slate-500 dark:text-slate-400 font-bold text-xs uppercase tracking-wider w-16 shrink-0">團體</span>
                 <div className="flex items-center gap-2 min-w-0">
-                    {unitLogo && <img src={unitLogo} alt={unitLabel} className="w-5 h-5 object-contain" />}
+                    {unitLogo && <img {...LAZY_IMG} src={unitLogo} alt={unitLabel} className="w-5 h-5 object-contain" />}
                     <span 
                         className="truncate font-medium" 
                         style={{ color: UNIT_MASTER[unit]?.color || 'inherit' }}
@@ -99,6 +100,7 @@ const SongCard: React.FC<SongCardProps> = ({
                 <div className="flex items-center gap-2 min-w-0">
                     {bannerImg ? (
                         <img 
+                            {...LAZY_IMG} 
                             src={bannerImg} 
                             alt={bannerChar?.name} 
                             className="w-6 h-6 rounded-full object-cover border-2"
@@ -203,6 +205,7 @@ const SongCard: React.FC<SongCardProps> = ({
                     <div className="w-full aspect-square p-6 md:p-0 relative">
                         <div className="w-full h-full rounded-xl overflow-hidden shadow-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 relative group">
                             <img 
+                                {...LAZY_IMG} 
                                 src={songCoverUrl} 
                                 alt={title} 
                                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -228,6 +231,7 @@ const SongCard: React.FC<SongCardProps> = ({
                     <div className="px-6 pb-2 md:p-0 md:mb-4">
                         <div className="w-full h-20 md:h-28 rounded-lg overflow-hidden shadow-md border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 shrink-0 relative group flex items-center justify-center">
                              <img 
+                                {...LAZY_IMG} 
                                 src={eventBannerUrl} 
                                 alt={eventName} 
                                 className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"

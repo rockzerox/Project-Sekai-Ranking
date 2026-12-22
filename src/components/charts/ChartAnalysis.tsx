@@ -265,7 +265,7 @@ const ChartAnalysis: React.FC<ChartAnalysisProps> = ({
     <div className="space-y-4">
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 w-full lg:w-auto">
-          <h3 className="text-md font-semibold text-slate-200 whitespace-nowrap">{title}</h3>
+          <h3 className="font-semibold text-slate-200 whitespace-nowrap">{title}</h3>
 
           {/* ── Top100 Live Stats ── */}
           {!isHighlights && isLiveCondition && showScoreStats && remainingSafeSlots !== undefined && (

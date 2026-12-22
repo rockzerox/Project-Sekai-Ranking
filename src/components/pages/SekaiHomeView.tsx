@@ -200,7 +200,7 @@ const SekaiHomeView: React.FC<SekaiHomeViewProps> = ({
                                     <img
                                         src={`${ASSET_BASE_URL}/SekaiWorld/${sekaiImages[index]}`}
                                         alt=""
-                                        className="w-full h-full object-cover transition-transform duration-700 ease-out scale-105 group-hover:scale-115"
+                                        className="w-full h-full object-cover transition-transform duration-700 ease-out scale-105 motion-safe:group-hover:scale-110"
                                     />
 
                                     {/* 水晶球發光與色彩遮罩 (Glow Overlay) */}

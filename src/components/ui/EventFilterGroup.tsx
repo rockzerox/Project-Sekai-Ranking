@@ -189,7 +189,7 @@ const EventFilterGroup: React.FC<EventFilterGroupProps> = ({
                                 <div className="space-y-1.5">
                                     <label className={`${MOBILE_CLASSES.filter.label} font-bold text-slate-500 dark:text-slate-400`}>團體 (Unit)</label>
                                     <Select
-                                        className={`w-full py-2 text-sm ${itemClassName}`}
+                                        className={`py-2 text-sm ${itemClassName}`}
                                         value={localFilters.unit}
                                         onChange={(val) => handleSingleChange('unit', val)}
                                         options={getUnitOptions('全部團體')}
@@ -201,7 +201,7 @@ const EventFilterGroup: React.FC<EventFilterGroupProps> = ({
                                 <div className="space-y-1.5">
                                     <label className={`${MOBILE_CLASSES.filter.label} font-bold text-slate-500 dark:text-slate-400`}>Banner 角色</label>
                                     <Select
-                                        className={`w-full py-2 text-sm ${itemClassName}`}
+                                        className={`py-2 text-sm ${itemClassName}`}
                                         value={localFilters.banner}
                                         onChange={(val) => handleSingleChange('banner', val)}
                                         options={getBannerOptions('全部角色')}
@@ -213,7 +213,7 @@ const EventFilterGroup: React.FC<EventFilterGroupProps> = ({
                                 <div className="space-y-1.5">
                                     <label className={`${MOBILE_CLASSES.filter.label} font-bold text-slate-500 dark:text-slate-400`}>四星成員</label>
                                     <Select
-                                        className={`w-full py-2 text-sm ${itemClassName}`}
+                                        className={`py-2 text-sm ${itemClassName}`}
                                         value={localFilters.fourStar}
                                         onChange={(val) => handleSingleChange('fourStar', val)}
                                         options={getFourStarOptions('全部成員')}
@@ -225,7 +225,7 @@ const EventFilterGroup: React.FC<EventFilterGroupProps> = ({
                                 <div className="space-y-1.5">
                                     <label className={`${MOBILE_CLASSES.filter.label} font-bold text-slate-500 dark:text-slate-400`}>活動類型</label>
                                     <Select
-                                        className={`w-full py-2 text-sm ${itemClassName}`}
+                                        className={`py-2 text-sm ${itemClassName}`}
                                         value={localFilters.type}
                                         onChange={(val) => handleSingleChange('type', val)}
                                         options={getEventTypeOptions('全部類型')}
@@ -237,7 +237,7 @@ const EventFilterGroup: React.FC<EventFilterGroupProps> = ({
                                 <div className="space-y-1.5">
                                     <label className={`${MOBILE_CLASSES.filter.label} font-bold text-slate-500 dark:text-slate-400`}>劇情類型</label>
                                     <Select
-                                        className={`w-full py-2 text-sm ${itemClassName}`}
+                                        className={`py-2 text-sm ${itemClassName}`}
                                         value={localFilters.storyType}
                                         onChange={(val) => handleSingleChange('storyType', val)}
                                         options={getStoryTypeOptions('全部劇情')}
@@ -249,7 +249,7 @@ const EventFilterGroup: React.FC<EventFilterGroupProps> = ({
                                 <div className="space-y-1.5">
                                     <label className={`${MOBILE_CLASSES.filter.label} font-bold text-slate-500 dark:text-slate-400`}>卡池類型</label>
                                     <Select
-                                        className={`w-full py-2 text-sm ${itemClassName}`}
+                                        className={`py-2 text-sm ${itemClassName}`}
                                         value={localFilters.cardType}
                                         onChange={(val) => handleSingleChange('cardType', val)}
                                         options={getCardTypeOptions('全部卡池')}
@@ -261,7 +261,7 @@ const EventFilterGroup: React.FC<EventFilterGroupProps> = ({
                                 <div className="space-y-1.5">
                                     <label className={`${MOBILE_CLASSES.filter.label} font-bold text-slate-500 dark:text-slate-400`}>主題活動</label>
                                     <Select
-                                        className={`w-full py-2 text-sm ${itemClassName}`}
+                                        className={`py-2 text-sm ${itemClassName}`}
                                         value={localFilters.theme}
                                         onChange={(val) => handleSingleChange('theme', val)}
                                         options={getThemeOptions('全部主題')}

@@ -497,7 +497,7 @@ export const FinaleStatisticsView: React.FC = () => {
           </div>
 
           {/* View Container: Avatar Grid vs Bar Chart */}
-          <div className="flex-1 min-h-0 overflow-y-auto scroll-thin pr-0.5">
+          <div className="flex-1 min-h-0 overflow-y-auto pr-0.5">
             {mode === 'avatar' ? (
               <div className="flex flex-col justify-between h-full">
                 {UNIT_ORDER.map((u) => {
@@ -712,7 +712,7 @@ export const FinaleStatisticsView: React.FC = () => {
           </div>
 
           {/* Player List / Empty State */}
-          <div className="flex-1 min-h-0 overflow-y-auto scroll-thin p-3 space-y-2">
+          <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
             {selectedPlayers.length === 0 ? (
               <div className="h-full min-h-[240px] flex flex-col items-center justify-center text-center">
                 {getAssetUrl(String(selectedChar), 'character') && (

@@ -19,6 +19,16 @@ interface DashboardTableProps<T> {
   subtitle?: string;
 }
 
+// 標題列底色對應的文字色；class 要寫完整，建置時才掃得到
+const TITLE_TEXT_COLORS: Record<string, string> = {
+  'bg-slate-500': 'text-slate-500',
+  'bg-yellow-500': 'text-yellow-500',
+  'bg-purple-500': 'text-purple-500',
+  'bg-cyan-500': 'text-cyan-500',
+  'bg-teal-500': 'text-teal-500',
+  'bg-pink-500': 'text-pink-500',
+};
+
 const DashboardTable = <T,>({
   title,
   headerAction,
@@ -30,7 +40,7 @@ const DashboardTable = <T,>({
   className = '',
   subtitle
 }: DashboardTableProps<T>) => {
-  const textColorClass = color.replace('bg-', 'text-');
+  const textColorClass = TITLE_TEXT_COLORS[color];
 
   return (
     <div className={`bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden shadow-lg h-full flex flex-col transition-colors duration-300 ${className}`}>

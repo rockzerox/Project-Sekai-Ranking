@@ -10,9 +10,12 @@ interface CardProps {
 }
 
 const Card: React.FC<CardProps> = ({ children, className = '', title, action, style }) => {
+  // 同一屬性的 class 不能並列（勝負由 CSS 產生順序決定），呼叫端有給就不加預設值
+  const shadow = /(^|\s)shadow-(md|lg|xl|2xl)(\s|$)/.test(className) ? '' : 'shadow-sm';
+
   return (
     <div 
-      className={`bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg shadow-sm transition-colors duration-300 flex flex-col ${className}`}
+      className={`bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg ${shadow} transition-colors duration-300 flex flex-col ${className}`}
       style={style}
     >
       {title && (

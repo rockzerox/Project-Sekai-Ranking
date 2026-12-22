@@ -195,7 +195,7 @@ const MobileHomeView: React.FC = () => {
                                 </svg>
                                 <EventHeaderCountdown
                                     targetDate={liveEventTiming.aggregateAt}
-                                    className="text-xs px-2 py-0.5 rounded-lg border"
+                                    className="text-xs px-2 py-0.5 border"
                                 />
                             </>
                         )}
@@ -231,7 +231,7 @@ const MobileHomeView: React.FC = () => {
                             onClick={() => setActiveTab('thresholds')}
                             className={`pb-1.5 text-xs font-black uppercase tracking-widest transition-all border-b-2 ${
                                 activeTab === 'thresholds'
-                                    ? 'border-cyan-500 text-slate-850 dark:text-white'
+                                    ? 'border-cyan-500 dark:text-white'
                                     : 'border-transparent text-slate-400 dark:text-slate-500'
                             }`}
                         >
@@ -241,7 +241,7 @@ const MobileHomeView: React.FC = () => {
                             onClick={() => setActiveTab('leaders')}
                             className={`pb-1.5 text-xs font-black uppercase tracking-widest transition-all border-b-2 ${
                                 activeTab === 'leaders'
-                                    ? 'border-cyan-500 text-slate-850 dark:text-white'
+                                    ? 'border-cyan-500 dark:text-white'
                                     : 'border-transparent text-slate-400 dark:text-slate-500'
                             }`}
                         >
@@ -356,7 +356,7 @@ const MobileHomeView: React.FC = () => {
                                     
                                     {/* 人數統計 */}
                                     <div className="text-right pl-1">
-                                        <span className="text-sm font-mono font-bold text-slate-750 dark:text-slate-200 block leading-tight">
+                                        <span className="text-sm font-mono font-bold dark:text-slate-200 block leading-tight">
                                             {item.count} 人
                                         </span>
                                         <span className="text-[10px] font-mono text-slate-400">

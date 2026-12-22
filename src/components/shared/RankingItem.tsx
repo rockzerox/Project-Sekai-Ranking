@@ -273,7 +273,7 @@ const RankingItem: React.FC<RankingItemProps> = ({ entry, sortOption, hideStats 
 
         {/* Name Section */}
         <div className="flex-grow overflow-hidden mr-2 flex flex-col justify-center">
-            <p className={`${MOBILE_CLASSES.text.body} font-semibold text-slate-900 dark:text-white truncate sm:text-lg`} title={user.display_name}>
+            <p className={`${MOBILE_CLASSES.text.body} font-semibold text-slate-900 dark:text-white truncate`} title={user.display_name}>
               {user.display_name}
             </p>
             {/* 🌙 Rest Bar — 離線 > 2 分鐘且為現時活動時顯示 */}

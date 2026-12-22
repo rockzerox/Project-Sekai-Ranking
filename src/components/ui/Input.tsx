@@ -19,6 +19,12 @@ const Input: React.FC<InputProps> = ({
     onChange(e.target.value);
   };
 
+  // 同一屬性的 class 不能並列（勝負由 CSS 產生順序決定），呼叫端有給就不加預設值
+  const has = (pattern: string) => new RegExp(`(^|\\s)${pattern}(\\s|$)`).test(className);
+  const size = has('text-(xs|sm|base|lg|xl)') ? '' : 'text-sm';
+  const color = has('text-[a-z]+-\\d+') ? '' : 'text-slate-900';
+  const darkColor = has('dark:text-[a-z]+-\\d+') ? '' : 'dark:text-white';
+
   return (
     <div className={`flex flex-col ${containerClassName}`}>
       {label && (
@@ -32,7 +38,7 @@ const Input: React.FC<InputProps> = ({
         className={`
           w-full bg-white dark:bg-slate-800 
           border border-slate-300 dark:border-slate-700 
-          text-slate-900 dark:text-white text-sm rounded-lg 
+          ${color} ${darkColor} ${size} rounded-lg 
           focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 
           block p-2.5 outline-none transition-colors
           disabled:bg-slate-100 disabled:text-slate-500 dark:disabled:bg-slate-900

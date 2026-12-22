@@ -1,54 +1,12 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏆</text></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PJSK TW Observatory｜世界計畫台服排名觀測站</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            animation: {
-              'fadeIn': 'fadeIn 0.5s ease-out forwards',
-              'float': 'float 3s ease-in-out infinite',
-            },
-            keyframes: {
-              fadeIn: { '0%': { opacity: '0', transform: 'translateY(10px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
-              float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-10px)' } }
-            }
-          }
-        }
-      }
-    </script>
-    <style>
-      body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-      @media (max-width: 640px) { html { font-size: 14px; } }
-      .no-scrollbar::-webkit-scrollbar { display: none; }
-      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-      .collapsible-content { max-height: 0; overflow: hidden; transition: max-height 0.5s ease-in-out; }
-      .collapsible-content.open { max-height: 50000px; }
-      .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-      .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); }
-      .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 2px; }
-      .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
-    </style>
-  <script type="importmap">
-{
-  "imports": {
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
-    "react/": "https://aistudiocdn.com/react@^19.2.0/",
-    "react": "https://aistudiocdn.com/react@^19.2.0",
-    "@vercel/node": "https://esm.sh/@vercel/node@^5.5.15",
-    "@vercel/blob": "https://esm.sh/@vercel/blob@^2.0.0",
-    "@vercel/edge-config": "https://esm.sh/@vercel/edge-config@^1.4.3"
-  }
-}
-</script>
-</head>
+  </head>
   <body class="bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
     <div id="root"></div>
     <script type="module" src="/src/index.tsx"></script>

@@ -265,7 +265,7 @@ const EventDistributionView: React.FC = () => {
                                         key={char.id} 
                                         onClick={() => setFilter(prev => (prev.type==='character'&&prev.value===char.id) ? { ...prev, type:'all', value:'all'} : { ...prev, type:'character', value:char.id })} 
                                         disabled={filter.type==='unit'} 
-                                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 transition-all duration-300 relative overflow-hidden ${isS ? 'ring-2 ring-cyan-500 ring-offset-2 dark:ring-offset-slate-800 scale-110 z-10' : 'border-transparent opacity-80 hover:opacity-100 hover:scale-110'} ${filter.type==='unit' ? 'opacity-20 grayscale cursor-not-allowed' : 'cursor-pointer'}`} 
+                                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 transition-all duration-300 relative overflow-hidden ${isS ? 'ring-2 ring-cyan-500 ring-offset-2 dark:ring-offset-slate-800 scale-110 z-10' : `border-transparent hover:scale-110 ${filter.type==='unit' ? '' : 'opacity-80 hover:opacity-100'}`} ${filter.type==='unit' ? 'opacity-20 grayscale cursor-not-allowed' : 'cursor-pointer'}`} 
                                         style={{ borderColor: isS ? char.color : 'transparent' }}
                                     >
                                         {getAssetUrl(char.id, 'character') && (

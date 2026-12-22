@@ -166,7 +166,7 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
             </div>
 
             {/* Items */}
-            <div className="relative w-full h-full flex justify-center items-center perspective-1000 z-10">
+            <div className="relative w-full h-full flex justify-center items-center z-10">
                 <AnimatePresence initial={false} mode="popLayout">
                     {offsets.map((offset) => {
                         const safeIndex = ((activeIndex + offset) % songs.length + songs.length) % songs.length;

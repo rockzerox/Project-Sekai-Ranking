@@ -66,7 +66,7 @@ const SubMenuPanel: React.FC<{
             />
 
             {/* Panel */}
-            <div className="fixed bottom-16 left-0 right-0 z-50 mx-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden animate-slideUp">
+            <div className="fixed bottom-16 left-0 right-0 z-50 mx-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden motion-safe:animate-slideUp">
                 {/* Panel Header */}
                 <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700 flex items-center gap-2">
                     <div className="w-1.5 h-5 rounded-full" style={{ backgroundColor: group.color }} />

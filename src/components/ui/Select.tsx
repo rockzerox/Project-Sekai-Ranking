@@ -29,6 +29,9 @@ const Select: React.FC<SelectProps> = ({
     onChange(e.target.value);
   };
 
+  // 呼叫端指定寬度時不加 w-full：同一屬性的 class 並列，勝負由 CSS 產生順序決定
+  const width = /(^|\s)w-\S/.test(className) ? '' : 'w-full';
+
   return (
     <div className={`flex flex-col ${containerClassName}`}>
       {label && (
@@ -41,7 +44,7 @@ const Select: React.FC<SelectProps> = ({
           value={value}
           onChange={handleChange}
           className={`
-            appearance-none w-full bg-white dark:bg-slate-800 
+            appearance-none ${width} bg-white dark:bg-slate-800 
             border border-slate-300 dark:border-slate-700 
             text-slate-900 dark:text-white ${MOBILE_CLASSES.select.text} rounded-lg 
             focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 

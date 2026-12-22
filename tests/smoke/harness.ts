@@ -16,7 +16,7 @@ export const LIVE_PAGE: PageName = UI_TEXT.sidebar.items.live;
 export const PAST_PAGE: PageName = UI_TEXT.sidebar.items.past;
 
 export interface Problem {
-    check: 'content' | 'pageerror' | 'api' | 'database' | 'overflow' | 'navigation';
+    check: 'content' | 'pageerror' | 'api' | 'database' | 'styles' | 'overflow' | 'navigation';
     reason: string;
 }
 
@@ -181,6 +181,8 @@ export async function startHarness() {
             // 資料庫只能經由 /api 存取
             const host = new URL(request.url()).hostname;
             if (host.endsWith('.supabase.co')) problems.push({ check: 'database', reason: `瀏覽器直接請求 ${host}` });
+            // 樣式由建置產生，不得在瀏覽器端編譯
+            if (host === 'cdn.tailwindcss.com') problems.push({ check: 'styles', reason: `瀏覽器請求 ${host}` });
         });
         page.on('requestfinished', request => pending.delete(request));
         page.on('requestfailed', request => {
@@ -223,7 +225,11 @@ export async function startHarness() {
                 text: document.querySelector('main')?.innerText.trim() ?? '',
                 alert: document.querySelector<HTMLElement>('main [role="alert"]')?.innerText,
                 scrollWidth: Math.max(document.documentElement.scrollWidth, window.innerWidth),
+                // 建置出的樣式表有載入且有內容
+                hasStylesheet: Array.from(document.styleSheets)
+                    .some(sheet => new URL(sheet.href ?? location.href).pathname.endsWith('.css') && sheet.cssRules.length > 0),
             }));
+            if (!info.hasStylesheet) found.push({ check: 'styles', reason: '沒有載入 CSS 檔' });
             if (info.text.includes('發生了一些錯誤')) {
                 found.push({ check: 'content', reason: `顯示錯誤邊界：${info.text.replace(/\s+/g, ' ').slice(0, 200)}` });
             } else if (info.alert) {

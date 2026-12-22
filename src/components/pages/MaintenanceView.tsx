@@ -16,12 +16,12 @@ const MaintenanceView: React.FC<MaintenanceViewProps> = ({ titleKey }) => {
                 {/* 裝飾背景 */}
                 <div className="absolute inset-0 bg-cyan-500/20 blur-[100px] rounded-full scale-150 animate-pulse"></div>
                 <div className="relative bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl flex items-center justify-center">
-                    <TrophyIcon className="w-20 h-20 text-cyan-500 animate-bounce-slow" />
+                    <TrophyIcon className="w-20 h-20 text-cyan-500 motion-safe:animate-bounce-slow" />
                 </div>
                 
                 {/* 飄浮的小裝飾 */}
                 <div className="absolute -top-4 -right-4 w-12 h-12 bg-yellow-400/20 rounded-full blur-xl animate-float"></div>
-                <div className="absolute -bottom-8 -left-8 w-16 h-16 bg-purple-500/10 rounded-full blur-2xl animate-float-delayed"></div>
+                <div className="absolute -bottom-8 -left-8 w-16 h-16 bg-purple-500/10 rounded-full blur-2xl motion-safe:animate-float-delayed"></div>
             </div>
 
             <div className="text-center max-w-2xl relative z-10">

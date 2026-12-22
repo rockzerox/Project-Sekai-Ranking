@@ -161,10 +161,8 @@ const WorldLinkView: React.FC = () => {
         const isLatest = beginRequest();
         const fetchData = async () => {
             try {
-                const res = await fetch(`/api/stats/border-stats`);
-                if (!res.ok) throw new Error("Failed to fetch border stats");
-                const borderStatsData = await res.json();
-                if (isLatest()) setWlStats(borderStatsData.wlStats || borderStatsData.data?.wlStats || []);
+                const borderStatsData = await fetchJsonWithBigInt(`${API_BASE_URL}/stats/border-stats`);
+                if (isLatest()) setWlStats(borderStatsData?.wlStats || []);
             } catch (e) {
                 console.error("WorldLink Analysis Error:", e);
                 if (isLatest()) setWlStats([]);

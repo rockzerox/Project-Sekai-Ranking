@@ -85,10 +85,8 @@ const RankAnalysisView: React.FC = () => {
 
                 // 2. 一次性獲取所有過往活動的統計數據 (極速)
                 try {
-                    const borderStatsResponse = await fetch(`/api/stats/border-stats`);
-                    if (!borderStatsResponse.ok) throw new Error(`API Error: ${borderStatsResponse.status}`);
-                    const borderStatsData = await borderStatsResponse.json();
-                    const statsArray = borderStatsData?.stats || borderStatsData?.data?.stats || borderStatsData; // 相容解包
+                    const borderStatsData = await fetchJsonWithBigInt(`${API_BASE_URL}/stats/border-stats`);
+                    const statsArray = borderStatsData?.stats || borderStatsData; // 相容解包
                     
                     if (statsArray && Array.isArray(statsArray)) {
                         statsArray.forEach((stat: any) => {

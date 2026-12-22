@@ -27,6 +27,38 @@ const DIST = fileURLToPath(new URL('../../dist', import.meta.url));
 const filesWithDatabaseClient = () => readdirSync(DIST, { recursive: true, encoding: 'utf8' })
     .filter(file => /\.(js|html)$/.test(file) && DATABASE_CLIENT.test(readFileSync(path.join(DIST, file), 'utf8')));
 
+// 同一工作階段重複使用回應：活動清單與榜線統計各一次；現時榜單 30 秒內一次，重新整理鈕另送
+const SHARED_URLS = ['/api/event/list', '/api/stats/border-stats', '/api/event/live/rankings'];
+
+async function checkSharedRequests(harness: Awaited<ReturnType<typeof startHarness>>): Promise<string[]> {
+    const failures: string[] = [];
+    const opened = await harness.open('home', 'mobile');
+    try {
+        const sent: string[] = [];
+        opened.page.on('request', request => sent.push(new URL(request.url()).pathname));
+        const counts = () => SHARED_URLS.map(url => sent.filter(path => path === url).length).join('/');
+        const expect = (step: string, wanted: string) => {
+            if (counts() !== wanted) failures.push(`[requests] ${step}：清單/榜線/現時 應為 ${wanted}，實際 ${counts()}`);
+        };
+
+        await opened.page.reload();
+        await opened.settle();
+        expect('手機首頁', '1/1/1');
+
+        await harness.goTo(opened, 'mobile', LIVE_PAGE);
+        expect('手機首頁 → 現時活動', '1/1/1');
+
+        await opened.page.getByRole('button', { name: UI_TEXT.liveRefresh.button }).first().click();
+        await opened.settle();
+        expect('按重新整理', '1/1/2');
+    } catch (error) {
+        failures.push(`[requests] ${(error as Error).message.split('\n')[0]}`);
+    } finally {
+        await opened.close();
+    }
+    return failures;
+}
+
 interface Job { name: PageName; state: LiveState; expect?: string; reject?: string }
 
 async function main() {
@@ -92,6 +124,7 @@ async function main() {
                 for (let job = queue.shift(); job; job = queue.shift()) await run(width, job);
             }));
         }));
+        failures.push(...await checkSharedRequests(harness));
     } finally {
         await harness.close();
     }

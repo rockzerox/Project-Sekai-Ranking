@@ -29,7 +29,7 @@ export const useLiveRankings = () => {
         inFlight.current = true;
         setIsRefreshing(true);
         setRefreshFailed(false);
-        const ok = await fetchRankings('live', { background: true });
+        const ok = await fetchRankings('live', { background: true, fresh: true });
         inFlight.current = false;
         setIsRefreshing(false);
         setRefreshFailed(!ok);

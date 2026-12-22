@@ -127,10 +127,9 @@ export const ConfigProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     }, [wlDetails]);
 
     useEffect(() => {
-        fetch('/api/stats/border-stats')
-            .then(res => res.json())
+        fetchJsonWithBigInt(`${API_BASE_URL}/stats/border-stats`)
             .then(data => {
-                const stats = data.wlStats || data.data?.wlStats || [];
+                const stats = data?.wlStats || [];
                 setWlStats(stats);
                 setIsStatsLoading(false);
             })

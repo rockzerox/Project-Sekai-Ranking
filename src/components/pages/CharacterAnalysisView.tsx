@@ -107,10 +107,8 @@ const CharacterAnalysisView: React.FC = () => {
 
             if (isWlMode) {
                 try {
-                    const borderStatsRes = await fetch(`${API_BASE_URL}/stats/border-stats`);
-                    if (!borderStatsRes.ok) throw new Error("Failed to fetch border stats");
-                    const borderStatsData = await borderStatsRes.json();
-                    const wlStats = borderStatsData.wlStats || borderStatsData.data?.wlStats || [];
+                    const borderStatsData = await fetchJsonWithBigInt(`${API_BASE_URL}/stats/border-stats`, abortController.signal);
+                    const wlStats = borderStatsData?.wlStats || [];
                     
                     setWlBorders(wlStats);            
                     const wlInfo = wlDetails;

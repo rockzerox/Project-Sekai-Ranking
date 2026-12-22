@@ -275,6 +275,14 @@ export async function startHarness() {
         return found;
     }
 
+    /** 在已開啟的分頁上用導覽列前往指定頁面，並等它載入完成 */
+    async function goTo(opened: OpenedPage, width: Width, name: PageName) {
+        const entry = (await navEntries(opened.page, width)).find(e => e.name === name);
+        if (!entry) throw new Error(`導覽列上找不到「${name}」`);
+        await entry.go(opened.page);
+        await opened.settle();
+    }
+
     async function listPages(width: Width): Promise<PageName[]> {
         const opened = await newPage(width, 'normal');
         try {
@@ -295,10 +303,7 @@ export async function startHarness() {
             await settle();
             if (name !== 'home') {
                 const target = name === 'pastDetail' ? PAST_PAGE : name;
-                const entry = (await navEntries(page, width)).find(e => e.name === target);
-                if (!entry) throw new Error(`導覽列上找不到「${target}」`);
-                await entry.go(page);
-                await settle();
+                await goTo(opened, width, target);
             }
             if (name === 'pastDetail') {
                 await page.locator('main div.grid > button:not([disabled])').first().click();
@@ -315,6 +320,7 @@ export async function startHarness() {
         baseURL: server.baseURL,
         listPages,
         open,
+        goTo,
         async close() {
             await browser.close().catch(() => {});
             server.stop();

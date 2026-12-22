@@ -4,11 +4,12 @@ import { RankEntry, RankingEntry } from '../types';
 import { API_BASE_URL } from '../config/constants';
 import { transformUserCardToPlayerInfo } from '../utils/transform';
 import { useLatestRequest } from './useLatestRequest';
+import { createRequestCache, RequestOptions } from '../utils/requestCache';
 
 const BIGINT_REGEX = /"([^"]+)"\s*:\s*(-?\d{15,})(?=[,}\s])/g;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const fetchJsonWithBigInt = async <T = any>(url: string, signal?: AbortSignal): Promise<T | null> => {
+// 讀回應內容並確認是可用的 JSON 端點回應
+const fetchText = async (url: string, signal?: AbortSignal): Promise<string> => {
     const response = await fetch(url, { signal });
     if (!response.ok) throw new Error(`API 請求失敗: ${response.status} (路徑: ${url})`);
     const contentType = response.headers.get('content-type');
@@ -16,6 +17,10 @@ export const fetchJsonWithBigInt = async <T = any>(url: string, signal?: AbortSi
     if (text.trim().startsWith('<!DOCTYPE') || (contentType && contentType.includes('text/html'))) {
         throw new Error("伺服器回傳了錯誤的格式 (404 Not Found)。");
     }
+    return text;
+};
+
+const parseBody = <T>(text: string, url: string): T | null => {
     if (!text || text.trim() === "") return null;
     const sanitized = text.replace(BIGINT_REGEX, '"$1": "$2"');
     try {
@@ -29,6 +34,32 @@ export const fetchJsonWithBigInt = async <T = any>(url: string, signal?: AbortSi
         throw new Error("解析 JSON 失敗，數據格式不正確。");
     }
 };
+
+// 只有這些網址共用請求並重複使用回應（毫秒）
+const CACHE_TTL: Record<string, number> = {
+    [`${API_BASE_URL}/event/list`]: 10 * 60_000,
+    [`${API_BASE_URL}/stats/border-stats`]: 10 * 60_000,
+    [`${API_BASE_URL}/event/live/rankings`]: 30_000,
+};
+
+const cachedRequest = createRequestCache(async url => {
+    const text = await fetchText(url);
+    parseBody(text, url); // 解析不了的回應視為失敗，不進快取
+    return text;
+});
+
+/** 同 fetchJsonWithBigInt，另回傳取得該資料的請求送出時間 */
+export const fetchJsonWithMeta = async <T>(url: string, { signal, fresh }: RequestOptions = {}) => {
+    const ttl = CACHE_TTL[url];
+    const { body, requestedAt } = ttl
+        ? await cachedRequest(url, ttl, { signal, fresh })
+        : { requestedAt: Date.now(), body: await fetchText(url, signal) };
+    return { data: parseBody<T>(body, url), requestedAt };
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const fetchJsonWithBigInt = async <T = any>(url: string, signal?: AbortSignal): Promise<T | null> =>
+    (await fetchJsonWithMeta<T>(url, { signal })).data;
 
 interface UseRankingsReturn {
     rankings: RankEntry[];
@@ -45,8 +76,11 @@ interface UseRankingsReturn {
     requestedAt: number | null;
     cachedLiveRankings: RankEntry[];
     cachedPastRankings: RankEntry[];
-    /** background：保留現有畫面，不設定 isLoading 與 error；失敗時回傳 false */
-    fetchRankings: (eventId: number | 'live', options?: { background?: boolean }) => Promise<boolean>;
+    /**
+     * background：保留現有畫面，不設定 isLoading 與 error；失敗時回傳 false
+     * fresh：略過重複使用的回應，一定送出新請求
+     */
+    fetchRankings: (eventId: number | 'live', options?: { background?: boolean; fresh?: boolean }) => Promise<boolean>;
     setEventName: (name: string) => void;
 }
 
@@ -100,16 +134,15 @@ export const useRankings = (): UseRankingsReturn => {
     const [liveEventId, setLiveEventId] = useState<number | null>(null);
     const [liveEventTiming, setLiveEventTiming] = useState<{ startAt: string, aggregateAt: string, rankingAnnounceAt: string } | null>(null);
 
-    const fetchRankings = useCallback(async (eventId: number | 'live', { background = false }: { background?: boolean } = {}) => {
+    const fetchRankings = useCallback(async (eventId: number | 'live', { background = false, fresh = false }: { background?: boolean; fresh?: boolean } = {}) => {
         const isLatest = beginRequest();
-        const startedAt = Date.now();
         if (!background) {
             setIsLoading(true);
             setError(null);
         }
         try {
             const url = `${API_BASE_URL}/event/${eventId}/rankings`;
-            const data: any = await fetchJsonWithBigInt(url);
+            const { data, requestedAt: sentAt } = await fetchJsonWithMeta<any>(url, { fresh });
 
             if (!isLatest()) return true;
             if (!data) throw new Error('API 無回應');
@@ -121,8 +154,8 @@ export const useRankings = (): UseRankingsReturn => {
             if (data.name) setEventName(data.name);
             if (data.id) setLiveEventId(Number(data.id));
             
-            // 最後更新時間：以使用者刷新收到資料的當下時間為準（即時反映拉取動作）
-            setLastUpdated(new Date());
+            // 最後更新時間：取得這份資料的請求送出時間；沿用快取時不往後移
+            setLastUpdated(new Date(sentAt));
 
             if (data.start_at && data.closed_at) {
                 setLiveEventTiming({
@@ -201,7 +234,7 @@ export const useRankings = (): UseRankingsReturn => {
             }
 
             setWorldLinkChapters(chapterMap);
-            setRequestedAt(startedAt);
+            setRequestedAt(sentAt);
             return true;
         } catch (e) {
             if (!isLatest()) return true;

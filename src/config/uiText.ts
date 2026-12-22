@@ -208,6 +208,7 @@ export const UI_TEXT = {
     btnSearch: "查詢玩家",
     errorFormat: "ID 格式錯誤",
     errorFetch: "取得資料失敗",
+    errorScan: "掃描紀錄失敗",
     sectionGlory: "前百榮耀里程碑",
     gloryPlaceholder: "Top 100 歷史戰果",
     btnScan: "掃描全期數",

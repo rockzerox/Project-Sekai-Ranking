@@ -12,6 +12,7 @@ import { useEventList } from '../../hooks/useEventList';
 import { useConfig } from '../../contexts/ConfigContext';
 import { UI_TEXT } from '../../config/uiText';
 import { supabase } from '../../lib/supabase';
+import { useLatestRequest } from '../../hooks/useLatestRequest';
 
 const difficultyStyles: Record<string, string> = {
   easy: 'text-lime-600 dark:text-lime-400',    
@@ -84,13 +85,17 @@ const PlayerProfileView: React.FC = () => {
 
     const displayData = profileData || DUMMY_PROFILE;
 
+    const beginScan = useLatestRequest();
+
     const handleFetchProfile = async () => {
         const input = userIdInput.trim();
-        if (!input) return;
+        if (!input || isLoading) return;
         if (!/^\d+$/.test(input)) { setError(UI_TEXT.playerProfile.errorFormat); return; }
 
         setIsLoading(true); setError(null); setProfileData(null);
         setHasScanned(false); setHonorRecords([]); setHonorPage(1); 
+        // 作廢上一位玩家尚未回來的掃描
+        beginScan(); setIsScanning(false);
 
         try {
             // 並行請求：Hisekai API (profile) 與 Supabase API (rankings)
@@ -121,7 +126,8 @@ const PlayerProfileView: React.FC = () => {
 
     const startHonorScan = async () => {
         if (!profileData || !allEvents.length) return;
-        setIsScanning(true); setHonorRecords([]);
+        const isLatest = beginScan();
+        setIsScanning(true); setHonorRecords([]); setError(null);
         const targetUserId = profileData.user.userId;
         
         try {
@@ -132,6 +138,7 @@ const PlayerProfileView: React.FC = () => {
                 .eq('user_id', targetUserId);
 
             if (error) throw error;
+            if (!isLatest()) return;
 
             if (data) {
                 const results: HonorRecord[] = data.map(row => {
@@ -146,11 +153,13 @@ const PlayerProfileView: React.FC = () => {
                 });
                 setHonorRecords(results);
             }
+            setHasScanned(true);
         } catch (err) {
             console.error("Failed to fetch honor records from Supabase", err);
+            // 失敗時保留掃描按鈕，不顯示成「尚無紀錄」
+            if (isLatest()) setError(UI_TEXT.playerProfile.errorScan);
         } finally {
-            setIsScanning(false); 
-            setHasScanned(true);
+            if (isLatest()) setIsScanning(false);
         }
     };
 

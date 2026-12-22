@@ -5,6 +5,7 @@ import DashboardTable from '../../components/ui/DashboardTable';
 import Select from '../../components/ui/Select';
 import { useConfig } from '../../contexts/ConfigContext';
 import { fetchJsonWithBigInt } from '../../hooks/useRankings';
+import { useLatestRequest } from '../../hooks/useLatestRequest';
 import { UI_TEXT } from '../../config/uiText';
 import { supabase } from '../../lib/supabase';
 import { getAssetUrl } from '../../utils/gameUtils';
@@ -42,13 +43,17 @@ const PlayerAnalysisView: React.FC = () => {
         theme: 'all'
     });
 
+    const beginRequest = useLatestRequest();
+
     // 1. 初始化：取得統計數據
     useEffect(() => {
+        const isLatest = beginRequest();
         const fetchData = async () => {
             setIsAnalyzing(true);
             try {
                 // 取得活動總數用於計算霸榜率，並依據目前的過濾維度做精準裁切
                 const events: EventSummary[] = await fetchJsonWithBigInt(`${API_BASE_URL}/event/list`);
+                if (!isLatest()) return;
                 const now = new Date();
                 const filteredEvents = events.filter(e => {
                     const closed = new Date(e.closed_at) < now;
@@ -79,6 +84,8 @@ const PlayerAnalysisView: React.FC = () => {
 
                 const res = await fetchJsonWithBigInt(`${API_BASE_URL}/stats/top-players?dimension_type=${dimType}&dimension_id=${dimId}`);
                 
+                if (!isLatest()) return;
+
                 if (res && res.data) {
                     const formatStat = (item: any): PlayerStat => ({
                         userId: item.user_id,
@@ -97,16 +104,17 @@ const PlayerAnalysisView: React.FC = () => {
                 }
             } catch (e) {
                 console.error("PlayerAnalysis: Failed to fetch stats", e);
+                if (!isLatest()) return;
                 // 清掉上一組篩選條件的結果，避免被當成目前條件的資料
                 setTopFrequent100([]);
                 setTopFrequentSpecificAll({});
                 setMetadata(null);
             } finally {
-                setIsAnalyzing(false);
+                if (isLatest()) setIsAnalyzing(false);
             }
         };
         fetchData();
-    }, [filters]);
+    }, [filters, beginRequest]);
 
         // 2. 獲取當前所選排名的清單與總人數
     const uniquePlayersCount = metadata?.totalTop100 || 0;

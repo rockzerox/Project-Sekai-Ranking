@@ -12,6 +12,7 @@ import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { UI_TEXT } from '../../config/uiText';
 import { ENERGY_SCALING } from '../../config/energyScaling';
+import { useLatestRequest } from '../../hooks/useLatestRequest';
 
 const ENERGY_OPTIONS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const RANK_OPTIONS = [1, 10, 100, 200, 300, 400, 500, 1000, 2000, 5000, 10000];
@@ -65,15 +66,18 @@ const ResourceEstimatorView: React.FC = () => {
         setUserCurrentScore('0');
     }, [selectedTargetId]);
 
+    const beginScoreRequest = useLatestRequest();
+
     useEffect(() => {
-        if (!selectedPastId) { setPastEventScore(null); setPastEventDuration(null); return; }
+        const isLatest = beginScoreRequest();
+        if (!selectedPastId) { setPastEventScore(null); setPastEventDuration(null); setIsFetchingScore(false); return; }
 
         const fetchScore = async () => {
             setIsFetchingScore(true);
             try {
                 const url = `${API_BASE_URL}/event/${selectedPastId}/rankings`;
                 const json = await fetchJsonWithBigInt(url);
-                if (json) {
+                if (json && isLatest()) {
                     const rankings: any[] = json.rankings || [];
                     const score = rankings.find(r => r.rank === selectedRank)?.score || 0;
                     setPastEventScore(score);
@@ -82,13 +86,13 @@ const ResourceEstimatorView: React.FC = () => {
                 }
             } catch (e) {
                 console.error(e);
-                setPastEventScore(0);
+                if (isLatest()) setPastEventScore(0);
             } finally {
-                setIsFetchingScore(false);
+                if (isLatest()) setIsFetchingScore(false);
             }
         };
         fetchScore();
-    }, [selectedPastId, selectedRank, events]);
+    }, [selectedPastId, selectedRank, events, beginScoreRequest]);
 
     const { refEventOptions, targetEventOptions } = useMemo(() => {
         const now = new Date();

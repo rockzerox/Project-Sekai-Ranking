@@ -13,6 +13,7 @@ import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { useEventList } from '../../hooks/useEventList';
 import { UI_TEXT } from '../../config/uiText';
 import { PortalTooltip, TooltipHandle } from '../../components/ui/PortalTooltip';
+import { useLatestRequest } from '../../hooks/useLatestRequest';
 
 const EventComparisonView: React.FC = () => {
     const { eventDetails, getEventColor, isWorldLink, getWlDetail } = useConfig();
@@ -181,6 +182,17 @@ const EventComparisonView: React.FC = () => {
         ? (selectedId1 && selectedId2) 
         : (resolvedWl1 && resolvedWl2);
 
+    const beginComparison = useLatestRequest();
+    const selectionKey = compareMode === 'general'
+        ? `general:${selectedId1}:${selectedId2}`
+        : `wl:${resolvedWl1?.eventId}:${resolvedWl1?.charId}:${resolvedWl2?.eventId}:${resolvedWl2?.charId}`;
+
+    // 選擇改變（或離開頁面）時，作廢進行中的比較
+    useEffect(() => () => {
+        beginComparison();
+        setIsComparing(false);
+    }, [selectionKey, beginComparison]);
+
     const handleCompare = async () => {
         if (!canCompare) return;
         
@@ -193,6 +205,7 @@ const EventComparisonView: React.FC = () => {
             return;
         }
 
+        const isLatest = beginComparison();
         setIsComparing(true);
         setComparisonError(null);
         setComparisonData({ event1: null, event2: null });
@@ -206,6 +219,7 @@ const EventComparisonView: React.FC = () => {
                     fetchJsonWithBigInt(`${API_BASE_URL}/event/${selectedId2}/top100`),
                     fetchJsonWithBigInt(`${API_BASE_URL}/event/${selectedId2}/border`)
                 ]);
+                if (!isLatest()) return;
 
                 const eventSummary1 = events.find(e => e.id.toString() === selectedId1);
                 const eventSummary2 = events.find(e => e.id.toString() === selectedId2);
@@ -242,6 +256,7 @@ const EventComparisonView: React.FC = () => {
                     fetchJsonWithBigInt(`${API_BASE_URL}/event/${eId2}/top100`),
                     fetchJsonWithBigInt(`${API_BASE_URL}/event/${eId2}/border`)
                 ]);
+                if (!isLatest()) return;
 
                 const processWlRankings = (topData: PastEventApiResponse, borderData: PastEventBorderApiResponse, charId: string): SimpleRankData[] => {
                     const topRanks = topData.userWorldBloomChapterRankings?.find((c) => c.gameCharacterId.toString() === charId)?.rankings || [];
@@ -284,10 +299,10 @@ const EventComparisonView: React.FC = () => {
             }
 
         } catch (err) {
-            setComparisonError(UI_TEXT.eventComparison.errorLoad);
+            if (isLatest()) setComparisonError(UI_TEXT.eventComparison.errorLoad);
             console.error(err);
         } finally {
-            setIsComparing(false);
+            if (isLatest()) setIsComparing(false);
         }
     };
 

@@ -9,6 +9,7 @@ import Select from '../../components/ui/Select';
 import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { useConfig } from '../../contexts/ConfigContext';
 import { UI_TEXT } from '../../config/uiText';
+import { useLatestRequest } from '../../hooks/useLatestRequest';
 
 const BORDER_OPTIONS = [200, 300, 400, 500, 1000, 2000, 5000, 10000];
 
@@ -158,7 +159,10 @@ const WorldLinkView: React.FC = () => {
     const [selectedBorderRank, setSelectedBorderRank] = useState<number>(1000);
     const [globalBase, setGlobalBase] = useState<'T100' | 'T500'>('T100');
 
+    const beginRequest = useLatestRequest();
+
     useEffect(() => {
+        const isLatest = beginRequest();
         const fetchData = async () => {
             setIsAnalyzing(true);
             setAggregatedData([]);
@@ -172,6 +176,7 @@ const WorldLinkView: React.FC = () => {
                 const res = await fetch(`/api/stats/border-stats`);
                 if (!res.ok) throw new Error("Failed to fetch border stats");
                 const borderStatsData = await res.json();
+                if (!isLatest()) return;
                 const wlStats = borderStatsData.wlStats || borderStatsData.data?.wlStats || [];
 
                 const tempStats: AggregatedCharStat[] = [];
@@ -212,11 +217,11 @@ const WorldLinkView: React.FC = () => {
             } catch (e) {
                 console.error("WorldLink Analysis Error:", e);
             } finally {
-                setIsAnalyzing(false);
+                if (isLatest()) setIsAnalyzing(false);
             }
         };
         fetchData();
-    }, [currentRound, getWlIdsByRound, getWlDetail]);
+    }, [currentRound, getWlIdsByRound, getWlDetail, beginRequest]);
 
     const getValue = (stat: AggregatedCharStat, raw: number) => displayMode === 'daily' ? Math.ceil(raw / stat.duration) : raw;
     const getSortedList = (key: 'top1' | 'top10' | 'top100') => [...aggregatedData].sort((a, b) => getValue(b, b[key]) - getValue(a, a[key]));

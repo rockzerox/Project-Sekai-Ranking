@@ -1,8 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { supabase } from '../_lib/supabase';
 import { withFallback } from '../_lib/withFallback';
-
-const HISEKAI_API_BASE = process.env.HISEKAI_API_BASE || 'https://api.hisekai.org/tw';
+import { HISEKAI_API_BASE } from '../_lib/upstream';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   return withFallback(

@@ -4,9 +4,8 @@ import { RankEntry, RankingEntry } from '../types';
 import { API_BASE_URL } from '../config/constants';
 import { transformUserCardToPlayerInfo } from '../utils/transform';
 import { useLatestRequest } from './useLatestRequest';
+import { quoteBigInts } from '../utils/bigInt';
 import { createRequestCache, RequestOptions } from '../utils/requestCache';
-
-const BIGINT_REGEX = /"([^"]+)"\s*:\s*(-?\d{15,})(?=[,}\s])/g;
 
 // 讀回應內容並確認是可用的 JSON 端點回應
 const fetchText = async (url: string, signal?: AbortSignal): Promise<string> => {
@@ -22,7 +21,7 @@ const fetchText = async (url: string, signal?: AbortSignal): Promise<string> => 
 
 const parseBody = <T>(text: string, url: string): T | null => {
     if (!text || text.trim() === "") return null;
-    const sanitized = text.replace(BIGINT_REGEX, '"$1": "$2"');
+    const sanitized = quoteBigInts(text);
     try {
         const parsed = JSON.parse(sanitized);
         if (parsed && typeof parsed === 'object' && 'source' in parsed && 'data' in parsed) {

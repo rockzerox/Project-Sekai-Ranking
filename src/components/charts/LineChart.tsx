@@ -96,80 +96,37 @@ const LineChart: React.FC<LineChartProps> = ({
       const minRank = sortedData[0].rank || 1;
       const maxRank = sortedData[sortedData.length - 1].rank || sortedData.length;
 
-      return { yDomainMin, yDomainMax, yRange, minRank, maxRank };
-  }, [sortedData, hasEnoughData]);
+      // 資料座標 → 百分比；折線、滑鼠熱區、標記與刻度共用
+      const getXPercent = (rank: number) => {
+          if (isHighlights) {
+              // T100–T1000 與 T1000–T10000 各佔一半寬度
+              const clamp = (ratio: number) => Math.max(0, Math.min(1, ratio));
+              return rank <= 1000
+                  ? clamp((rank - 100) / 900) * 50
+                  : 50 + clamp((rank - 1000) / 9000) * 50;
+          }
+          const range = maxRank - minRank;
+          return range === 0 ? 50 : ((rank - minRank) / range) * 100;
+      };
+      const getYPercent = (score: number) => 100 - ((score - yDomainMin) / yRange) * 100;
+
+      return { yDomainMin, yDomainMax, yRange, minRank, maxRank, getXPercent, getYPercent };
+  }, [sortedData, hasEnoughData, isHighlights]);
 
   const points = useMemo(() => {
       if (!chartMetrics) return [];
-      const { yDomainMin, yRange, minRank, maxRank } = chartMetrics;
-
-      const getXPercent = (rank: number) => {
-          if (isTrend) {
-              const range = maxRank - minRank;
-              if (range === 0) return 50;
-              return ((rank - minRank) / range) * 100;
-          }
-    
-          if (isHighlights) {
-              if (rank <= 1000) {
-                  const rMin = 100; 
-                  const rMax = 1000;
-                  let ratio = (rank - rMin) / (rMax - rMin);
-                  ratio = Math.max(0, Math.min(1, ratio));
-                  return ratio * 50;
-              } else {
-                  const rMin = 1000;
-                  const rMax = 10000; 
-                  let ratio = (rank - rMin) / (rMax - rMin);
-                  ratio = Math.max(0, Math.min(1, ratio));
-                  return 50 + (ratio * 50);
-              }
-          }
-    
-          const range = maxRank - minRank;
-          if (range === 0) return 50;
-          return ((rank - minRank) / range) * 100;
-      };
-    
-      const getYPercent = (score: number) => {
-          return 100 - ((score - yDomainMin) / yRange) * 100;
-      };
+      const { getXPercent, getYPercent } = chartMetrics;
 
       return sortedData.map(d => ({
           x: getXPercent(d.rank || 0),
           y: getYPercent(d.value),
           ...d
       }));
-  }, [sortedData, chartMetrics, isTrend, isHighlights]);
+  }, [sortedData, chartMetrics]);
 
   const pathD = useMemo(() => {
       if (!chartMetrics || points.length === 0) return "";
-      const { minRank, maxRank, yDomainMin, yRange } = chartMetrics;
-
-      const getXPercent = (rank: number) => {
-          if (isTrend) {
-              const range = maxRank - minRank;
-              if (range === 0) return 50;
-              return ((rank - minRank) / range) * 100;
-          }
-          if (isHighlights) {
-              if (rank <= 1000) {
-                  const rMin = 100; const rMax = 1000;
-                  let ratio = (rank - rMin) / (rMax - rMin);
-                  ratio = Math.max(0, Math.min(1, ratio));
-                  return ratio * 50;
-              } else {
-                  const rMin = 1000; const rMax = 10000; 
-                  let ratio = (rank - rMin) / (rMax - rMin);
-                  ratio = Math.max(0, Math.min(1, ratio));
-                  return 50 + (ratio * 50);
-              }
-          }
-          const range = maxRank - minRank;
-          if (range === 0) return 50;
-          return ((rank - minRank) / range) * 100;
-      };
-      const getYPercent = (score: number) => 100 - ((score - yDomainMin) / yRange) * 100;
+      const { getXPercent, getYPercent } = chartMetrics;
 
       if (isHighlights) {
           let path = "";
@@ -198,39 +155,13 @@ const LineChart: React.FC<LineChartProps> = ({
       } else {
           return points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
       }
-  }, [sortedData, isHighlights, points, chartMetrics, isTrend]);
+  }, [sortedData, isHighlights, points, chartMetrics]);
 
   if (!hasEnoughData || !chartMetrics) {
     return <p className="text-slate-400 text-center py-10">Not enough data to draw a chart.</p>;
   }
 
-  const { yDomainMin, yDomainMax, yRange, minRank, maxRank } = chartMetrics;
-
-  const getXPercent = (rank: number) => {
-      if (isTrend) {
-          const range = maxRank - minRank;
-          if (range === 0) return 50;
-          return ((rank - minRank) / range) * 100;
-      }
-      if (isHighlights) {
-          if (rank <= 1000) {
-              const rMin = 100; const rMax = 1000;
-              let ratio = (rank - rMin) / (rMax - rMin);
-              ratio = Math.max(0, Math.min(1, ratio));
-              return ratio * 50;
-          } else {
-              const rMin = 1000; const rMax = 10000; 
-              let ratio = (rank - rMin) / (rMax - rMin);
-              ratio = Math.max(0, Math.min(1, ratio));
-              return 50 + (ratio * 50);
-          }
-      }
-      const range = maxRank - minRank;
-      if (range === 0) return 50;
-      return ((rank - minRank) / range) * 100;
-  };
-
-  const getYPercent = (score: number) => 100 - ((score - yDomainMin) / yRange) * 100;
+  const { yDomainMin, yDomainMax, yRange, minRank, maxRank, getXPercent, getYPercent } = chartMetrics;
 
   const yGridLines = [0, 0.25, 0.5, 0.75, 1].map(ratio => {
       const val = yDomainMin + (yRange * ratio);

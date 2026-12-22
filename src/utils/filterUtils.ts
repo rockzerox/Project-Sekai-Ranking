@@ -1,5 +1,27 @@
 
 import { UNIT_ORDER, UNIT_MASTER, PLAYABLE_CHARACTERS } from '../config/constants';
+import type { EventFilterState } from '../components/ui/EventFilterGroup';
+import type { EventDetail, EventSummary } from '../types';
+
+/** 一期活動是否符合所有篩選條件（'all' 代表不篩） */
+export const matchesEventFilters = (filters: EventFilterState, detail: Partial<EventDetail> | undefined): boolean => {
+    const is = (wanted: string, actual: string | undefined) => wanted === 'all' || actual === wanted;
+    return is(filters.unit, detail?.unit)
+        && is(filters.banner, detail?.banner)
+        && is(filters.type, detail?.type)
+        && is(filters.storyType, detail?.storyType)
+        && is(filters.cardType, detail?.cardType)
+        && is(filters.theme, detail?.tag)
+        && (filters.fourStar === 'all'
+            || (detail?.['4starcard']?.split(',') ?? []).some(card => card.split('-')[0] === filters.fourStar));
+};
+
+/** 把活動清單的欄位轉成篩選用的形狀（清單沒有類型、劇情、卡池與主題） */
+export const summaryToDetail = (e: EventSummary): Partial<EventDetail> => ({
+    unit: e.unit_id?.toString(),
+    banner: e.banner?.toString() || e.four_star_cards?.[0]?.toString().split('-')[0],
+    '4starcard': e.four_star_cards?.join(','),
+});
 
 export const getUnitOptions = (allLabel: string | null = '團體') => {
     const options = UNIT_ORDER.filter(id => id !== "99").map(id => ({ value: id, label: UNIT_MASTER[id].name }));

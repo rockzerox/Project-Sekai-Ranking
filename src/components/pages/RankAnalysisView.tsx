@@ -7,6 +7,7 @@ import DashboardTable from '../../components/ui/DashboardTable';
 import Select from '../../components/ui/Select';
 import EventFilterGroup, { EventFilterState } from '../../components/ui/EventFilterGroup';
 import { useConfig } from '../../contexts/ConfigContext';
+import { matchesEventFilters } from '../../utils/filterUtils';
 import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { UI_TEXT } from '../../config/uiText';
 
@@ -126,21 +127,7 @@ const RankAnalysisView: React.FC = () => {
 
     const { top1List, top10List, top100List, borderRankList } = useMemo(() => {
         const getMetric = (stat: EventStat, rawScore: number) => displayMode === 'total' ? rawScore : Math.ceil(rawScore / Math.max(0.1, stat.duration));
-        let filteredStats = processedStats;
-        
-        // Filter logic remains the same
-        if (filters.unit !== 'all') filteredStats = filteredStats.filter(stat => eventDetails[stat.eventId]?.unit === filters.unit);
-        if (filters.type !== 'all') filteredStats = filteredStats.filter(stat => eventDetails[stat.eventId]?.type === filters.type);
-        if (filters.banner !== 'all') filteredStats = filteredStats.filter(stat => eventDetails[stat.eventId]?.banner === filters.banner);
-        if (filters.storyType !== 'all') filteredStats = filteredStats.filter(stat => eventDetails[stat.eventId]?.storyType === filters.storyType);
-        if (filters.cardType !== 'all') filteredStats = filteredStats.filter(stat => eventDetails[stat.eventId]?.cardType === filters.cardType);
-        if (filters.theme !== 'all') filteredStats = filteredStats.filter(stat => eventDetails[stat.eventId]?.tag === filters.theme);
-        if (filters.fourStar !== 'all') {
-            filteredStats = filteredStats.filter(stat => {
-                const cards = eventDetails[stat.eventId]?.["4starcard"]?.split(',') || [];
-                return cards.some(cardId => cardId.split('-')[0] === filters.fourStar);
-            });
-        }
+        const filteredStats = processedStats.filter(stat => matchesEventFilters(filters, eventDetails[stat.eventId]));
 
         const stableSort = (a: EventStat, b: EventStat, valA: number, valB: number) => valA !== valB ? valB - valA : b.eventId - a.eventId;
         

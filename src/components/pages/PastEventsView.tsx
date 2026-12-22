@@ -9,6 +9,7 @@ import { useEventList } from '../../hooks/useEventList';
 import SearchBar from '../../components/ui/SearchBar';
 import EventFilterGroup, { EventFilterState } from '../../components/ui/EventFilterGroup';
 import { useConfig } from '../../contexts/ConfigContext';
+import { matchesEventFilters } from '../../utils/filterUtils';
 import { UI_TEXT } from '../../config/uiText';
 
 interface PastEventsViewProps {
@@ -68,20 +69,7 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
         );
     }
 
-    if (filters.unit !== 'all') currentEvents = currentEvents.filter(e => eventDetails[e.id]?.unit === filters.unit);
-    if (filters.type !== 'all') currentEvents = currentEvents.filter(e => eventDetails[e.id]?.type === filters.type);
-    if (filters.banner !== 'all') currentEvents = currentEvents.filter(e => eventDetails[e.id]?.banner === filters.banner);
-    if (filters.storyType !== 'all') currentEvents = currentEvents.filter(e => eventDetails[e.id]?.storyType === filters.storyType);
-    if (filters.cardType !== 'all') currentEvents = currentEvents.filter(e => eventDetails[e.id]?.cardType === filters.cardType);
-    
-    if (filters.fourStar !== 'all') {
-        currentEvents = currentEvents.filter(e => {
-            const cards = eventDetails[e.id]?.["4starcard"]?.split(',') || [];
-            return cards.some(cardId => cardId.split('-')[0] === filters.fourStar);
-        });
-    }
-
-    if (filters.theme !== 'all') currentEvents = currentEvents.filter(e => eventDetails[e.id]?.tag === filters.theme);
+    currentEvents = currentEvents.filter(e => matchesEventFilters(filters, eventDetails[e.id]));
 
     if (selectedYear !== 'all') currentEvents = currentEvents.filter(e => new Date(e.start_at).getFullYear() === selectedYear);
 

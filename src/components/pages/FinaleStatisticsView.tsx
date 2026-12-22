@@ -3,7 +3,7 @@ import { useConfig } from '../../contexts/ConfigContext';
 import { useEventList } from '../../hooks/useEventList';
 import { useCardData, getCharacterIdByCardId } from '../../services/cardService';
 import { fetchJsonWithBigInt } from '../../hooks/useRankings';
-import { API_BASE_URL, CHARACTERS, UNITS, FINALE_EVENT_ID, LAZY_IMG } from '../../config/constants';
+import { API_BASE_URL, CHARACTERS, PLAYABLE_CHARACTERS, UNITS, FINALE_EVENT_ID, LAZY_IMG } from '../../config/constants';
 import { getAssetUrl } from '../../utils/gameUtils';
 import { UI_TEXT } from '../../config/uiText';
 
@@ -19,15 +19,10 @@ interface FinalePlayerRecord {
 
 const UNIT_ORDER = ['1', '2', '3', '4', '5', '0'];
 
-const unitOf = (c: number): string => (c > 20 ? '0' : String(Math.floor((c - 1) / 4) + 1));
-const membersOf = (u: string): number[] => {
-  if (u === '1') return [1, 2, 3, 4];
-  if (u === '2') return [5, 6, 7, 8];
-  if (u === '3') return [9, 10, 11, 12];
-  if (u === '4') return [13, 14, 15, 16];
-  if (u === '5') return [17, 18, 19, 20];
-  return [21, 22, 23, 24, 25, 26];
-};
+// 抽不到隊長卡角色（0）時歸在 Virtual Singer
+const unitOf = (c: number): string => (c && CHARACTERS[String(c)]?.unit) || '0';
+const membersOf = (u: string): number[] =>
+  PLAYABLE_CHARACTERS.filter(c => c.unit === u).map(c => Number(c.id));
 
 export const FinaleStatisticsView: React.FC = () => {
   const { isWorldLink, getWlIdsByRound, getWlDetail } = useConfig();

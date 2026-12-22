@@ -3,7 +3,7 @@ import React from 'react';
 import { RankEntry, SortOption, CardsMap } from '../../types';
 import RankingItem from '../../components/shared/RankingItem';
 
-interface RankingListProps {
+export interface RankingListProps {
   rankings: RankEntry[];
   sortOption: SortOption;
   hideStats?: boolean;

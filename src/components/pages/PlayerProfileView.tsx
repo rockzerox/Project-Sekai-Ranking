@@ -24,15 +24,6 @@ const difficultyStyles: Record<string, string> = {
 
 const DIFFICULTIES = ['easy', 'normal', 'hard', 'expert', 'master', 'append'];
 
-const CHAR_TO_UNIT_MAP: Record<string, string> = {
-    "1": "1", "2": "1", "3": "1", "4": "1",
-    "5": "2", "6": "2", "7": "2", "8": "2",
-    "9": "3", "10": "3", "11": "3", "12": "3",
-    "13": "4", "14": "4", "15": "4", "16": "4",
-    "17": "5", "18": "5", "19": "5", "20": "5",
-    "21": "0", "22": "0", "23": "0", "24": "0", "25": "0", "26": "0"
-};
-
 const DUMMY_PROFILE: UserProfileResponse = {
     user: { name: '世界的居民', userId: 'XXXXXXXX', rank: 0 },
     totalPower: {
@@ -501,7 +492,7 @@ const PlayerProfileView: React.FC = () => {
                         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-4 gap-y-6">
                             {UNIT_ORDER.filter(id => id !== '99').map((unitId) => {
                                 const unitInfo = UNIT_MASTER[unitId];
-                                const unitChars = Object.values(CHARACTER_MASTER).filter(c => CHAR_TO_UNIT_MAP[c.id] === unitId);
+                                const unitChars = Object.values(CHARACTER_MASTER).filter(c => c.unit === unitId);
                                 return (
                                     <div key={unitId} className="flex flex-col bg-slate-50/50 dark:bg-slate-900/30 p-2 rounded-2xl border border-slate-100 dark:border-slate-800/50">
                                         <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-1.5 mb-2 px-1">

@@ -9,6 +9,7 @@ import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import EventFilterGroup, { EventFilterState } from '../../components/ui/EventFilterGroup';
 import { useConfig } from '../../contexts/ConfigContext';
+import { matchesEventFilters } from '../../utils/filterUtils';
 import { formatScoreForChart } from '../../utils/mathUtils';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { fetchJsonWithBigInt } from '../../hooks/useRankings';
@@ -155,14 +156,7 @@ const RankTrendView: React.FC = () => {
         const hasActiveFilters = filters.unit !== 'all' || filters.type !== 'all' || filters.banner !== 'all' || filters.storyType !== 'all' || filters.cardType !== 'all' || filters.theme !== 'all' || filters.fourStar !== 'all';
         let visibleCount = 0;
         const mappedData = trendData.map(d => {
-            const details = eventDetails[d.eventId]; let isMatch = true;
-            if (filters.unit !== 'all' && details?.unit !== filters.unit) isMatch = false;
-            if (filters.type !== 'all' && details?.type !== filters.type) isMatch = false;
-            if (filters.banner !== 'all' && details?.banner !== filters.banner) isMatch = false;
-            if (filters.storyType !== 'all' && details?.storyType !== filters.storyType) isMatch = false;
-            if (filters.cardType !== 'all' && details?.cardType !== filters.cardType) isMatch = false;
-            if (filters.theme !== 'all' && details?.tag !== filters.theme) isMatch = false;
-            if (filters.fourStar !== 'all') { const cards = details?.["4starcard"]?.split(',') || []; if (!cards.some(cardId => cardId.split('-')[0] === filters.fourStar)) isMatch = false; }
+            const isMatch = matchesEventFilters(filters, eventDetails[d.eventId]);
             if (isMatch) visibleCount++;
             return { label: `${d.eventName}`, value: displayMode === 'daily' ? Math.ceil(d.score / Math.max(1, d.duration)) : d.score, rank: d.eventId, isHighlighted: !hasActiveFilters || isMatch, pointColor: getEventColor(d.eventId), year: d.year, eventId: d.eventId };
         });

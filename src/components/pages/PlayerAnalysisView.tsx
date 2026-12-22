@@ -8,6 +8,7 @@ import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { useLatestRequest } from '../../hooks/useLatestRequest';
 import { UI_TEXT } from '../../config/uiText';
 import { getAssetUrl } from '../../utils/gameUtils';
+import { matchesEventFilters, summaryToDetail } from '../../utils/filterUtils';
 import EventFilterGroup, { EventFilterState } from '../../components/ui/EventFilterGroup';
 
 interface PlayerStat {
@@ -19,10 +20,6 @@ interface PlayerStat {
     // 紀錄該玩家使用的隊伍次數 (Key: Unit Name, Value: Count)
     unitCounts: Record<string, number>; 
 }
-
-const getBannerId = (e: EventSummary) => e.banner?.toString() || e.four_star_cards?.[0]?.toString().split('-')[0];
-const hasFourStar = (e: EventSummary, id: string) => 
-    e.four_star_cards?.some(cardId => cardId.toString().split('-')[0] === id) || false;
 
 const PlayerAnalysisView: React.FC = () => {
     const [topFrequent100, setTopFrequent100] = useState<PlayerStat[]>([]);
@@ -54,16 +51,8 @@ const PlayerAnalysisView: React.FC = () => {
                 const events: EventSummary[] = await fetchJsonWithBigInt(`${API_BASE_URL}/event/list`);
                 if (!isLatest()) return;
                 const now = new Date();
-                const filteredEvents = events.filter(e => {
-                    const closed = new Date(e.closed_at) < now;
-                    if (!closed) return false;
-                    
-                    if (filters.unit !== 'all' && e.unit_id?.toString() !== filters.unit) return false;
-                    if (filters.banner !== 'all' && getBannerId(e) !== filters.banner) return false;
-                    if (filters.fourStar !== 'all' && !hasFourStar(e, filters.fourStar)) return false;
-                    
-                    return true;
-                });
+                const filteredEvents = events.filter(e =>
+                    new Date(e.closed_at) < now && matchesEventFilters(filters, summaryToDetail(e)));
                 setTotalEventsCount(filteredEvents.length);
 
                 // 取得預計算的排行榜 (依照前端傳入條件)

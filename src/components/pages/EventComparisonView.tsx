@@ -8,6 +8,7 @@ import Select from '../../components/ui/Select';
 import Button from '../../components/ui/Button';
 import EventFilterGroup, { EventFilterState } from '../../components/ui/EventFilterGroup';
 import { useConfig } from '../../contexts/ConfigContext';
+import { matchesEventFilters } from '../../utils/filterUtils';
 import { formatScoreForChart } from '../../utils/mathUtils';
 import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { useEventList } from '../../hooks/useEventList';
@@ -143,22 +144,9 @@ const EventComparisonView: React.FC<EventComparisonViewProps> = ({ linkedIds, on
         return () => window.removeEventListener('resize', checkMobile);
     }, []);
 
-    const filterEvents = useCallback((eventList: EventSummary[], f: EventFilterState) => {
-        let result = eventList;
-        if (f.unit !== 'all') result = result.filter(e => eventDetails[e.id]?.unit === f.unit);
-        if (f.banner !== 'all') result = result.filter(e => eventDetails[e.id]?.banner === f.banner);
-        if (f.type !== 'all') result = result.filter(e => eventDetails[e.id]?.type === f.type);
-        if (f.storyType !== 'all') result = result.filter(e => eventDetails[e.id]?.storyType === f.storyType);
-        if (f.cardType !== 'all') result = result.filter(e => eventDetails[e.id]?.cardType === f.cardType);
-        if (f.theme !== 'all') result = result.filter(e => eventDetails[e.id]?.tag === f.theme);
-        if (f.fourStar !== 'all') {
-            result = result.filter(e => {
-                const cards = eventDetails[e.id]?.["4starcard"]?.split(',') || [];
-                return cards.some(cardId => cardId.split('-')[0] === f.fourStar);
-            });
-        }
-        return result;
-    }, [eventDetails]);
+    const filterEvents = useCallback((eventList: EventSummary[], f: EventFilterState) =>
+        eventList.filter(e => matchesEventFilters(f, eventDetails[e.id])),
+    [eventDetails]);
 
     const filteredEventOptions1 = useMemo(() => filterEvents(events, filters1), [events, filters1, filterEvents]);
     const filteredEventOptions2 = useMemo(() => filterEvents(events, filters2), [events, filters2, filterEvents]);

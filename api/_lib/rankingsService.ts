@@ -1,7 +1,6 @@
 import { supabase } from './supabase';
 import { readAll } from './paging';
-
-const HISEKAI_API_BASE = process.env.HISEKAI_API_BASE || 'https://api.hisekai.org/tw';
+import { HISEKAI_API_BASE } from './upstream';
 
 // 過往榜單回傳給前端用到的欄位；卡片資料很大，只有完整榜單需要
 const RANKING_COLUMNS = 'user_id, rank, score, last_played_at, chapter_char_id, players(user_name)';
@@ -14,6 +13,35 @@ const readEventRankings = (id: string, columns: string, filterRanks: (query: any
     .order('rank', { ascending: true })
     .order('chapter_char_id', { ascending: true })
     .range(from, to));
+
+// 資料庫榜單列轉成回傳格式，並分成總榜（章節 -1）與各章節。
+// 只有完整榜單帶卡片：物件格式放 last_player_info，陣列格式放 userCard
+const splitRankingRows = (rows: any[], withCard = false) => {
+  const overall: any[] = [];
+  const byChapter: Record<number, any[]> = {};
+
+  rows.forEach(row => {
+    const isObjectCard = row.raw_user_card && typeof row.raw_user_card === 'object' && !Array.isArray(row.raw_user_card);
+    const mapped = {
+      userId: row.user_id,
+      name: row.players?.user_name || 'Unknown',
+      rank: row.rank,
+      score: row.score,
+      last_played_at: row.last_played_at,
+      ...(withCard && {
+        userCard: isObjectCard ? undefined : row.raw_user_card,
+        last_player_info: isObjectCard ? row.raw_user_card : undefined
+      }),
+      chapter_char_id: row.chapter_char_id
+    };
+
+    if (row.chapter_char_id === -1) overall.push(mapped);
+    else (byChapter[row.chapter_char_id] ??= []).push(mapped);
+  });
+
+  const chapters = Object.entries(byChapter).map(([charId, list]) => ({ gameCharacterId: parseInt(charId), list }));
+  return { overall, chapters };
+};
 
 export const getLiveRankings = async () => {
   try {
@@ -123,43 +151,14 @@ export const getUnifiedRankings = async (id: string, isLive: boolean) => {
           .single()
       ]);
 
-      const overallRankings: any[] = [];
-      const chapterRankingsMap: Record<number, any[]> = {};
-
-      data.forEach((row: any) => {
-        const isObjectCard = row.raw_user_card && typeof row.raw_user_card === 'object' && !Array.isArray(row.raw_user_card);
-        const mappedRow = {
-          userId: row.user_id,
-          name: row.players?.user_name || 'Unknown',
-          rank: row.rank,
-          score: row.score,
-          last_played_at: row.last_played_at,
-          userCard: isObjectCard ? undefined : row.raw_user_card,
-          last_player_info: isObjectCard ? row.raw_user_card : undefined,
-          chapter_char_id: row.chapter_char_id
-        };
-
-        if (row.chapter_char_id === -1) {
-          overallRankings.push(mappedRow);
-        } else {
-          if (!chapterRankingsMap[row.chapter_char_id]) {
-            chapterRankingsMap[row.chapter_char_id] = [];
-          }
-          chapterRankingsMap[row.chapter_char_id].push(mappedRow);
-        }
-      });
-
-      const chapters = Object.keys(chapterRankingsMap).map(charId => ({
-        gameCharacterId: parseInt(charId),
-        rankings: chapterRankingsMap[parseInt(charId)]
-      }));
+      const { overall, chapters } = splitRankingRows(data, true);
 
       return JSON.stringify({
         id: parseInt(id),
         name: eventInfo?.name || "Unknown Event",
         aggregate_at: eventInfo?.aggregate_at || null,
-        rankings: overallRankings,
-        chapters
+        rankings: overall,
+        chapters: chapters.map(c => ({ gameCharacterId: c.gameCharacterId, rankings: c.list }))
       });
     }
   } catch (error) {
@@ -172,39 +171,12 @@ export const getPastRankings = async (id: string) => {
   try {
     const data = await readEventRankings(id, RANKING_COLUMNS, query => query.lte('rank', 100));
 
-    const overallRankings: any[] = [];
-    const chapterRankingsMap: Record<number, any[]> = {};
-
-    data.forEach((row: any) => {
-      // 備忘：此處僅提供純榜單資料，前端或消費者僅取 rank/score/user_id，不含卡片
-      const mappedRow = {
-        userId: row.user_id,
-        name: row.players?.user_name || 'Unknown',
-        rank: row.rank,
-        score: row.score,
-        last_played_at: row.last_played_at,
-        chapter_char_id: row.chapter_char_id
-      };
-
-      if (row.chapter_char_id === -1) {
-        overallRankings.push(mappedRow);
-      } else {
-        if (!chapterRankingsMap[row.chapter_char_id]) {
-          chapterRankingsMap[row.chapter_char_id] = [];
-        }
-        chapterRankingsMap[row.chapter_char_id].push(mappedRow);
-      }
-    });
-
-    const userWorldBloomChapterRankings = Object.keys(chapterRankingsMap).map(charId => ({
-      gameCharacterId: parseInt(charId),
-      rankings: chapterRankingsMap[parseInt(charId)]
-    }));
+    const { overall, chapters } = splitRankingRows(data);
 
     return JSON.stringify({
       id: parseInt(id),
-      top_100_player_rankings: overallRankings,
-      userWorldBloomChapterRankings
+      top_100_player_rankings: overall,
+      userWorldBloomChapterRankings: chapters.map(c => ({ gameCharacterId: c.gameCharacterId, rankings: c.list }))
     });
   } catch (error) {
     console.error(`Error fetching past rankings for event ${id}:`, error);
@@ -242,39 +214,12 @@ export const getBorderRankings = async (id: string, isLive: boolean) => {
       const data = await readEventRankings(id, RANKING_COLUMNS, query =>
         query.in('rank', [1, 2, 3, 10, 20, 30, 40, 50, 100, 200, 300, 400, 500, 1000, 2000, 5000, 10000, 20000, 30000, 50000]));
 
-      const overallRankings: any[] = [];
-      const chapterRankingsMap: Record<number, any[]> = {};
-
-      data.forEach((row: any) => {
-        // 備忘：Border 端點僅讀 rank 與 score，不含卡片
-        const mappedRow = {
-          userId: row.user_id,
-          name: row.players?.user_name || 'Unknown',
-          rank: row.rank,
-          score: row.score,
-          last_played_at: row.last_played_at,
-          chapter_char_id: row.chapter_char_id
-        };
-
-        if (row.chapter_char_id === -1) {
-          overallRankings.push(mappedRow);
-        } else {
-          if (!chapterRankingsMap[row.chapter_char_id]) {
-            chapterRankingsMap[row.chapter_char_id] = [];
-          }
-          chapterRankingsMap[row.chapter_char_id].push(mappedRow);
-        }
-      });
-
-      const userWorldBloomChapterRankingBorders = Object.keys(chapterRankingsMap).map(charId => ({
-        gameCharacterId: parseInt(charId),
-        borderRankings: chapterRankingsMap[parseInt(charId)]
-      }));
+      const { overall, chapters } = splitRankingRows(data);
 
       return JSON.stringify({
         id: parseInt(id),
-        border_player_rankings: overallRankings,
-        userWorldBloomChapterRankingBorders
+        border_player_rankings: overall,
+        userWorldBloomChapterRankingBorders: chapters.map(c => ({ gameCharacterId: c.gameCharacterId, borderRankings: c.list }))
       });
     }
   } catch (error) {

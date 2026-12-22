@@ -1,7 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { withFallback } from '../../_lib/withFallback';
-
-const HISEKAI_API_BASE = process.env.HISEKAI_API_BASE || 'https://api.hisekai.org/tw';
+import { HISEKAI_API_BASE, quoteBigInts } from '../../_lib/upstream';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const { id } = req.query;
@@ -21,11 +20,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       
       const text = await response.text();
-      // 使用與前端一致的 Regex 將大數字轉為引號字串，防止 Node.js 解析時精度丟失
-      const BIGINT_REGEX = /"([^"]+)"\s*:\s*(-?\d{15,})(?=[,}\s])/g;
-      const sanitized = text.replace(BIGINT_REGEX, '"$1": "$2"');
-      
-      return JSON.parse(sanitized);
+      // 大數字先轉為字串，防止解析時精度丟失
+      return JSON.parse(quoteBigInts(text));
     }
   );
 }

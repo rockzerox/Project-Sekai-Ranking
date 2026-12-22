@@ -3,9 +3,9 @@ import express from "express";
 import { createServer as createViteServer } from "vite";
 import path from "path";
 import { createClient } from '@supabase/supabase-js';
-import { getEventsList, getEventById } from "./api/_lib/eventsService.ts";
+import { getEventsList } from "./api/_lib/eventsService.ts";
 import { getLiveRankings, getPastRankings, getBorderRankings, getUnifiedRankings } from "./api/_lib/rankingsService.ts";
-import { getPlayerProfile, getSongsData } from "./api/_lib/dataService.ts";
+import { getPlayerProfile } from "./api/_lib/dataService.ts";
 
 // 初始化 Supabase 客戶端 (後端專用)
 const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
@@ -29,14 +29,6 @@ async function startServer() {
       res.type('json').send(events);
     } catch {
       res.status(500).json({ error: "Failed to fetch events list" });
-    }
-  });
-  app.get("/api/event/:id", async (req, res) => {
-    try {
-      const event = await getEventById(Number(req.params.id));
-      res.type('json').send(event);
-    } catch {
-      res.status(500).json({ error: `Failed to fetch event ${req.params.id}` });
     }
   });
 
@@ -237,14 +229,6 @@ async function startServer() {
     } catch (error) {
       console.error("Error in /api/stats/border-stats:", error);
       res.status(500).json({ error: "Failed to fetch border stats" });
-    }
-  });
-  app.get("/api/song/list", async (_req, res) => {
-    try {
-      const songs = await getSongsData();
-      res.type('json').send(songs);
-    } catch {
-      res.status(500).json({ error: "Failed to fetch songs data" });
     }
   });
   

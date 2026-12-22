@@ -21,7 +21,8 @@ export async function withFallback<T>(
   cacheKey: string,
   primary: () => Promise<T | null>,    // ① 主要來源：Supabase
   secondary: (() => Promise<T>) | null, // ② 備援來源：hisekai API；沒有備援的端點傳 null
-  cacheControl = 's-maxage=300, stale-while-revalidate=60'
+  cacheControl = 's-maxage=300, stale-while-revalidate=60',
+  secondaryCacheControl?: string // 備援回應另訂快取時間；省略時同 cacheControl
 ): Promise<void> {
   // 設定 Vercel Edge Cache Header
   res.setHeader('Cache-Control', cacheControl);
@@ -46,6 +47,7 @@ export async function withFallback<T>(
     try {
       const data = await secondary();
       memCache.set(cacheKey, { data, ts: Date.now() });
+      if (secondaryCacheControl) res.setHeader('Cache-Control', secondaryCacheControl);
       return void res.json({ source: 'hisekai' satisfies DataSource, data });
     } catch (e) {
       console.warn(`[Hisekai Fallback] 請求失敗 (${cacheKey}):`, e);

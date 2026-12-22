@@ -75,13 +75,22 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
       console.log('Fallback: Aggregating from event_rankings...');
       const targetRanks = [1, 10, 50, 100, 200, 300, 400, 500, 1000, 2000, 5000, 10000];
       
-      const { data, error } = await supabaseAdmin
-        .from('event_rankings')
-        .select('event_id, rank, score, chapter_char_id')
-        .in('rank', targetRanks);
+      // 單次查詢最多回 1000 筆，需分頁讀完；任一頁失敗就整個備援失敗
+      const PAGE_SIZE = 1000;
+      const data: { event_id: number; rank: number; score: number; chapter_char_id: number }[] = [];
+      for (let from = 0; ; from += PAGE_SIZE) {
+        const { data: page, error } = await supabaseAdmin
+          .from('event_rankings')
+          .select('event_id, rank, score, chapter_char_id')
+          .in('rank', targetRanks)
+          .order('id', { ascending: true })
+          .range(from, from + PAGE_SIZE - 1);
 
-      if (error) throw error;
-      if (!data || data.length === 0) throw new Error('event_rankings returned no border rows');
+        if (error) throw error;
+        data.push(...page);
+        if (page.length < PAGE_SIZE) break;
+      }
+      if (data.length === 0) throw new Error('event_rankings returned no border rows');
 
       const statsMap: Record<number, any> = {};
       const wlStatsMap: Record<string, any> = {};
@@ -119,6 +128,8 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
       };
     },
     // 聚合統計資料每隔一段時間才更新，CDN 快取 30 分鐘
-    'public, s-maxage=1800, stale-while-revalidate=600'
+    'public, s-maxage=1800, stale-while-revalidate=600',
+    // 即時聚合的備援結果只短暫快取
+    's-maxage=300, stale-while-revalidate=60'
   );
 }

@@ -187,10 +187,9 @@ const RankAnalysisView: React.FC = () => {
         return (
             <tr key={stat.eventId} className={`border-b border-slate-100 dark:border-slate-700/50 transition-colors ${isLiveRow ? 'bg-cyan-50/50 dark:bg-cyan-900/10 border-b-2 border-b-cyan-500/20' : 'hover:bg-slate-50 dark:hover:bg-slate-700/30'}`}>
                 <td className={`px-3 py-2 font-black text-center ${rankClass}`}>{rankDisplay}</td>
-                <td className="px-3 py-2">
-                    <div className="flex items-center gap-2">
-                        <div className="ink font-medium truncate max-w-[140px] sm:max-w-[200px]" style={{ color: getEventColor(stat.eventId) || undefined }}>{stat.eventName}</div>
-                    </div>
+                {/* 活動欄吃剩下的寬度，名稱太長就截短，分數欄固定看得到 */}
+                <td className="px-3 py-2 w-full max-w-0">
+                    <div className="ink font-medium truncate" title={stat.eventName} style={{ color: getEventColor(stat.eventId) || undefined }}>{stat.eventName}</div>
                     <div className="text-xs text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
                         <span className="font-mono font-bold text-slate-400">第 {stat.eventId} 期</span>
                         <span className="w-0.5 h-2.5 bg-slate-300 dark:bg-slate-600 rounded-full"></span>
@@ -204,7 +203,7 @@ const RankAnalysisView: React.FC = () => {
                         )}
                     </div>
                 </td>
-                <td className="px-3 py-2 text-right font-mono text-slate-700 dark:text-white font-bold">{score.toLocaleString()}</td>
+                <td className="px-3 py-2 text-right whitespace-nowrap font-mono text-slate-700 dark:text-white font-bold">{score.toLocaleString()}</td>
             </tr>
         );
     };
@@ -231,25 +230,25 @@ const RankAnalysisView: React.FC = () => {
                 </div>
             )}
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-10">
+            <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-6 mb-10">
                 <DashboardTable 
                     title={`Top 1 ${modeLabel}`} 
                     data={top1List} 
-                    columns={[{ header: '#', className: 'w-14 text-center' }, { header: '活動 (Event)' }, { header: '分數 (Score)', className: 'text-right' }]} 
+                    columns={[{ header: '#', className: 'w-14 text-center' }, { header: '活動 (Event)' }, { header: '分數 (Score)', className: 'text-right whitespace-nowrap' }]} 
                     renderRow={(s: EventStat, idx: number) => renderEventRow(s, idx, getValue(s, s.top1), top1List[0]?.isLive ?? false)} 
                     color="bg-yellow-500" 
                 />
                 <DashboardTable 
                     title={`Top 10 ${modeLabel}`} 
                     data={top10List} 
-                    columns={[{ header: '#', className: 'w-14 text-center' }, { header: '活動 (Event)' }, { header: '分數 (Score)', className: 'text-right' }]} 
+                    columns={[{ header: '#', className: 'w-14 text-center' }, { header: '活動 (Event)' }, { header: '分數 (Score)', className: 'text-right whitespace-nowrap' }]} 
                     renderRow={(s: EventStat, idx: number) => renderEventRow(s, idx, getValue(s, s.top10), top10List[0]?.isLive ?? false)} 
                     color="bg-purple-500" 
                 />
                 <DashboardTable 
                     title={`Top 100 ${modeLabel}`} 
                     data={top100List} 
-                    columns={[{ header: '#', className: 'w-14 text-center' }, { header: '活動 (Event)' }, { header: '分數 (Score)', className: 'text-right' }]} 
+                    columns={[{ header: '#', className: 'w-14 text-center' }, { header: '活動 (Event)' }, { header: '分數 (Score)', className: 'text-right whitespace-nowrap' }]} 
                     renderRow={(s: EventStat, idx: number) => renderEventRow(s, idx, getValue(s, s.top100), top100List[0]?.isLive ?? false)} 
                     color="bg-cyan-500" 
                 />
@@ -257,7 +256,7 @@ const RankAnalysisView: React.FC = () => {
                     title={`Top ${selectedBorderRank}`} 
                     headerAction={<Select value={selectedBorderRank} onChange={(val) => setSelectedBorderRank(Number(val))} onClick={(e) => e.stopPropagation()} className="text-xs py-1" options={BORDER_OPTIONS.map(rank => ({ value: rank, label: `T${rank}` }))} />} 
                     data={borderRankList} 
-                    columns={[{ header: '#', className: 'w-14 text-center' }, { header: '活動 (Event)' }, { header: '分數 (Score)', className: 'text-right' }]} 
+                    columns={[{ header: '#', className: 'w-14 text-center' }, { header: '活動 (Event)' }, { header: '分數 (Score)', className: 'text-right whitespace-nowrap' }]} 
                     renderRow={(s: EventStat, idx: number) => renderEventRow(s, idx, getValue(s, s.borders[selectedBorderRank] || 0), borderRankList[0]?.isLive ?? false)} 
                     color="bg-teal-500" 
                 />

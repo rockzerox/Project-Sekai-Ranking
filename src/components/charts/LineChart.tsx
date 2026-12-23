@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect, useRef } from 'react';
+import React, { useMemo, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { getAssetUrl } from '../../utils/gameUtils';
 import { CardsMap } from '../../types';
 import { PortalTooltip, TooltipHandle } from '../ui/PortalTooltip';
@@ -24,6 +24,23 @@ const LINE_COLORS: Record<string, string> = {
   indigo: 'stroke-indigo-500 dark:stroke-indigo-400',
   purple: 'stroke-purple-600 dark:stroke-purple-400',
 };
+
+// X 軸刻度的估計字寬與最小間隔（px）
+const TICK_CHAR_WIDTH = 7.2;
+const TICK_GAP = 4;
+
+/** 依序保留不會和前一個保留者重疊的刻度；尚未量到寬度時全部保留 */
+function spaceTicks<T>(ticks: T[], width: number, percent: (tick: T) => number, labelWidth: (tick: T) => number): T[] {
+  if (!width) return ticks;
+  const kept: T[] = [];
+  for (const tick of ticks) {
+      const last = kept[kept.length - 1];
+      if (!last || Math.abs(percent(tick) - percent(last)) / 100 * width >= (labelWidth(tick) + labelWidth(last)) / 2 + TICK_GAP) kept.push(tick);
+  }
+  return kept;
+}
+
+const formatRankTick = (rank: number) => rank >= 1000 ? `${rank / 1000}k` : String(rank);
 
 interface LineChartProps {
   data: ChartData[];
@@ -64,6 +81,17 @@ const LineChart: React.FC<LineChartProps> = ({
   const tooltipRef = useRef<TooltipHandle>(null);
   // 觸控或鍵盤選到的點（滑鼠靠熱區的 hover 樣式）
   const [selected, setSelected] = useState<number | null>(null);
+  // X 軸實際寬度，用來避免刻度重疊
+  const [xAxis, setXAxis] = useState<HTMLDivElement | null>(null);
+  const [xAxisWidth, setXAxisWidth] = useState(0);
+
+  useLayoutEffect(() => {
+    if (!xAxis) return;
+    const observer = new ResizeObserver(() => setXAxisWidth(xAxis.clientWidth));
+    setXAxisWidth(xAxis.clientWidth);
+    observer.observe(xAxis);
+    return () => observer.disconnect();
+  }, [xAxis]);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 640);
@@ -241,6 +269,10 @@ const LineChart: React.FC<LineChartProps> = ({
   
   xGridRanks = xGridRanks.filter(r => r <= maxRank && r >= minRank);
   xGridRanks = Array.from(new Set(xGridRanks)).sort((a, b) => a - b);
+  if (isMobile && isHighlights) xGridRanks = xGridRanks.filter(rank => [100, 1000, 10000].includes(rank));
+  const rankTicks = spaceTicks(xGridRanks, xAxisWidth, getXPercent, rank => formatRankTick(rank).length * TICK_CHAR_WIDTH);
+  // 年份由新到舊挑，太擠時留下涵蓋較多活動的後一年
+  const shownYears = spaceTicks([...yearTicks].reverse(), xAxisWidth, tick => tick.x, () => 4 * TICK_CHAR_WIDTH + 5);
 
   // 判斷線條是否在顯示範圍內
   const isSafeLineVisible = safeThreshold !== undefined && safeThreshold >= yDomainMin && safeThreshold <= yDomainMax;
@@ -249,19 +281,21 @@ const LineChart: React.FC<LineChartProps> = ({
 
   return (
     <div className="bg-white dark:bg-slate-900/70 p-4 pb-12 rounded-lg w-full border border-slate-200 dark:border-slate-800">
-      <div className={`${containerHeightClass} w-full relative transition-all duration-300`}>
-            <div className="absolute -top-3 left-[4.5rem] sm:left-12 md:left-16 text-tiny md:text-sm text-cyan-700 dark:text-cyan-400 font-bold uppercase tracking-wider">
-                {yAxisLabel}
-            </div>
-
-            <div className="absolute left-0 top-0 bottom-0 w-[4.5rem] sm:w-12 md:w-16 flex flex-col justify-between text-tiny md:text-xs text-slate-600 dark:text-slate-500 font-mono py-2 pointer-events-none">
+      {/* Y 軸欄寬跟著最長的標籤 */}
+      <div className={`${containerHeightClass} w-full grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[100%] transition-all duration-300`}>
+            <div className="min-w-[4.5rem] sm:min-w-[3rem] md:min-w-[4rem] h-full flex flex-col justify-between text-tiny md:text-xs text-slate-600 dark:text-slate-500 font-mono pt-2 pb-4 pointer-events-none">
                  {yGridLines.slice().reverse().map((grid, i) => (
-                     <span key={i} className="truncate text-right pr-1 sm:pr-2 -mt-2">{grid.label}</span>
+                     <span key={i} className="whitespace-nowrap text-right pr-1 sm:pr-2 -mt-2">{grid.label}</span>
                  ))}
             </div>
 
+            <div className="relative">
+            <div className="absolute -top-3 left-0 whitespace-nowrap text-tiny md:text-sm text-cyan-700 dark:text-cyan-400 font-bold uppercase tracking-wider">
+                {yAxisLabel}
+            </div>
+
             <div
-                className="absolute left-[4.5rem] sm:left-12 md:left-16 right-4 top-0 bottom-6 touch-pan-y touch-pinch-zoom select-none"
+                className="absolute left-0 right-4 top-0 bottom-6 touch-pan-y touch-pinch-zoom select-none"
                 tabIndex={0}
                 role="group"
                 aria-label={`${yAxisLabel} 圖表，左右鍵查看各點`}
@@ -345,19 +379,15 @@ const LineChart: React.FC<LineChartProps> = ({
                 })}
             </div>
 
-            <div className="absolute left-[4.5rem] sm:left-12 md:left-16 right-4 bottom-0 h-6 overflow-visible">
-                 {xGridRanks.map((rank, i) => {
-                     const x = getXPercent(rank);
-                     if (isMobile && isHighlights && ![100, 1000, 10000].includes(rank)) return null;
-                     return (
-                        <div key={`xl-${i}`} className="absolute top-1 transform -translate-x-1/2 text-tiny md:text-xs text-slate-600 dark:text-slate-500 font-mono" style={{ left: `${x}%` }}>
-                            {rank >= 1000 ? `${rank/1000}k` : rank}
-                        </div>
-                     );
-                 })}
-                 
-                 {isTrend && yearTicks.map((tick, i) => (
-                     <div key={`year-${i}`} className="absolute top-5 transform -translate-x-1/2 text-tiny md:text-xs text-slate-600 dark:text-slate-400 font-bold border-l border-slate-300 dark:border-slate-700 pl-1" style={{ left: `${tick.x}%` }}>
+            <div ref={setXAxis} className="absolute left-0 right-4 bottom-0 h-6 overflow-visible">
+                 {rankTicks.map(rank => (
+                     <div key={`xl-${rank}`} data-x-tick className="absolute top-1 transform -translate-x-1/2 text-tiny md:text-xs text-slate-600 dark:text-slate-500 font-mono" style={{ left: `${getXPercent(rank)}%` }}>
+                         {formatRankTick(rank)}
+                     </div>
+                 ))}
+
+                 {shownYears.map(tick => (
+                     <div key={`year-${tick.year}`} data-x-year className="absolute top-5 transform -translate-x-1/2 text-tiny md:text-xs text-slate-600 dark:text-slate-400 font-bold border-l border-slate-300 dark:border-slate-700 pl-1" style={{ left: `${tick.x}%` }}>
                          {tick.year}
                      </div>
                  ))}
@@ -365,6 +395,7 @@ const LineChart: React.FC<LineChartProps> = ({
 
              <div className="absolute bottom-0 right-4 text-tiny md:text-sm text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider transform translate-y-full mt-1">
                 {xAxisLabel}
+            </div>
             </div>
       </div>
       

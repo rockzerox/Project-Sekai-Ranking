@@ -4,6 +4,8 @@ import Button from './Button';
 
 interface Props {
   children?: ReactNode;
+  /** 導覽點按次數；錯誤畫面上變動代表使用者想再試一次 */
+  retryKey?: number;
 }
 
 interface State {
@@ -20,6 +22,10 @@ class ErrorBoundary extends React.Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('Uncaught error:', error, errorInfo);
+  }
+
+  public componentDidUpdate(prev: Props) {
+    if (this.state.hasError && prev.retryKey !== this.props.retryKey) window.location.reload();
   }
 
   public render(): ReactNode {

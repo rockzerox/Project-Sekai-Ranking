@@ -159,11 +159,11 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
       <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mb-6">
           <div className="flex flex-wrap gap-3 items-center w-full">
              <div className="flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-800 shadow-sm h-[34px]">
-                 <select value={sortType} onChange={(e) => setSortType(e.target.value as 'id' | 'duration')} className="bg-transparent text-slate-700 dark:text-slate-300 text-xs font-bold p-1.5 px-3 outline-none border-r border-slate-300 dark:border-slate-700 cursor-pointer">
+                 <select aria-label="排序依據" value={sortType} onChange={(e) => setSortType(e.target.value as 'id' | 'duration')} className="bg-transparent text-slate-700 dark:text-slate-300 text-xs font-bold p-1.5 px-3 outline-none border-r border-slate-300 dark:border-slate-700 cursor-pointer">
                      <option value="id">{UI_TEXT.pastEvents.sortLabel.id}</option>
                      <option value="duration">{UI_TEXT.pastEvents.sortLabel.duration}</option>
                  </select>
-                 <button onClick={toggleSortOrder} className="px-3 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors flex items-center justify-center">
+                 <button onClick={toggleSortOrder} aria-label="切換排序方向" className="px-3 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors flex items-center justify-center">
                     {sortOrder === 'desc' ? (
                         <svg className="w-4 h-4 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 14l-7 7m0 0l-7-7m7 7V3" /></svg>
                     ) : (
@@ -219,7 +219,7 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
                             </div>
                             
                             <div className="flex flex-col mb-1">
-                                {eventLogoUrl && <img {...LAZY_IMG} {...EVENT_LOGO_SIZE} src={eventLogoUrl} alt="Logo" className="h-auto object-contain my-2 rounded-md w-[calc(6rem*61/26)] aspect-[61/26] self-start max-w-full" onError={(e) => e.currentTarget.style.display = 'none'} />}
+                                {eventLogoUrl && <img {...LAZY_IMG} {...EVENT_LOGO_SIZE} src={eventLogoUrl} alt="" className="h-auto object-contain my-2 rounded-md w-[calc(6rem*61/26)] aspect-[61/26] self-start max-w-full" onError={(e) => e.currentTarget.style.display = 'none'} />}
                                 <h3 className={`ink text-lg font-bold transition-colors line-clamp-2 leading-snug`} style={{ color: eventColor || undefined }}>{event.name}</h3>
                             </div>
                             

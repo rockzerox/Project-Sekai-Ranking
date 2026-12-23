@@ -216,6 +216,7 @@ const SongCard: React.FC<SongCardProps> = ({
                             {/* Mobile Info Toggle Button - Floating on Image */}
                             <button 
                                 onClick={(e) => { e.stopPropagation(); setShowInfo(true); }}
+                                aria-label="詳細資訊"
                                 className="md:hidden absolute top-2 right-2 z-30 p-2 bg-black/50 backdrop-blur-md rounded-full text-white border border-white/20 shadow-lg hover:bg-black/70 transition-all"
                             >
                                 <Info size={18} />
@@ -260,11 +261,12 @@ const SongCard: React.FC<SongCardProps> = ({
                 </div>
 
                 {/* Mobile Info Overlay */}
-                <div className={`md:hidden absolute inset-0 z-50 bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-md transition-transform duration-300 flex flex-col ${showInfo ? 'translate-y-0' : 'translate-y-full'}`}>
+                <div className={`md:hidden absolute inset-0 z-50 bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-md transition-[transform,visibility] duration-300 flex flex-col ${showInfo ? 'translate-y-0' : 'translate-y-full invisible'}`}>
                     <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-800 shrink-0">
                         <span className="font-bold text-slate-700 dark:text-slate-200">詳細資訊</span>
                         <button 
                             onClick={(e) => { e.stopPropagation(); setShowInfo(false); }}
+                            aria-label="關閉詳細資訊"
                             className="p-2 bg-slate-200 dark:bg-slate-800 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors"
                         >
                             <X size={20} />

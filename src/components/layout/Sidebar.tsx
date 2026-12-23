@@ -68,6 +68,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         <div className={`p-4 border-b border-slate-200 dark:border-slate-700 flex items-center gap-3 h-20 overflow-hidden ${isCollapsed ? 'justify-center' : ''}`}>
            <button 
              onClick={() => setCurrentView('home')}
+             aria-label="首頁"
              className="bg-cyan-500/10 dark:bg-cyan-500/20 p-2 rounded-lg flex-shrink-0 hover:scale-110 transition-transform active:scale-95"
            >
              <TrophyIcon className="w-6 h-6 text-cyan-600 dark:text-cyan-400" />
@@ -146,7 +147,8 @@ const Sidebar: React.FC<SidebarProps> = ({
         {/* Footer Actions */}
         <div className="p-3 border-t border-slate-200 dark:border-slate-700 flex flex-col gap-1.5">
             <button 
-              onClick={toggleTheme} 
+              onClick={toggleTheme}
+              aria-label={UI_TEXT.sidebar.actions.toggleTheme}
               className={`p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 transition-colors flex items-center gap-3 ${isCollapsed ? 'justify-center' : ''}`}
             >
                 {theme === 'dark' 
@@ -157,7 +159,8 @@ const Sidebar: React.FC<SidebarProps> = ({
             </button>
             
             <button 
-              onClick={toggleCollapse} 
+              onClick={toggleCollapse}
+              aria-label={isCollapsed ? '展開側邊欄' : '收合側邊欄'}
               className={`hidden md:flex p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 transition-colors items-center gap-3 ${isCollapsed ? 'justify-center' : ''}`}
             >
                 <svg className={`w-5 h-5 transform transition-transform duration-300 ${isCollapsed ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">

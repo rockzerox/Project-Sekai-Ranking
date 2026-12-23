@@ -225,6 +225,7 @@ const PlayerProfileView: React.FC = () => {
                 </div>
                 <div className="flex gap-2 w-full sm:w-auto">
                     <input 
+                        aria-label="玩家 ID"
                         type="text" inputMode="numeric" pattern="[0-9]*"
                         value={userIdInput} 
                         onChange={(e) => setUserIdInput(e.target.value.replace(/\D/g, ''))} 
@@ -368,7 +369,7 @@ const PlayerProfileView: React.FC = () => {
                                                         </td>
                                                         <td className="px-2 max-sm:px-1 py-3 w-20 md:w-24">
                                                             <div className="w-16 h-8 md:w-20 md:h-10 bg-black/10 rounded overflow-hidden flex items-center justify-center">
-                                                                <img {...LAZY_IMG} src={getAssetUrl(record.eventId.toString(), 'event')} alt="logo" className="w-full h-full object-contain scale-110" />
+                                                                <img {...LAZY_IMG} src={getAssetUrl(record.eventId.toString(), 'event')} alt="" className="w-full h-full object-contain scale-110" />
                                                             </div>
                                                         </td>
                                                         <td className="px-2 py-3 hidden md:table-cell max-w-[180px] lg:max-w-[260px]">
@@ -450,9 +451,9 @@ const PlayerProfileView: React.FC = () => {
                                 </div>
                                 {totalHonorPages > 1 && (
                                     <div className="flex justify-center items-center gap-4 py-0.5">
-                                        <button disabled={honorPage === 1} onClick={() => setHonorPage(p => p - 1)} className="p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 disabled:opacity-20"><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M15 19l-7-7 7-7" /></svg></button>
+                                        <button aria-label="上一頁" disabled={honorPage === 1} onClick={() => setHonorPage(p => p - 1)} className="p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 disabled:opacity-20"><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M15 19l-7-7 7-7" /></svg></button>
                                         <span className="text-tiny font-black text-slate-500 font-mono">{honorPage} / {totalHonorPages}</span>
-                                        <button disabled={honorPage === totalHonorPages} onClick={() => setHonorPage(p => p + 1)} className="p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 disabled:opacity-20"><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" /></svg></button>
+                                        <button aria-label="下一頁" disabled={honorPage === totalHonorPages} onClick={() => setHonorPage(p => p + 1)} className="p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 disabled:opacity-20"><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" /></svg></button>
                                     </div>
                                 )}
                             </div>
@@ -465,7 +466,8 @@ const PlayerProfileView: React.FC = () => {
                     {/* 角色等級 / 挑戰STAGE */}
                     <Card 
                         title={
-                            <div 
+                            <button 
+                                type="button"
                                 className="flex items-center gap-2 font-black text-slate-800 dark:text-white uppercase tracking-tighter cursor-pointer select-none group"
                                 onClick={() => setCharViewMode(prev => prev === 'rank' ? 'challenge' : 'rank')}
                             >
@@ -480,7 +482,7 @@ const PlayerProfileView: React.FC = () => {
                                     {charViewMode === 'rank' ? UI_TEXT.playerProfile.sectionChars : '挑戰 STAGE'}
                                 </span>
                                 <svg className="w-4 h-4 text-slate-400 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 9l4-4 4 4m0 6l-4 4-4-4" /></svg>
-                            </div>
+                            </button>
                         }
                         className="flex flex-col shadow-2xl border-t-4 border-t-purple-500"
                     >
@@ -491,7 +493,7 @@ const PlayerProfileView: React.FC = () => {
                                 return (
                                     <div key={unitId} className="flex flex-col bg-slate-50/50 dark:bg-slate-900/30 p-2 rounded-2xl border border-slate-100 dark:border-slate-800/50">
                                         <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-1.5 mb-2 px-1">
-                                            {getAssetUrl(unitId, 'unit') && <img {...LAZY_IMG} {...UNIT_LOGO_SIZE} src={getAssetUrl(unitId, 'unit')} alt="u" className="h-4 w-auto" />}
+                                            {getAssetUrl(unitId, 'unit') && <img {...LAZY_IMG} {...UNIT_LOGO_SIZE} src={getAssetUrl(unitId, 'unit')} alt="" className="h-4 w-auto" />}
                                             <span className="ink text-tiny font-black uppercase tracking-[0.1em]" style={{ color: unitInfo.color }}>{unitInfo.name}</span>
                                         </div>
                                         <div className="grid grid-cols-2 gap-2">

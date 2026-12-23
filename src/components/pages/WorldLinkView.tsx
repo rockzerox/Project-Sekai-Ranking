@@ -65,12 +65,12 @@ const HorizontalBarChart: React.FC<{
                 const charImg = getAssetUrl(char.charId, 'character');
                 return (
                     <Tip as="div" key={`${char.eventId}-${char.charId}`} className="flex items-center text-xs sm:text-sm relative" alignStart
-                        content={<NameTip name={char.charName} color={char.color} />}>
+                        content={isMobile ? <NameTip name={char.charName} color={char.color} /> : undefined}>
                         <div className="ink hidden sm:block w-24 flex-shrink-0 text-right pr-3 truncate font-bold" style={{ color: char.color }}>{char.charName}</div>
                         <div className={`flex-1 ${barH} bg-slate-200 dark:bg-slate-700/50 rounded-r relative flex items-center overflow-visible`}>
                             <div className={`tint h-full rounded-r transition-all duration-500 ease-out flex items-center justify-end px-1`} style={{ width: `${percentage}%`, backgroundColor: char.color, opacity: 0.85 }}></div>
                             <span className={`absolute left-1.5 text-slate-700 dark:text-white font-mono drop-shadow-md font-bold z-10 pointer-events-none ${valSz}`}>{val.toLocaleString()}</span>
-                            {charImg && <img {...LAZY_IMG} src={charImg} alt={char.charName} className={`absolute ${imgSz} rounded-full border border-slate-200 dark:border-slate-600 object-cover z-20 transition-all duration-500 ease-out`} style={{ left: `${percentage}%`, marginLeft: '0.35rem' }} />}
+                            {charImg && <img {...LAZY_IMG} src={charImg} alt="" className={`absolute ${imgSz} rounded-full border border-slate-200 dark:border-slate-600 object-cover z-20 transition-all duration-500 ease-out`} style={{ left: `${percentage}%`, marginLeft: '0.35rem' }} />}
                         </div>
                     </Tip>
                 );
@@ -125,7 +125,7 @@ const GlobalScoreChart: React.FC<{
                 const charImg = getAssetUrl(char.charId, 'character');
                 return (
                     <Tip as="div" key={`${char.eventId}-${char.charId}`} className="flex items-center text-xs sm:text-sm relative" alignStart
-                        content={<NameTip name={char.charName} color={char.color} />}>
+                        content={isMobile ? <NameTip name={char.charName} color={char.color} /> : undefined}>
                         <div className="ink hidden sm:block w-24 flex-shrink-0 text-right pr-3 truncate font-bold" style={{ color: char.color }}>{char.charName}</div>
                         <div className={`flex-1 ${barH} bg-slate-100 dark:bg-slate-800/30 rounded-r relative border-l border-slate-300 dark:border-slate-700 overflow-visible`}>
                             <div className="tint absolute top-0 left-0 h-full rounded-r transition-all duration-500 ease-out flex items-center justify-end px-1" style={{ width: `${barWidth}%`, backgroundColor: char.color, opacity: 0.4 }}>
@@ -138,7 +138,7 @@ const GlobalScoreChart: React.FC<{
                                 const pos = (score / globalMax) * 100;
                                 return (<div key={rank} className="absolute top-1/2 -translate-y-1/2 transform -translate-x-1/2 z-10" style={{ left: `${pos}%` }} title={`Top ${rank}: ${score.toLocaleString()}`}><RankShape rank={rank} color={char.color} /></div>);
                             })}
-                            {charImg && <img {...LAZY_IMG} src={charImg} alt={char.charName} className={`absolute top-0 ${imgSz} rounded-full border border-slate-200 dark:border-slate-600 object-cover z-20 transition-all duration-500 ease-out`} style={{ left: `${barWidth}%`, marginLeft: '0.35rem' }} />}
+                            {charImg && <img {...LAZY_IMG} src={charImg} alt="" className={`absolute top-0 ${imgSz} rounded-full border border-slate-200 dark:border-slate-600 object-cover z-20 transition-all duration-500 ease-out`} style={{ left: `${barWidth}%`, marginLeft: '0.35rem' }} />}
                         </div>
                     </Tip>
                 );
@@ -325,6 +325,7 @@ const WorldLinkView: React.FC = () => {
                                         value={typeof chartMetric === 'string' ? chartMetric : chartMetric.toString()} 
                                         onChange={(val) => setChartMetric(isNaN(Number(val)) ? val as MetricType : Number(val))} 
                                         className="text-xs w-40" 
+                                        aria-label="排名指標"
                                         options={[{ value: 'top1', label: 'Top 1' }, { value: 'top10', label: 'Top 10' }, { value: 'top100', label: 'Top 100' }, ...BORDER_OPTIONS.map(r => ({ value: r, label: `T${r}` }))]} 
                                     />
                                 )}
@@ -349,7 +350,7 @@ const WorldLinkView: React.FC = () => {
                             <DashboardTable title={`Top 1 ${displayMode === 'daily' ? '(日均)' : ''}`} data={getSortedList('top1')} columns={[{ header: '#', className: 'w-10' }, { header: '角色' }, { header: '分數', className: 'text-right' }]} renderRow={(d, idx) => renderRow(d, idx, getValue(d, d.top1))} color="bg-yellow-500" />
                             <DashboardTable title={`Top 10 ${displayMode === 'daily' ? '(日均)' : ''}`} data={getSortedList('top10')} columns={[{ header: '#', className: 'w-10' }, { header: '角色' }, { header: '分數', className: 'text-right' }]} renderRow={(d, idx) => renderRow(d, idx, getValue(d, d.top10))} color="bg-purple-500" />
                             <DashboardTable title={`Top 100 ${displayMode === 'daily' ? '(日均)' : ''}`} data={getSortedList('top100')} columns={[{ header: '#', className: 'w-10' }, { header: '角色' }, { header: '分數', className: 'text-right' }]} renderRow={(d, idx) => renderRow(d, idx, getValue(d, d.top100))} color="bg-cyan-500" />
-                            <DashboardTable title={`T${selectedBorderRank} ${displayMode === 'daily' ? '(日均)' : ''}`} headerAction={<Select value={selectedBorderRank} onChange={(val) => setSelectedBorderRank(Number(val))} className="text-xs" options={BORDER_OPTIONS.map(r => ({ value: r, label: `T${r}` }))} />} data={getBorderList(selectedBorderRank)} columns={[{ header: '#', className: 'w-10' }, { header: '角色' }, { header: '分數', className: 'text-right' }]} renderRow={(d, idx) => renderRow(d, idx, getValue(d, d.borders[selectedBorderRank] || 0))} color="bg-teal-500" />
+                            <DashboardTable title={`T${selectedBorderRank} ${displayMode === 'daily' ? '(日均)' : ''}`} headerAction={<Select aria-label="邊界名次" value={selectedBorderRank} onChange={(val) => setSelectedBorderRank(Number(val))} className="text-xs" options={BORDER_OPTIONS.map(r => ({ value: r, label: `T${r}` }))} />} data={getBorderList(selectedBorderRank)} columns={[{ header: '#', className: 'w-10' }, { header: '角色' }, { header: '分數', className: 'text-right' }]} renderRow={(d, idx) => renderRow(d, idx, getValue(d, d.borders[selectedBorderRank] || 0))} color="bg-teal-500" />
                         </div>
                     )}
                 </div>

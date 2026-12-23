@@ -132,7 +132,7 @@ const LiveEventView: React.FC = () => {
                         {liveEventId && (
                             <img
                                 src={getAssetUrl(liveEventId.toString(), 'event') || ''}
-                                alt="Event Banner"
+                                alt=""
                                 className="h-10 w-auto rounded-lg object-contain flex-shrink-0 mt-0.5"
                                 onError={(e) => e.currentTarget.style.display = 'none'}
                             />
@@ -181,7 +181,7 @@ const LiveEventView: React.FC = () => {
                             {liveEventId && (
                                 <img
                                     src={getAssetUrl(liveEventId.toString(), 'event') || ''}
-                                    alt="Event Banner"
+                                    alt=""
                                     className="[grid-area:image] w-full lg:w-auto lg:max-w-[170px] h-auto rounded-xl shadow-sm object-contain mx-auto lg:mx-0"
                                     onError={(e) => e.currentTarget.style.display = 'none'}
                                 />

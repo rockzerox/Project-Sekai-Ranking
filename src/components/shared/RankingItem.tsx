@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
 import { RankEntry, SortOption, CardsMap } from '../../types';
 import { formatScoreToChinese } from '../../utils/mathUtils';
 import { getAssetUrl } from '../../utils/gameUtils';
@@ -197,7 +197,11 @@ const RankingItem: React.FC<RankingItemProps> = ({ entry, sortOption, hideStats 
       setHasOpened(true);
   };
 
+  // 現時榜的 user.id 是空字串，不能拿來組 id
+  const detailsId = useId();
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
+      if (e.target !== e.currentTarget) return;
       if (isClickable && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
           handleToggle();
@@ -244,8 +248,8 @@ const RankingItem: React.FC<RankingItemProps> = ({ entry, sortOption, hideStats 
         onClick={handleToggle}
         onKeyDown={handleKeyDown}
         className={`w-full flex items-center ${MOBILE_CLASSES.padding.item} text-left transition-colors outline-none focus:ring-2 focus:ring-inset focus:ring-cyan-500/50 ${isClickable ? 'hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer' : ''}`}
-        aria-expanded={isExpanded}
-        aria-controls={`details-${user.id}`}
+        aria-expanded={isClickable ? isExpanded : undefined}
+        aria-controls={isClickable ? detailsId : undefined}
       >
         {/* Rank Section */}
         <div className={`flex items-center justify-center ${MOBILE_CLASSES.layout.rankW} flex-shrink-0`}>
@@ -260,7 +264,7 @@ const RankingItem: React.FC<RankingItemProps> = ({ entry, sortOption, hideStats 
                 <img 
                     {...LAZY_IMG} 
                     src={avatarUrl} 
-                    alt="Leader" 
+                    alt="" 
                     className={`${MOBILE_CLASSES.avatar.md} rounded-full border border-slate-200 dark:border-slate-600 object-cover bg-slate-100 dark:bg-slate-700`}
                     onError={(e) => e.currentTarget.style.display = 'none'}
                 />
@@ -321,7 +325,7 @@ const RankingItem: React.FC<RankingItemProps> = ({ entry, sortOption, hideStats 
       </div>
 
       {isClickable && (
-          <div id={`details-${user.id}`} className={`collapsible-content ${isExpanded ? 'open' : ''}`}>
+          <div id={detailsId} className={`collapsible-content ${isExpanded ? 'open' : ''}`}>
             <div>
             <div className="p-3 sm:p-4 pt-2 border-t border-slate-200 dark:border-slate-700/50 bg-slate-50 dark:bg-black/20">
               {!hideStats && hasOpened && (

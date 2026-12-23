@@ -99,6 +99,28 @@ async function checkRouting(harness: Awaited<ReturnType<typeof startHarness>>): 
     return failures;
 }
 
+// 篩選視窗：焦點移入，Esc 關閉並回到開啟它的按鈕
+async function checkFilterDialog(harness: Awaited<ReturnType<typeof startHarness>>): Promise<string[]> {
+    const failures: string[] = [];
+    const opened = await harness.open(UI_TEXT.sidebar.items.past, 'desktop');
+    try {
+        const { page } = opened;
+        const opener = page.getByRole('button', { name: UI_TEXT.common.filter.button }).first();
+        const dialog = page.getByRole('dialog');
+        await opener.press('Enter');
+        const inside = await dialog.evaluate(el => el.contains(document.activeElement));
+        await page.keyboard.press('Escape');
+        if (!inside) failures.push('[dialog] 開啟後焦點沒有移入篩選視窗');
+        if (await dialog.count()) failures.push('[dialog] Esc 沒有關閉篩選視窗');
+        if (!await opener.evaluate(el => el === document.activeElement)) failures.push('[dialog] 關閉後焦點沒有回到按鈕');
+    } catch (error) {
+        failures.push(`[dialog] ${(error as Error).message.split('\n')[0]}`);
+    } finally {
+        await opened.close();
+    }
+    return failures;
+}
+
 // 首次開首頁要求的 JS（gzip）上限，且兩種首頁不互相下載
 const HOME_BUDGET: Record<Width, { bytes: number; forbidden: RegExp }> = {
     mobile: { bytes: 130_000, forbidden: /\/HomeView-/ },
@@ -199,7 +221,7 @@ async function main() {
                 for (let job = queue.shift(); job; job = queue.shift()) await run(width, job);
             }));
         }));
-        failures.push(...(await Promise.all([checkSharedRequests(harness), checkRouting(harness)])).flat());
+        failures.push(...(await Promise.all([checkSharedRequests(harness), checkRouting(harness), checkFilterDialog(harness)])).flat());
     } finally {
         await harness.close();
     }

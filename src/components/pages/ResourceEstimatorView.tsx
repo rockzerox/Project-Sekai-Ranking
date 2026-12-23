@@ -28,6 +28,14 @@ interface ExtendedCalculationResult extends CalculationResult {
     finalSmallCans?: number; // 新增：小罐數量
 }
 
+/** 欄位旁的「?」：手機上按鈕本身就是 44px，不靠外擴的點擊範圍，才不會蓋到下面的輸入框 */
+const HelpTip: React.FC<{ label: string; text: string }> = ({ label, text }) => (
+    <Tip as="button" type="button" aria-label={label} className="flex items-center justify-center w-4 h-4 max-sm:w-[44px] max-sm:h-[44px] cursor-help rounded-full"
+        content={<div className="w-64 max-w-full text-xs leading-relaxed">{text}</div>}>
+        <span aria-hidden="true" className="w-4 h-4 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center text-tiny font-black">?</span>
+    </Tip>
+);
+
 const ResourceEstimatorView: React.FC = () => {
     const { eventDetails, getEventColor, isWorldLink } = useConfig();
     const [events, setEvents] = useState<EventSummary[]>([]);
@@ -260,22 +268,16 @@ const ResourceEstimatorView: React.FC = () => {
                 </Card>
                 <Card title={UI_TEXT.resourceEstimator.step3.title} className="flex flex-col h-full shadow-md">
                     <div className="space-y-3">
-                        <div className="space-y-2"><div className="flex items-center gap-1.5"><label className="text-sm font-black text-slate-700 dark:text-slate-300">{UI_TEXT.resourceEstimator.step3.ptLabel}</label><Tip as="button" type="button" aria-label="Pt 填寫說明" className="hit-44 cursor-help w-4 h-4 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-500 flex items-center justify-center text-tiny font-black" content={<div className="w-64 max-w-full text-xs leading-relaxed">{UI_TEXT.resourceEstimator.step3.ptHelp}</div>}>?</Tip></div><div className="flex gap-2"><div className="flex-1"><Input value={inputPt} onChange={setInputPt} type="number" placeholder="例: 15000" className="font-mono font-bold" /></div><div className="w-32 sm:w-28"><Select value={inputEnergyUsed} onChange={(v) => setInputEnergyUsed(Number(v))} options={ENERGY_OPTIONS.map(e => ({ value: e, label: `${e} 體遊玩` }))} /></div></div></div>
+                        <div className="space-y-2"><div className="flex items-center gap-1.5"><label htmlFor="estimator-pt" className="text-sm font-black text-slate-700 dark:text-slate-300">{UI_TEXT.resourceEstimator.step3.ptLabel}</label><HelpTip label="Pt 填寫說明" text={UI_TEXT.resourceEstimator.step3.ptHelp} /></div><div className="flex gap-2"><div className="flex-1"><Input id="estimator-pt" value={inputPt} onChange={setInputPt} type="number" placeholder="例: 15000" className="font-mono font-bold" /></div><div className="w-32 sm:w-28"><Select aria-label="這場使用的體力" value={inputEnergyUsed} onChange={(v) => setInputEnergyUsed(Number(v))} options={ENERGY_OPTIONS.map(e => ({ value: e, label: `${e} 體遊玩` }))} /></div></div></div>
                         
                         {/* 進行中活動：目前分數輸入 */}
                         {result?.isTargetLive && (
                             <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                                 <div className="flex items-center gap-1.5">
-                                    <label className="text-sm font-black text-cyan-700 dark:text-cyan-400">{UI_TEXT.resourceEstimator.step3.currentScoreLabel}</label>
-                                    <div className="group relative cursor-help">
-                                        <div className="w-4 h-4 rounded-full bg-cyan-100 dark:bg-cyan-900/50 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-tiny font-black">?</div>
-                                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 bg-slate-800 text-white text-xs rounded-lg shadow-xl border border-slate-600 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 leading-relaxed">
-                                            {UI_TEXT.resourceEstimator.step3.currentScoreHelp}
-                                            <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-800"></div>
-                                        </div>
-                                    </div>
+                                    <label htmlFor="estimator-score" className="text-sm font-black text-cyan-700 dark:text-cyan-400">{UI_TEXT.resourceEstimator.step3.currentScoreLabel}</label>
+                                    <HelpTip label="目前分數說明" text={UI_TEXT.resourceEstimator.step3.currentScoreHelp} />
                                 </div>
-                                <Input value={userCurrentScore} onChange={setUserCurrentScore} type="number" placeholder="0" className="font-mono font-bold text-cyan-600 dark:text-cyan-400" />
+                                <Input id="estimator-score" value={userCurrentScore} onChange={setUserCurrentScore} type="number" placeholder="0" className="font-mono font-bold text-cyan-600 dark:text-cyan-400" />
                             </div>
                         )}
 
@@ -348,7 +350,7 @@ const ResourceEstimatorView: React.FC = () => {
                                         {/* 大罐 */}
                                         <div className="flex flex-col items-center">
                                             <div className="relative w-16 h-16 mb-2">
-                                                <img src={getAssetUrl('LiveBonus-big.png', 'item')} alt="Live Bonus Big" className="w-full h-full object-contain drop-shadow-xl transition-transform duration-500 group-hover:scale-110" />
+                                                <img src={getAssetUrl('LiveBonus-big.png', 'item')} alt="Live Bonus（大）" className="w-full h-full object-contain drop-shadow-xl transition-transform duration-500 group-hover:scale-110" />
                                                 <div className="absolute inset-0 bg-cyan-500/20 blur-xl rounded-full scale-110 animate-pulse -z-10"></div>
                                             </div>
                                             <span className="text-3xl font-black font-mono text-cyan-600 dark:text-cyan-400">x{result.finalBigCans}</span>
@@ -360,7 +362,7 @@ const ResourceEstimatorView: React.FC = () => {
                                                 <span className="text-slate-300 dark:text-slate-600 text-2xl font-thin">+</span>
                                                 <div className="flex flex-col items-center">
                                                     <div className="relative w-12 h-12 mb-2 pt-2">
-                                                        <img src={getAssetUrl('LiveBonus-small.png', 'item')} alt="Live Bonus Small" className="w-full h-full object-contain drop-shadow-md transition-transform duration-500 group-hover:scale-110" />
+                                                        <img src={getAssetUrl('LiveBonus-small.png', 'item')} alt="Live Bonus（小）" className="w-full h-full object-contain drop-shadow-md transition-transform duration-500 group-hover:scale-110" />
                                                     </div>
                                                     <span className="text-2xl font-black font-mono text-slate-600 dark:text-slate-300">x{result.finalSmallCans}</span>
                                                 </div>

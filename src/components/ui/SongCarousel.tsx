@@ -132,7 +132,9 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
             {/* Mobile Top Navigation Previews */}
             <div className="absolute top-12 left-0 right-0 flex justify-between px-8 md:hidden z-30">
                 {/* Prev Preview */}
-                <div 
+                <button 
+                    type="button"
+                    aria-label="上一首"
                     onClick={(e) => { e.stopPropagation(); handlePrev(); }}
                     className="flex flex-col items-center gap-1 cursor-pointer dark:opacity-70 dark:hover:opacity-100 transition-opacity"
                 >
@@ -140,16 +142,18 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
                         <img 
                             {...LAZY_IMG} 
                             src={getSongCover(prevIndex)} 
-                            alt="Previous" 
+                            alt="" 
                             className="w-full h-full object-cover"
                             onError={(e) => e.currentTarget.style.display = 'none'}
                         />
                     </div>
                     <span className="text-tiny text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider">PREV</span>
-                </div>
+                </button>
 
                 {/* Next Preview */}
-                <div 
+                <button 
+                    type="button"
+                    aria-label="下一首"
                     onClick={(e) => { e.stopPropagation(); handleNext(); }}
                     className="flex flex-col items-center gap-1 cursor-pointer dark:opacity-70 dark:hover:opacity-100 transition-opacity"
                 >
@@ -157,13 +161,13 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
                         <img 
                             {...LAZY_IMG} 
                             src={getSongCover(nextIndex)} 
-                            alt="Next" 
+                            alt="" 
                             className="w-full h-full object-cover"
                             onError={(e) => e.currentTarget.style.display = 'none'}
                         />
                     </div>
                     <span className="text-tiny text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider">NEXT</span>
-                </div>
+                </button>
             </div>
 
             {/* Items：手機上避開上方的預覽與下方的頁碼 */}
@@ -176,6 +180,10 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
                         const isCenter = offset === 0;
 
                         if (!song) return null;
+
+                        // 旁邊看得到的卡片是「切到這首」的按鈕，裡面的連結要等它到中間才能操作
+                        const selectable = !isCenter && style.opacity > 0;
+                        const select = () => { if (offset > 0) handleNext(); else handlePrev(); };
 
                         return (
                             <motion.div
@@ -211,18 +219,23 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
                                     maxWidth: 'min(90vw, calc(100% - 8px))',
                                     maxHeight: '100%',
                                 }}
-                                onClick={() => {
-                                    if (!isCenter) {
-                                        if (offset > 0) handleNext();
-                                        else handlePrev();
-                                    }
+                                onClick={() => { if (!isCenter) select(); }}
+                                role={selectable ? 'button' : undefined}
+                                tabIndex={selectable ? 0 : undefined}
+                                aria-label={selectable ? `切到 ${song.title}` : undefined}
+                                onKeyDown={(e) => {
+                                    if (!selectable || (e.key !== 'Enter' && e.key !== ' ')) return;
+                                    e.preventDefault();
+                                    select();
                                 }}
                             >
+                                <div className="w-full h-full" {...(isCenter ? {} : { inert: '' })}>
                                 <SongCard 
                                     {...song} 
                                     variant={isCenter ? 'full' : 'compact'} 
                                     isActive={isCenter}
                                 />
+                                </div>
                             </motion.div>
                         );
                     })}
@@ -233,14 +246,14 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
             <button 
                 onClick={(e) => { e.stopPropagation(); handlePrev(); }}
                 className="hidden md:block absolute left-4 md:left-8 top-1/2 -translate-y-1/2 p-4 bg-white/80 dark:bg-slate-800/80 rounded-full shadow-lg hover:bg-white dark:hover:bg-slate-700 transition-all hover:scale-110 z-[60] backdrop-blur-sm border border-slate-200 dark:border-slate-700 group ring-1 ring-white/10"
-                aria-label="Previous Song"
+                aria-label="上一首"
             >
                 <ChevronLeft className="w-8 h-8 text-slate-700 dark:text-slate-200 group-hover:text-cyan-700 dark:group-hover:text-cyan-400 transition-colors" />
             </button>
             <button 
                 onClick={(e) => { e.stopPropagation(); handleNext(); }}
                 className="hidden md:block absolute right-4 md:right-8 top-1/2 -translate-y-1/2 p-4 bg-white/80 dark:bg-slate-800/80 rounded-full shadow-lg hover:bg-white dark:hover:bg-slate-700 transition-all hover:scale-110 z-[60] backdrop-blur-sm border border-slate-200 dark:border-slate-700 group ring-1 ring-white/10"
-                aria-label="Next Song"
+                aria-label="下一首"
             >
                 <ChevronRight className="w-8 h-8 text-slate-700 dark:text-slate-200 group-hover:text-cyan-700 dark:group-hover:text-cyan-400 transition-colors" />
             </button>

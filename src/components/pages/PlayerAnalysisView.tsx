@@ -237,6 +237,7 @@ const PlayerAnalysisView: React.FC = () => {
                         <div className="flex items-center gap-2 bg-white/20 dark:bg-black/20 p-1 rounded">
                             <span className="text-tiny text-slate-700 dark:text-white font-bold pl-1">Rank:</span>
                             <Select
+                                aria-label="指定名次"
                                 value={selectedSpecificRank}
                                 onChange={(val) => setSelectedSpecificRank(Number(val))}
                                 onClick={(e) => e.stopPropagation()}

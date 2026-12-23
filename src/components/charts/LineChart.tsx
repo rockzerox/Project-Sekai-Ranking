@@ -202,12 +202,12 @@ const LineChart: React.FC<LineChartProps> = ({
                     {(() => {
                         if (eventLogoUrl) {
                             return (
-                                <img src={eventLogoUrl} alt="event logo" className="w-2/3 h-auto object-contain rounded-sm bg-slate-100 dark:bg-white/5" onError={(e) => e.currentTarget.style.display = 'none'} />
+                                <img src={eventLogoUrl} alt="" className="w-2/3 h-auto object-contain rounded-sm bg-slate-100 dark:bg-white/5" onError={(e) => e.currentTarget.style.display = 'none'} />
                             );
                         }
                         const charId = point.captainCharacterId;
                         return charId ? (
-                            <img src={getAssetUrl(charId.toString(), 'character')} alt="captain" className="w-8 h-8 rounded-full border border-slate-300 dark:border-slate-600 object-cover" />
+                            <img src={getAssetUrl(charId.toString(), 'character')} alt="" className="w-8 h-8 rounded-full border border-slate-300 dark:border-slate-600 object-cover" />
                         ) : null;
                     })()}
                     <div className={`ink font-bold text-xs leading-tight ${isTrend ? 'text-center w-full' : 'truncate'}`} style={{ color: point.pointColor || 'inherit' }}>

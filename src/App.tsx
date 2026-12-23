@@ -69,6 +69,12 @@ const MainContent: React.FC = () => {
     return () => { active = false; };
   }, [route, isWorldLink, redirect, eventListAttempt]);
 
+  const [navClicks, setNavClicks] = useState(0);
+  const navigateFromNav = (view: Parameters<typeof navigate>[0]) => {
+      setNavClicks(n => n + 1);
+      navigate(view);
+  };
+
   // 清單重取；詳情頁等清單時重新掛載，排名也會重送
   const retryEvents = () => {
       setIsEventListAnswered(false);
@@ -137,7 +143,7 @@ const MainContent: React.FC = () => {
         {/* Desktop Sidebar — hidden on mobile */}
         <Sidebar
           currentView={currentView}
-          setCurrentView={navigate}
+          setCurrentView={navigateFromNav}
           isCollapsed={isSidebarCollapsed}
           toggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
           theme={theme}
@@ -149,12 +155,12 @@ const MainContent: React.FC = () => {
             <MobileHeader
               theme={theme}
               toggleTheme={toggleTheme}
-              setCurrentView={navigate}
+              setCurrentView={navigateFromNav}
             />
 
             <main className="p-4 md:p-6 w-full custom-scrollbar pb-24 md:pb-6">
                 {/* 換頁即重置錯誤畫面 */}
-                <ErrorBoundary key={pageKey}>
+                <ErrorBoundary key={pageKey} retryKey={navClicks}>
                     <Suspense fallback={<PageLoading />}>
                         {/* Mobile home: show live event widget */}
                         {currentView === 'home' && isMobile ? (
@@ -170,7 +176,7 @@ const MainContent: React.FC = () => {
         {/* Mobile Tab Bar — desktop hidden */}
         <MobileTabBar
           currentView={currentView}
-          setCurrentView={navigate}
+          setCurrentView={navigateFromNav}
         />
 
         <ScrollToTop />

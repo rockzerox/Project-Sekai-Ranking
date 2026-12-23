@@ -30,6 +30,8 @@ const sortOptions: { id: SortOption; label: string }[] = [
 const SortSelector: React.FC<SortSelectorProps> = ({ activeSort, onSortChange, limitToScore = false }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -43,6 +45,26 @@ const SortSelector: React.FC<SortSelectorProps> = ({ activeSort, onSortChange, l
     };
   }, []);
 
+  // 開啟時焦點移到目前的排序方式
+  useEffect(() => {
+    if (isOpen) menuRef.current?.querySelector<HTMLElement>('[aria-checked="true"], [role="menuitemradio"]')?.focus();
+  }, [isOpen]);
+
+  const close = () => {
+    setIsOpen(false);
+    buttonRef.current?.focus();
+  };
+
+  const handleMenuKey = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') { close(); return; }
+    const items = [...menuRef.current!.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const next = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: items.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    items[(next + items.length) % items.length]?.focus();
+  };
+
   const visibleOptions = limitToScore 
     ? sortOptions.filter(option => option.id === 'score' || option.id === 'dailyAvg') 
     : sortOptions;
@@ -50,9 +72,21 @@ const SortSelector: React.FC<SortSelectorProps> = ({ activeSort, onSortChange, l
   const currentLabel = sortOptions.find(opt => opt.id === activeSort)?.label || '排序方式';
 
   return (
-    <div className="relative w-full sm:w-auto" ref={dropdownRef}>
+    <div
+      className="relative w-full sm:w-auto"
+      ref={dropdownRef}
+      // 焦點離開選單就收起（例如 Tab 到篩選按鈕）
+      onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setIsOpen(false); }}
+    >
       <button
+        ref={buttonRef}
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown') { e.preventDefault(); setIsOpen(true); }
+          if (e.key === 'Escape') setIsOpen(false);
+        }}
         className="w-full sm:w-60 max-sm:min-h-[36px] flex justify-between items-center px-4 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-cyan-500/50 transition-all duration-200 focus:ring-2 focus:ring-cyan-500 focus:outline-none"
       >
         <span className="truncate mr-2">{currentLabel}</span>
@@ -68,15 +102,18 @@ const SortSelector: React.FC<SortSelectorProps> = ({ activeSort, onSortChange, l
 
       {isOpen && (
         <div className="absolute right-0 mt-2 w-full sm:w-64 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg shadow-xl z-50 max-h-80 overflow-y-auto custom-scrollbar animate-fadeIn">
-          <div className="py-1">
+          <div className="py-1" role="menu" aria-label="排序方式" ref={menuRef} onKeyDown={handleMenuKey}>
             {visibleOptions.map((option) => (
               <button
                 key={option.id}
+                role="menuitemradio"
+                aria-checked={activeSort === option.id}
+                tabIndex={-1}
                 onClick={() => {
                   onSortChange(option.id);
-                  setIsOpen(false);
+                  close();
                 }}
-                className={`w-full text-left px-4 py-2 max-sm:min-h-[36px] ${MOBILE_CLASSES.filter.button} transition-colors duration-150 ${
+                className={`w-full text-left px-4 py-2 max-sm:min-h-[36px] ${MOBILE_CLASSES.filter.button} transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-500 ${
                   activeSort === option.id
                     ? 'bg-cyan-50 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-400 border-l-4 border-cyan-500'
                     : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white'

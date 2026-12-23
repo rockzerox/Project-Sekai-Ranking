@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { NAV_GROUPS, NavGroup } from '../../config/navConfig';
 import { ViewType } from '../../types';
 
@@ -131,6 +131,13 @@ const SubMenuPanel: React.FC<{
 
 const MobileTabBar: React.FC<MobileTabBarProps> = ({ currentView, setCurrentView }) => {
     const [openGroupIdx, setOpenGroupIdx] = useState<number | null>(null);
+
+    // 用瀏覽器的上一頁／下一頁換頁時收起子選單
+    useEffect(() => {
+        const close = () => setOpenGroupIdx(null);
+        window.addEventListener('popstate', close);
+        return () => window.removeEventListener('popstate', close);
+    }, []);
 
     const handleTabPress = useCallback((idx: number, group: NavGroup) => {
         // If only one item, navigate directly

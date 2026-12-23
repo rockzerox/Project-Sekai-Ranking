@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useId } from 'react';
 
 interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
   label?: string;
@@ -15,6 +15,8 @@ const Input: React.FC<InputProps> = ({
   type = 'text',
   ...props 
 }) => {
+  const autoId = useId();
+  const id = props.id ?? autoId;
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onChange(e.target.value);
   };
@@ -28,7 +30,7 @@ const Input: React.FC<InputProps> = ({
   return (
     <div className={`flex flex-col ${containerClassName}`}>
       {label && (
-        <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">
+        <label htmlFor={id} className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">
           {label}
         </label>
       )}
@@ -45,6 +47,7 @@ const Input: React.FC<InputProps> = ({
           ${className}
         `}
         {...props}
+        id={id}
       />
     </div>
   );

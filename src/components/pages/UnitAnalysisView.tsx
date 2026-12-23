@@ -206,7 +206,7 @@ const UnitAnalysisView: React.FC = () => {
                 <div className="px-3 md:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6">
                     {/* 手機版隱藏團體 LOGO */}
                     <div className="flex-shrink-0 hidden md:block">
-                        <img src={getAssetUrl(selectedUnit, 'unit_full')} alt="full logo" className="h-10 sm:h-12 w-auto object-contain drop-shadow-sm" />
+                        <img src={getAssetUrl(selectedUnit, 'unit_full')} alt="" className="h-10 sm:h-12 w-auto object-contain drop-shadow-sm" />
                     </div>
                     
                     <div className="flex-1 w-full bg-slate-50 dark:bg-slate-900/40 px-3 md:px-6 py-3 rounded-xl border border-slate-100 dark:border-slate-700/50">
@@ -321,7 +321,7 @@ const UnitAnalysisView: React.FC = () => {
                                             
                                             {logoUrl && (
                                                 <div className="w-24 h-11 flex-shrink-0 flex items-center bg-white/5 rounded p-1">
-                                                    <img src={logoUrl} alt="evt" className="w-full h-full object-contain" />
+                                                    <img src={logoUrl} alt="" className="w-full h-full object-contain" />
                                                 </div>
                                             )}
 

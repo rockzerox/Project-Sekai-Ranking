@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useLayoutEffect } from 'react';
 import { EventSummary } from '../../types';
 import { UNIT_MASTER, UNIT_ORDER, CHARACTER_MASTER, PLAYABLE_CHARACTERS, API_BASE_URL, LAZY_IMG, EVENT_LOGO_SIZE, UNIT_LOGO_SIZE } from '../../config/constants';
 import { getAssetUrl, getChar } from '../../utils/gameUtils';
@@ -239,6 +239,44 @@ const EventDistributionView: React.FC = () => {
         return () => timeline.removeEventListener('wheel', onWheel);
     }, [timeline, allMonths.length]);
 
+    // 整條時間軸只有一個 Tab 停靠點；方向鍵依活動移動（跨月的活動算一塊）
+    const activeEvent = useRef('');
+    const pendingStep = useRef(0);
+    const blocks = () => [...(timeline?.querySelectorAll<HTMLElement>('[data-match="true"]') ?? [])];
+    const stopAt = (items: HTMLElement[], id: string) => {
+        const target = items.find(el => el.dataset.event === id) ?? items[0];
+        items.forEach(el => { el.tabIndex = el === target ? 0 : -1; });
+        activeEvent.current = target?.dataset.event ?? '';
+        return target;
+    };
+    const stepFrom = (items: HTMLElement[], step: number) => {
+        const ids = [...new Set(items.map(el => el.dataset.event!))];
+        return ids[ids.indexOf(activeEvent.current) + step];
+    };
+    useLayoutEffect(() => {
+        const items = blocks();
+        const step = pendingStep.current;
+        pendingStep.current = 0;
+        if (!step) { stopAt(items, activeEvent.current); return; }
+        stopAt(items, stepFrom(items, step) ?? activeEvent.current)?.focus();
+    });
+    const handleTimelineKey = (e: React.KeyboardEvent) => {
+        const current = (e.target as HTMLElement).dataset.event;
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!current || !step) return;
+        e.preventDefault();
+        activeEvent.current = current;
+        const items = blocks();
+        const next = stepFrom(items, step);
+        if (next) { stopAt(items, next)?.focus(); return; }
+        // 到了畫面邊緣：捲一個月後再移
+        const max = Math.max(0, allMonths.length - VIEWPORT_MONTHS);
+        const scrolled = Math.max(0, Math.min(scrollIndex + step, max));
+        if (scrolled === scrollIndex) return;
+        pendingStep.current = step;
+        setScrollIndex(scrolled);
+    };
+
     const jumpToYear = (year: string) => {
         let idx = allMonths.findIndex(m => m === `${year}/01`);
         if (idx === -1) idx = allMonths.findIndex(m => m.startsWith(year));
@@ -255,7 +293,7 @@ const EventDistributionView: React.FC = () => {
             </div>
             {getAssetUrl(event.id.toString(), 'event') && (
                 <div className="w-full bg-slate-100 dark:bg-white/5 rounded p-1 flex justify-center">
-                    <img {...EVENT_LOGO_SIZE} src={getAssetUrl(event.id.toString(), 'event')} alt="logo" className="h-14 w-auto object-contain" onError={(e) => e.currentTarget.style.display = 'none'} />
+                    <img {...EVENT_LOGO_SIZE} src={getAssetUrl(event.id.toString(), 'event')} alt="" className="h-14 w-auto object-contain" onError={(e) => e.currentTarget.style.display = 'none'} />
                 </div>
             )}
             <div className="ink font-bold text-sm leading-tight" style={{ color: (filter.type === 'unit') ? event.unitColor : event.charColor }}>{event.name}</div>
@@ -344,7 +382,7 @@ const EventDistributionView: React.FC = () => {
                 </div>
 
                 <div className="flex gap-2 h-[550px]">
-                    <div className="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl overflow-hidden flex flex-col" ref={setTimeline}>
+                    <div className="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl overflow-hidden flex flex-col" ref={setTimeline} role="group" aria-label="活動時間軸，用方向鍵切換活動" onKeyDown={handleTimelineKey}>
                         <div className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
                             <div className="grid grid-cols-[50px_1fr] sm:grid-cols-[90px_1fr] gap-0 py-2">
                                 <div className="text-tiny font-black text-slate-900 dark:text-white text-right pr-4 uppercase">{UI_TEXT.eventDistribution.labels.date}</div>
@@ -397,15 +435,17 @@ const EventDistributionView: React.FC = () => {
                                                             borderRadius: '3px',
                                                             border: '1px solid rgba(255,255,255,0.1)'
                                                         }}
-                                                        tabIndex={match ? 0 : -1}
-                                                        role="img"
+                                                        tabIndex={-1}
+                                                        data-event={seg.event.id}
+                                                        data-match={match}
+                                                        role="button"
                                                         aria-label={`#${seg.event.id} ${seg.event.name}`}
                                                         onPointerEnter={(e) => { if (e.pointerType === 'mouse') tooltipRef.current?.show(e.clientX, e.clientY, segmentTip(seg.event), { trigger: e.currentTarget }); }}
                                                         onPointerMove={(e) => { if (e.pointerType === 'mouse') tooltipRef.current?.show(e.clientX, e.clientY, segmentTip(seg.event), { trigger: e.currentTarget }); }}
                                                         onPointerLeave={(e) => { if (e.pointerType === 'mouse') tooltipRef.current?.hide(); }}
                                                         onPointerDown={(e) => { pointerType.current = e.pointerType; }}
                                                         onClick={(e) => { if (pointerType.current !== 'mouse') showSegmentTip(e.currentTarget, seg.event); pointerType.current = ''; }}
-                                                        onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) showSegmentTip(e.currentTarget, seg.event); }}
+                                                        onFocus={(e) => { stopAt(blocks(), String(seg.event.id)); if (e.currentTarget.matches(':focus-visible')) showSegmentTip(e.currentTarget, seg.event); }}
                                                         onBlur={() => tooltipRef.current?.hide()}
                                                     />
                                                 );
@@ -418,9 +458,9 @@ const EventDistributionView: React.FC = () => {
                     </div>
 
                     <div className="w-8 bg-slate-100 dark:bg-slate-800 rounded-2xl relative flex items-center justify-center border border-slate-200 dark:border-slate-700 shadow-inner">
-                        <input type="range" min="0" max={Math.max(0, allMonths.length - VIEWPORT_MONTHS)} step="1" value={scrollIndex} onChange={(e)=>setScrollIndex(parseInt(e.target.value))} className="w-[500px] h-6 origin-center -rotate-90 bg-transparent appearance-none cursor-pointer absolute z-20" style={{ WebkitAppearance: 'none' }} />
-                        <div className="absolute top-4 text-[12px] text-slate-400 font-black animate-bounce">▲</div>
-                        <div className="absolute bottom-4 text-[12px] text-slate-400 font-black animate-bounce">▼</div>
+                        <input type="range" aria-label="時間軸捲動" min="0" max={Math.max(0, allMonths.length - VIEWPORT_MONTHS)} step="1" value={scrollIndex} onChange={(e)=>setScrollIndex(parseInt(e.target.value))} className="w-[500px] h-6 origin-center -rotate-90 bg-transparent appearance-none cursor-pointer absolute z-20" style={{ WebkitAppearance: 'none' }} />
+                        <div className="absolute top-4 text-[12px] text-slate-400 font-black animate-bounce" aria-hidden="true">▲</div>
+                        <div className="absolute bottom-4 text-[12px] text-slate-400 font-black animate-bounce" aria-hidden="true">▼</div>
                     </div>
                 </div>
             </div>

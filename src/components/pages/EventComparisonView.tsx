@@ -480,7 +480,7 @@ const EventComparisonView: React.FC<EventComparisonViewProps> = ({ linkedIds, on
                                 </div>
                                 <EventFilterGroup filters={filters1} onFilterChange={setFilters1} mode="exclusive" compact={true} containerClassName="items-end" />
                             </div>
-                            <Select value={selectedId1} onChange={setSelectedId1} options={options1} />
+                            <Select aria-label="比較活動 A" value={selectedId1} onChange={setSelectedId1} options={options1} />
                         </>
                     ) : (
                         <>
@@ -494,6 +494,7 @@ const EventComparisonView: React.FC<EventComparisonViewProps> = ({ linkedIds, on
                                 <select 
                                     className="flex-1 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-700 dark:text-slate-200"
                                     value={wlRound1}
+                                    aria-label="World Link A 輪次"
                                     onChange={(e) => setWlRound1(e.target.value)}
                                 >
                                     {availableRounds.map(r => <option key={r} value={r}>第 {r} 輪</option>)}
@@ -501,6 +502,7 @@ const EventComparisonView: React.FC<EventComparisonViewProps> = ({ linkedIds, on
                                 <select 
                                     className="flex-1 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-700 dark:text-slate-200"
                                     value={wlChar1}
+                                    aria-label="World Link A 角色"
                                     onChange={(e) => setWlChar1(e.target.value)}
                                 >
                                     {chars1.map(cId => (
@@ -526,7 +528,7 @@ const EventComparisonView: React.FC<EventComparisonViewProps> = ({ linkedIds, on
                                 </div>
                                 <EventFilterGroup filters={filters2} onFilterChange={setFilters2} mode="exclusive" compact={true} containerClassName="items-end" />
                             </div>
-                            <Select value={selectedId2} onChange={setSelectedId2} options={options2} />
+                            <Select aria-label="比較活動 B" value={selectedId2} onChange={setSelectedId2} options={options2} />
                         </>
                     ) : (
                         <>
@@ -540,6 +542,7 @@ const EventComparisonView: React.FC<EventComparisonViewProps> = ({ linkedIds, on
                                 <select 
                                     className="flex-1 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-700 dark:text-slate-200"
                                     value={wlRound2}
+                                    aria-label="World Link B 輪次"
                                     onChange={(e) => setWlRound2(e.target.value)}
                                 >
                                     {availableRounds.map(r => <option key={r} value={r}>第 {r} 輪</option>)}
@@ -547,6 +550,7 @@ const EventComparisonView: React.FC<EventComparisonViewProps> = ({ linkedIds, on
                                 <select 
                                     className="flex-1 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-700 dark:text-slate-200"
                                     value={wlChar2}
+                                    aria-label="World Link B 角色"
                                     onChange={(e) => setWlChar2(e.target.value)}
                                 >
                                     {chars2.map(cId => (

@@ -328,14 +328,14 @@ const PlayerStructureView: React.FC = () => {
                                 {SUPPORTED_UNITS.map(unit => {
                                     const uid = UNIT_ORDER.find(id => UNIT_MASTER[id].name === unit);
                                     const isS = selectedEntries.find(e => e.type === 'unit' && e.id === unit);
-                                    return <button key={unit} onClick={() => toggleEntry('unit', unit)} className={`p-0.5 rounded-lg border-2 transition-all ${isS ? 'scale-110 shadow-md border-current bg-white dark:bg-slate-700' : 'opacity-30 grayscale hover:opacity-100'} `} style={{ color: isS ? UNIT_MASTER[uid!]?.color : 'transparent' }}><img src={getAssetUrl(uid, 'unit')} className="w-5 h-5 lg:w-7 lg:h-7 object-contain" /></button>;
+                                    return <button key={unit} aria-label={unit} onClick={() => toggleEntry('unit', unit)} className={`p-0.5 rounded-lg border-2 transition-all ${isS ? 'scale-110 shadow-md border-current bg-white dark:bg-slate-700' : 'opacity-30 grayscale hover:opacity-100'} `} style={{ color: isS ? UNIT_MASTER[uid!]?.color : 'transparent' }}><img src={getAssetUrl(uid, 'unit')} alt="" className="w-5 h-5 lg:w-7 lg:h-7 object-contain" /></button>;
                                 })}
                             </div>
 
                             <div className="grid grid-cols-8 sm:grid-cols-9 lg:grid-cols-7 gap-1.5">
                                 {PLAYABLE_CHARACTERS.slice(0, analysisMode === 'fourStar' ? 26 : 20).map(char => {
                                     const isS = selectedEntries.find(e => e.type === 'char' && e.id === char.id);
-                                    return <button key={char.id} onClick={() => toggleEntry('char', char.id)} className={`w-7 h-7 lg:w-8 lg:h-8 rounded-full border-2 transition-all relative overflow-hidden ${isS ? 'scale-110 z-10 shadow-md ring-1 ring-offset-1 dark:ring-offset-slate-900 border-current' : 'opacity-25 grayscale hover:opacity-100'}`} style={{ color: isS ? char.color : 'transparent', '--tw-ring-color': char.color } as React.CSSProperties}><img src={getAssetUrl(char.id, 'character')} className="w-full h-full object-cover" /></button>;
+                                    return <button key={char.id} aria-label={char.name} onClick={() => toggleEntry('char', char.id)} className={`w-7 h-7 lg:w-8 lg:h-8 rounded-full border-2 transition-all relative overflow-hidden ${isS ? 'scale-110 z-10 shadow-md ring-1 ring-offset-1 dark:ring-offset-slate-900 border-current' : 'opacity-25 grayscale hover:opacity-100'}`} style={{ color: isS ? char.color : 'transparent', '--tw-ring-color': char.color } as React.CSSProperties}><img src={getAssetUrl(char.id, 'character')} alt="" className="w-full h-full object-cover" /></button>;
                                 })}
                             </div>
                         </div>

@@ -19,6 +19,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ title, children
         role="button"
         tabIndex={0}
         onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return; // 標題裡的按鈕自己處理
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             onToggle();

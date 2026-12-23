@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { MOBILE_CLASSES } from '../../config/mobileTokens';
 
 export interface SelectOption {
@@ -25,6 +25,8 @@ const Select: React.FC<SelectProps> = ({
   value,
   ...props 
 }) => {
+  const autoId = useId();
+  const id = props.id ?? autoId;
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     onChange(e.target.value);
   };
@@ -35,7 +37,7 @@ const Select: React.FC<SelectProps> = ({
   return (
     <div className={`flex flex-col ${containerClassName}`}>
       {label && (
-        <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">
+        <label htmlFor={id} className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">
           {label}
         </label>
       )}
@@ -53,6 +55,7 @@ const Select: React.FC<SelectProps> = ({
             ${className}
           `}
           {...props}
+          id={id}
         >
           {placeholder && <option value="">{placeholder}</option>}
           {options.map((opt, idx) => {

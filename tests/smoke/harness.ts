@@ -17,7 +17,7 @@ export const LIVE_PAGE: PageName = UI_TEXT.sidebar.items.live;
 export const PAST_PAGE: PageName = UI_TEXT.sidebar.items.past;
 
 export interface Problem {
-    check: 'content' | 'pageerror' | 'api' | 'database' | 'styles' | 'overflow' | 'fontsize' | 'navigation' | 'bundle';
+    check: 'content' | 'pageerror' | 'api' | 'database' | 'styles' | 'overflow' | 'fontsize' | 'a11y' | 'navigation' | 'bundle';
     reason: string;
 }
 
@@ -249,6 +249,21 @@ export async function startHarness() {
             if (mobile && info.scrollWidth > WIDTHS.mobile + 1) {
                 found.push({ check: 'overflow', reason: `頁面水平溢出（寬 ${info.scrollWidth}px）` });
             }
+            // 看得到的控制項要有名稱，圖片要有 alt（裝飾用的給空字串）
+            const unnamed = await page.evaluate(() => {
+                const controls = document.querySelectorAll<HTMLElement>('button, a[href], input:not([type="hidden"]), select, textarea, [role="button"], [tabindex="0"]');
+                const found = Array.from(controls)
+                    .filter(el => el.checkVisibility({ visibilityProperty: true }))
+                    .filter(el => {
+                        const labels = [...((el as HTMLInputElement).labels ?? [])].map(l => l.textContent);
+                        const text = el.matches('input, select, textarea') ? [] : [el.textContent, ...[...el.querySelectorAll('img')].map(i => i.alt)];
+                        return ![el.getAttribute('aria-label'), el.getAttribute('aria-labelledby'), el.title, ...labels, ...text].some(t => t?.trim());
+                    })
+                    .map(el => `${el.tagName.toLowerCase()}.${el.className.toString().slice(0, 40)}`);
+                const noAlt = Array.from(document.querySelectorAll('img:not([alt])')).map(el => `img ${el.getAttribute('src')?.slice(-30)}`);
+                return [...found, ...noAlt];
+            });
+            if (unnamed.length) found.push({ check: 'a11y', reason: `${unnamed.length} 個沒有名稱的控制項或沒有 alt 的圖片：${unnamed.slice(0, 3).join('、')}` });
             if (mobile) {
                 // 手機上 iOS 點入 16px 以下的欄位會自動放大頁面
                 const small = await page.evaluate(() => Array.from(document.querySelectorAll('input, select, textarea'))

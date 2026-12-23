@@ -267,18 +267,18 @@ const CharacterAnalysisView: React.FC = () => {
             <div className="bg-white/10 dark:bg-slate-800/10 backdrop-blur-3xl rounded-2xl border border-white/10 shadow-2xl overflow-hidden mb-6 relative z-10">
                 <div className="py-2.5 bg-black/20 dark:bg-white/5 border-b border-white/5">
                     <div className="flex md:hidden items-center justify-center gap-1 sm:gap-6">
-                        <button onMouseDown={() => startScrolling('prev')} onMouseUp={stopScrolling} onMouseLeave={stopScrolling} className="p-2 text-slate-400 hover:text-white transition-colors active:scale-90"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M15 19l-7-7 7-7" /></svg></button>
+                        <button aria-label="上一位角色" onMouseDown={() => startScrolling('prev')} onMouseUp={stopScrolling} onMouseLeave={stopScrolling} className="p-2 text-slate-400 hover:text-white transition-colors active:scale-90"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M15 19l-7-7 7-7" /></svg></button>
                         <div className="flex items-center gap-2 sm:gap-4">
                             {getVisibleChars(tempCharId).map((char, idx) => {
                                 const isMain = idx === 2;
                                 return (
                                     <div key={`${char.id}-${idx}`} className={`transition-all duration-300 ${isMain ? 'scale-125 z-20 opacity-100' : 'scale-75 opacity-20 blur-[1px]'}`}>
-                                        <img src={getAssetUrl(char.id, 'character')} alt="c" className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 ${isMain ? 'shadow-xl' : ''}`} style={{ borderColor: isMain ? char.color : 'transparent' }} />
+                                        <img src={getAssetUrl(char.id, 'character')} alt="" className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 ${isMain ? 'shadow-xl' : ''}`} style={{ borderColor: isMain ? char.color : 'transparent' }} />
                                     </div>
                                 );
                             })}
                         </div>
-                        <button onMouseDown={() => startScrolling('next')} onMouseUp={stopScrolling} onMouseLeave={stopScrolling} className="p-2 text-slate-400 hover:text-white transition-colors active:scale-90"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" /></svg></button>
+                        <button aria-label="下一位角色" onMouseDown={() => startScrolling('next')} onMouseUp={stopScrolling} onMouseLeave={stopScrolling} className="p-2 text-slate-400 hover:text-white transition-colors active:scale-90"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" /></svg></button>
                     </div>
 
                     <div className="hidden md:flex flex-wrap items-center justify-center gap-2 px-4 max-h-[50px] overflow-y-auto no-scrollbar">
@@ -301,7 +301,7 @@ const CharacterAnalysisView: React.FC = () => {
                 <div className="px-3 md:px-8 py-4 md:py-5 flex items-center gap-0 md:gap-8 h-auto md:h-44 overflow-hidden">
                     {/* 手機版隱藏角色 Q 版圖片 */}
                     <div className="h-full flex-shrink-0 animate-float hidden md:flex">
-                        <img src={getAssetUrl(activeCharId, 'character_q')} alt="q" className="h-full w-auto object-contain drop-shadow-2xl" />
+                        <img src={getAssetUrl(activeCharId, 'character_q')} alt="" className="h-full w-auto object-contain drop-shadow-2xl" />
                     </div>
                     <div className="flex-1 w-full bg-black/10 dark:bg-slate-900/20 px-3 md:px-6 py-4 rounded-2xl border border-white/5 backdrop-blur-md">
                         {isWlMode ? (
@@ -330,17 +330,17 @@ const CharacterAnalysisView: React.FC = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch relative z-10 px-1">
                 <div className="lg:col-span-3 hidden lg:flex flex-col justify-end bg-black/5 dark:bg-white/5 rounded-3xl overflow-hidden border border-white/5 p-4 min-h-[500px]">
-                    <img src={getAssetUrl(activeCharId, 'character_full')} alt="full" className="w-full h-full object-contain object-bottom transition-all duration-700 animate-fadeIn" />
+                    <img src={getAssetUrl(activeCharId, 'character_full')} alt="" className="w-full h-full object-contain object-bottom transition-all duration-700 animate-fadeIn" />
                 </div>
 
                 <div className="lg:col-span-4 flex flex-col gap-4">
                     <div className="bg-white/10 dark:bg-slate-800/10 backdrop-blur-2xl p-4 rounded-2xl border border-white/10 shadow-sm flex flex-col gap-4">
                         <div className="flex gap-2 w-full">
                             <div className="flex-1">
-                                <Select value={storyType} onChange={(val) => setStoryType(val as StoryType)} options={STORY_TYPES} className="py-2 text-xs font-black" />
+                                <Select aria-label="劇情類型" value={storyType} onChange={(val) => setStoryType(val as StoryType)} options={STORY_TYPES} className="py-2 text-xs font-black" />
                             </div>
                             <div className="flex-1">
-                                <Select value={rankTarget} onChange={(val) => setRankTarget(Number(val))} options={RANK_OPTIONS} className="py-2 text-xs font-black" />
+                                <Select aria-label="名次" value={rankTarget} onChange={(val) => setRankTarget(Number(val))} options={RANK_OPTIONS} className="py-2 text-xs font-black" />
                             </div>
                         </div>
                     </div>
@@ -387,9 +387,9 @@ const CharacterAnalysisView: React.FC = () => {
 
                         {!isWlMode && totalPages > 1 && (
                             <div className="flex items-center gap-2 bg-black/30 px-2 py-1 rounded-full border border-white/10 flex-shrink-0 scale-90 sm:scale-100">
-                                <button disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)} className="text-slate-400 hover:text-white disabled:opacity-20"><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M15 19l-7-7 7-7" /></svg></button>
+                                <button aria-label="上一頁" disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)} className="text-slate-400 hover:text-white disabled:opacity-20"><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M15 19l-7-7 7-7" /></svg></button>
                                 <span className="text-[10px] font-black text-slate-300 font-mono min-w-[2.5rem] text-center">{currentPage}/{totalPages}</span>
-                                <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)} className="text-slate-400 hover:text-white disabled:opacity-20"><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" /></svg></button>
+                                <button aria-label="下一頁" disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)} className="text-slate-400 hover:text-white disabled:opacity-20"><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" /></svg></button>
                             </div>
                         )}
                     </div>
@@ -405,7 +405,7 @@ const CharacterAnalysisView: React.FC = () => {
                                                 {globalIdx}
                                             </div>
                                             <div className="w-24 h-11 flex-shrink-0 flex items-center bg-white/5 rounded p-1">
-                                                <img src={getAssetUrl(evt.id.toString(), 'event')} alt="e" className="w-full h-full object-contain" />
+                                                <img src={getAssetUrl(evt.id.toString(), 'event')} alt="" className="w-full h-full object-contain" />
                                             </div>
                                             <div className="flex-1 min-w-0 ml-1">
                                                 <div className="font-black leading-tight truncate text-[13px] text-slate-200 hidden sm:block mb-1">

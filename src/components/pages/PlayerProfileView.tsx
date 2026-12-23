@@ -343,7 +343,7 @@ const PlayerProfileView: React.FC = () => {
                                                 const bannerColor = bannerChar?.color || '#94a3b8';
                                                 return (
                                                     <tr key={`${record.eventId}-${record.chapterCharId}`} className="hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
-                                                        <td className="px-3 py-3 w-16 md:w-20">
+                                                        <td className="px-3 max-sm:px-2 py-3 w-16 md:w-20">
                                                             <div className="flex flex-col justify-center">
                                                                 <span className="ink font-mono font-black text-tiny md:text-slate-400 whitespace-nowrap" style={{ color: window.innerWidth < 768 ? bannerColor : undefined }}>
                                                                     第 {record.eventId} 期
@@ -366,7 +366,7 @@ const PlayerProfileView: React.FC = () => {
                                                                 )}
                                                             </div>
                                                         </td>
-                                                        <td className="px-2 py-3 w-20 md:w-24">
+                                                        <td className="px-2 max-sm:px-1 py-3 w-20 md:w-24">
                                                             <div className="w-16 h-8 md:w-20 md:h-10 bg-black/10 rounded overflow-hidden flex items-center justify-center">
                                                                 <img {...LAZY_IMG} src={getAssetUrl(record.eventId.toString(), 'event')} alt="logo" className="w-full h-full object-contain scale-110" />
                                                             </div>
@@ -437,7 +437,7 @@ const PlayerProfileView: React.FC = () => {
                                                                 {UI_TEXT.playerProfile.tableHeaders.rank.replace('{rank}', record.rank.toString())}
                                                             </span>
                                                         </td>
-                                                        <td className="px-3 py-3 text-right w-24 md:w-28">
+                                                        <td className="px-3 max-sm:px-2 py-3 text-right w-24 md:w-28">
                                                             <span className="font-mono font-black text-tiny md:text-[12px] text-slate-500 dark:text-slate-400">
                                                                 {record.score.toLocaleString()}
                                                             </span>

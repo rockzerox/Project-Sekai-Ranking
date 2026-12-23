@@ -38,11 +38,12 @@ const MaintenanceView = lazyPage(() => import('./components/pages/MaintenanceVie
 const MainContent: React.FC = () => {
   const { route, pageKey, navigate, openEvent, closeEvent, redirect, annotate } = useRoute();
   const currentView = route.view;
-  const { isWorldLink } = useConfig();
+  const { isWorldLink, retryEventList } = useConfig();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const [allEvents, setAllEvents] = useState<EventSummary[]>([]);
   // 清單請求是否已回應（成功或失敗）
   const [isEventListAnswered, setIsEventListAnswered] = useState(false);
+  const [eventListAttempt, setEventListAttempt] = useState(0);
   const [theme, setTheme] = useState(readTheme);
   const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
 
@@ -66,7 +67,14 @@ const MainContent: React.FC = () => {
     };
     fetchAllEvents();
     return () => { active = false; };
-  }, [route, isWorldLink, redirect]);
+  }, [route, isWorldLink, redirect, eventListAttempt]);
+
+  // 詳情頁什麼都取不到時重試：清單重取後詳情頁重新掛載，排名也會重送
+  const retryEventDetail = () => {
+      setIsEventListAnswered(false);
+      retryEventList();
+      setEventListAttempt(n => n + 1);
+  };
 
   const selectedEvent = useMemo(() => route.eventId === undefined ? null : {
       id: route.eventId,
@@ -96,6 +104,7 @@ const MainContent: React.FC = () => {
                           event={selectedEvent} 
                           onBack={closeEvent}
                           allEvents={allEvents}
+                          onRetry={retryEventDetail}
                       />
                   );
               }

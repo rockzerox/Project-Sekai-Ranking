@@ -232,7 +232,7 @@ const PlayerProfileView: React.FC = () => {
                         placeholder={UI_TEXT.playerProfile.inputPlaceholder}
                         className="w-full sm:w-[280px] px-4 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white focus:ring-2 focus:ring-cyan-500 outline-none font-mono font-bold text-sm tracking-widest shadow-inner transition-all" 
                     />
-                    <Button onClick={handleFetchProfile} disabled={isLoading || !userIdInput.trim()} variant="gradient" className="px-6 py-2 h-auto text-sm font-black whitespace-nowrap shadow-lg">{UI_TEXT.playerProfile.btnSearch}</Button>
+                    <Button onClick={handleFetchProfile} disabled={isLoading || !userIdInput.trim()} className="px-6 py-2 h-auto text-sm font-black whitespace-nowrap shadow-lg">{UI_TEXT.playerProfile.btnSearch}</Button>
                 </div>
             </div>
 

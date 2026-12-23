@@ -53,5 +53,10 @@ html:not(.dark) .text-white.bg-teal-400 { background-color: #0f766e; }
 html:not(.dark) .text-white.bg-green-500 { background-color: #15803d; }
 html:not(.dark) .text-white.bg-orange-500 { background-color: #c2410c; }
 
+/* 淺色下的輸入框提示字 */
+html:not(.dark) input::placeholder { color: #64748b; }
+/* 淺色封面上的白字歌名：底襯加深 */
+html:not(.dark) .caption-backing { padding-top: 1rem; background-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.7) 50%, transparent); }
+
 /* 半透明色條上有文字：改疊白色，讓文字維持不透明 */
 html:not(.dark) .tint { opacity: 1 !important; background-image: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.6)); }

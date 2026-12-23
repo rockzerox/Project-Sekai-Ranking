@@ -57,7 +57,7 @@ const WorldLinkTabs: React.FC<WorldLinkTabsProps> = ({
                             onClick={(e) => { e.stopPropagation(); if (canClick) onChapterChange(ct.charId); }}
                             className={`flex items-center gap-1.5 px-2 py-1 text-xs font-bold rounded-full transition-all whitespace-nowrap border ${
                                 isDisabled
-                                    ? 'opacity-30 grayscale cursor-not-allowed bg-transparent text-slate-400 border-slate-600'
+                                    ? 'cursor-not-allowed bg-transparent border-dashed text-[#64748b] border-slate-400 dark:border-solid dark:opacity-30 dark:grayscale dark:text-slate-400 dark:border-slate-600'
                                     : isActive
                                         ? 'shade text-white border-transparent shadow-md'
                                         : 'bg-transparent text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-600 hover:opacity-80'
@@ -71,11 +71,11 @@ const WorldLinkTabs: React.FC<WorldLinkTabsProps> = ({
                                 <img
                                     src={getAssetUrl(ct.charId, 'character')}
                                     alt=""
-                                    className="w-4 h-4 rounded-full border border-white/30"
+                                    className={`w-4 h-4 rounded-full border border-white/30 ${isDisabled ? 'opacity-40 grayscale dark:opacity-100' : ''}`}
                                 />
                             )}
                             {ct.chapterOrder !== undefined && (
-                                <span className="text-[10px] font-mono tracking-tighter opacity-90 -mr-0.5">
+                                <span className={`text-[10px] font-mono tracking-tighter -mr-0.5 ${isDisabled ? 'dark:opacity-90' : 'opacity-90'}`}>
                                     Ch.{ct.chapterOrder}
                                 </span>
                             )}

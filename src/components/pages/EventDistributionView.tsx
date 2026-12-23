@@ -298,7 +298,7 @@ const EventDistributionView: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2 justify-end px-1 mb-2">
                     <span className="text-[10px] font-black text-slate-400 mr-1 uppercase">{UI_TEXT.eventDistribution.labels.jumpTo}</span>
                     {availableYears.map(year => (
-                        <button key={year} onClick={() => jumpToYear(year)} className="px-3 py-1 bg-slate-200 dark:bg-slate-700 hover:bg-cyan-600 hover:text-white dark:hover:bg-cyan-500 text-slate-700 dark:text-white text-[10px] font-black rounded-lg transition-all shadow-sm">{year}</button>
+                        <button key={year} onClick={() => jumpToYear(year)} className="px-3 py-1 bg-slate-200 dark:bg-slate-700 hover:bg-cyan-700 hover:text-white dark:hover:bg-cyan-500 text-slate-700 dark:text-white text-[10px] font-black rounded-lg transition-all shadow-sm">{year}</button>
                     ))}
                 </div>
 

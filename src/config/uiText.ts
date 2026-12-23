@@ -91,6 +91,7 @@ export const UI_TEXT = {
     totalCountPrefix: "目前收錄",
     totalCountSuffix: "個已結束活動數據，點擊可查看詳細榜單。",
     searchPlaceholder: "搜尋活動名稱...",
+    detailFailed: "無法載入這一期活動的資料。",
     filterAll: "全部 (All)",
     sortLabel: { id: "依照期數", duration: "依照天數" },
     labels: { banner: "Banner:", back: "返回列表 (Back)" },

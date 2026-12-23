@@ -234,7 +234,7 @@ const LiveEventView: React.FC = () => {
                                         className={`pb-2 text-sm font-bold transition-all border-b-2 px-1 ${
                                             activeChartTab === 'chart'
                                                 ? 'border-cyan-500 text-cyan-500'
-                                                : 'border-transparent text-slate-500 hover:text-slate-400'
+                                                : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-400'
                                         }`}
                                     >
                                         📊 趨勢與分佈圖
@@ -244,7 +244,7 @@ const LiveEventView: React.FC = () => {
                                         className={`pb-2 text-sm font-bold transition-all border-b-2 px-1 ${
                                             activeChartTab === 'leaders'
                                                 ? 'border-cyan-500 text-cyan-500'
-                                                : 'border-transparent text-slate-500 hover:text-slate-400'
+                                                : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-400'
                                         }`}
                                     >
                                         👑 隊長應援貼紙牆

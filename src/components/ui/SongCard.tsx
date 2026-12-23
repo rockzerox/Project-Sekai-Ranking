@@ -58,7 +58,7 @@ const SongCard: React.FC<SongCardProps> = ({
                     onError={(e) => e.currentTarget.style.display = 'none'} 
                 />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
-                <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent">
+                <div className="caption-backing absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent">
                     <p className="text-white text-xs font-bold truncate text-center">{title}</p>
                 </div>
             </div>
@@ -147,7 +147,7 @@ const SongCard: React.FC<SongCardProps> = ({
                     href={mv2d} 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="flex-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-cyan-500 hover:text-white dark:hover:bg-cyan-600 hover:border-cyan-500 text-slate-600 dark:text-slate-300 py-2 rounded-lg text-center text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2 group"
+                    className="flex-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-cyan-700 hover:text-white dark:hover:bg-cyan-600 hover:border-cyan-500 text-slate-600 dark:text-slate-300 py-2 rounded-lg text-center text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2 group"
                     onClick={(e) => e.stopPropagation()}
                 >
                     <svg className="w-4 h-4 text-red-500 group-hover:text-white transition-colors" fill="currentColor" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z" /></svg>
@@ -165,7 +165,7 @@ const SongCard: React.FC<SongCardProps> = ({
                     href={mv3d} 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="flex-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-cyan-500 hover:text-white dark:hover:bg-cyan-600 hover:border-cyan-500 text-slate-600 dark:text-slate-300 py-2 rounded-lg text-center text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2 group"
+                    className="flex-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-cyan-700 hover:text-white dark:hover:bg-cyan-600 hover:border-cyan-500 text-slate-600 dark:text-slate-300 py-2 rounded-lg text-center text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2 group"
                     onClick={(e) => e.stopPropagation()}
                 >
                     <svg className="w-4 h-4 text-red-500 group-hover:text-white transition-colors" fill="currentColor" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z" /></svg>

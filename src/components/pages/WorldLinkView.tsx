@@ -60,7 +60,7 @@ const HorizontalBarChart: React.FC<{
                 return (
                     <div key={`${char.eventId}-${char.charId}`} className="flex items-center text-xs sm:text-sm group relative">
                         <div className="ink hidden sm:block w-24 flex-shrink-0 text-right pr-3 truncate font-bold" style={{ color: char.color }}>{char.charName}</div>
-                        <div className="ink absolute left-0 -top-6 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 dark:bg-slate-800/90 px-2 py-1 rounded text-xs font-bold shadow-md z-30 pointer-events-none" style={{ color: char.color }}>{char.charName}</div>
+                        <div className="absolute left-0 -top-6 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 dark:bg-slate-800/90 px-2 py-1 rounded text-xs font-bold shadow-md z-30 pointer-events-none" style={{ color: char.color }}><span className="ink">{char.charName}</span></div>
                         <div className={`flex-1 ${barH} bg-slate-200 dark:bg-slate-700/50 rounded-r relative flex items-center overflow-visible`}>
                             <div className={`tint h-full rounded-r transition-all duration-500 ease-out flex items-center justify-end px-1`} style={{ width: `${percentage}%`, backgroundColor: char.color, opacity: 0.85 }}></div>
                             <span className={`absolute left-1.5 text-slate-700 dark:text-white font-mono drop-shadow-md font-bold z-10 pointer-events-none ${valSz}`}>{val.toLocaleString()}</span>
@@ -120,7 +120,7 @@ const GlobalScoreChart: React.FC<{
                 return (
                     <div key={`${char.eventId}-${char.charId}`} className="flex items-center text-xs sm:text-sm group relative">
                         <div className="ink hidden sm:block w-24 flex-shrink-0 text-right pr-3 truncate font-bold" style={{ color: char.color }}>{char.charName}</div>
-                        <div className="ink absolute left-0 -top-6 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 dark:bg-slate-800/90 px-2 py-1 rounded text-xs font-bold shadow-md z-30 pointer-events-none" style={{ color: char.color }}>{char.charName}</div>
+                        <div className="absolute left-0 -top-6 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 dark:bg-slate-800/90 px-2 py-1 rounded text-xs font-bold shadow-md z-30 pointer-events-none" style={{ color: char.color }}><span className="ink">{char.charName}</span></div>
                         <div className={`flex-1 ${barH} bg-slate-100 dark:bg-slate-800/30 rounded-r relative border-l border-slate-300 dark:border-slate-700 overflow-visible`}>
                             <div className="tint absolute top-0 left-0 h-full rounded-r transition-all duration-500 ease-out flex items-center justify-end px-1" style={{ width: `${barWidth}%`, backgroundColor: char.color, opacity: 0.4 }}>
                                 <div className={`${valSz} text-slate-700 dark:text-white font-mono font-bold whitespace-nowrap drop-shadow-sm pointer-events-none`}>{displayMode === 'daily' ? val.toLocaleString() : `${(val / 10000).toFixed(1)}萬`}</div>
@@ -142,7 +142,7 @@ const GlobalScoreChart: React.FC<{
 };
 
 const WorldLinkView: React.FC = () => {
-    const { wlDetails, getWlIdsByRound, getWlDetail, isLoading: isConfigLoading } = useConfig();
+    const { wlDetails, getWlIdsByRound, getWlDetail, isLoading: isConfigLoading, eventListFailed, retryEventList } = useConfig();
     const isMobile = useMobile();
     // null = 尚未取得統計資料
     const [wlStats, setWlStats] = useState<any[] | null>(null);
@@ -251,7 +251,7 @@ const WorldLinkView: React.FC = () => {
                             label="活動輪次 (Round)"
                             options={roundOptions}
                             value={currentRound ?? ''}
-                            placeholder={currentRound === undefined ? '載入中...' : undefined}
+                            placeholder={currentRound === undefined && !eventListFailed ? '載入中...' : undefined}
                             onChange={(val) => setSelectedRound(Number(val))}
                             className="w-full sm:w-48 text-sm font-bold"
                             containerClassName="w-full sm:w-auto"
@@ -288,7 +288,9 @@ const WorldLinkView: React.FC = () => {
                 </div>
             </div>
 
-            {isAnalyzing ? (
+            {eventListFailed ? (
+                <ErrorMessage message={UI_TEXT.common.listFailed} onRetry={retryEventList} />
+            ) : isAnalyzing ? (
                 <div className="bg-white dark:bg-slate-800 rounded-lg p-8 border border-slate-200 dark:border-slate-700 relative overflow-hidden shadow-sm flex flex-col items-center justify-center">
                     <LoadingSpinner stacked className="" label="正在同步跨期數據..." labelClassName="text-cyan-600 dark:text-cyan-400 font-bold text-sm animate-pulse" />
                 </div>

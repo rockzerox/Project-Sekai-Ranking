@@ -7,6 +7,7 @@ import { calculatePreciseDuration } from '../../utils/timeUtils';
 import { UNIT_MASTER, CHARACTERS } from '../../config/constants';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import ErrorMessage from '../ui/ErrorMessage';
+import { UI_TEXT } from '../../config/uiText';
 import StatsDisplay from '../shared/StatsDisplay';
 import CollapsibleSection from '../ui/CollapsibleSection';
 import ChartAnalysis from '../charts/ChartAnalysis';
@@ -19,9 +20,10 @@ interface PastEventDetailViewProps {
     event: { id: number, name: string };
     onBack: () => void;
     allEvents: EventSummary[];
+    onRetry: () => void;
 }
 
-const PastEventDetailView: React.FC<PastEventDetailViewProps> = ({ event, onBack, allEvents }) => {
+const PastEventDetailView: React.FC<PastEventDetailViewProps> = ({ event, onBack, allEvents, onRetry }) => {
     const {
         worldLinkChapters, isLoading, error,
         cachedPastRankings, fetchRankings
@@ -36,8 +38,9 @@ const PastEventDetailView: React.FC<PastEventDetailViewProps> = ({ event, onBack
     [activeChapter, cachedPastRankings, worldLinkChapters]);
 
     // Initial fetch
+    const [isAnswered, setIsAnswered] = useState(false);
     useEffect(() => {
-        fetchRankings(event.id);
+        fetchRankings(event.id).then(() => setIsAnswered(true));
     }, [event.id, fetchRankings]);
 
     const currentEventDuration = useMemo(() => {
@@ -96,13 +99,29 @@ const PastEventDetailView: React.FC<PastEventDetailViewProps> = ({ event, onBack
         );
     }
 
+    const backButton = (
+        <button onClick={onBack} className="flex items-center text-cyan-600 dark:text-cyan-400 hover:text-cyan-800 font-bold mb-4 transition-colors">
+            <svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+            返回列表 (Back)
+        </button>
+    );
+
+    // 清單沒有這一期，排名也什麼都沒有：不顯示只有 "Unknown" 的空詳情
+    const hasNothing = !evtInfo && isAnswered && !isLoading
+        && cachedPastRankings.length === 0 && Object.keys(worldLinkChapters).length === 0;
+    if (hasNothing) {
+        return (
+            <div className="animate-fadeIn">
+                {backButton}
+                <ErrorMessage message={error ?? UI_TEXT.pastEvents.detailFailed} onRetry={onRetry} />
+            </div>
+        );
+    }
+
     return (
         <div className="animate-fadeIn">
             <div className="mb-6">
-                <button onClick={onBack} className="flex items-center text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 font-bold mb-4 transition-colors">
-                    <svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
-                    返回列表 (Back)
-                </button>
+                {backButton}
                 <div className="flex flex-col lg:flex-row justify-between items-center gap-4 bg-white dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
                     <div className="flex items-center gap-3 flex-1 overflow-hidden min-w-0">
                         {eventLogo && <img src={eventLogo} alt="Logo" className="h-10 sm:h-12 w-auto object-contain rounded flex-shrink-0" />}

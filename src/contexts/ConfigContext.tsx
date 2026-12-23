@@ -29,6 +29,9 @@ interface ConfigContextType {
     getWlIdsByRound: (round: number) => number[];
     getPrevRoundWlChapterScore: (eventId: number, charId: string) => PrevRoundScore | null;
     isLoading: boolean;
+    /** 活動清單取不到：World Link 的輪次與章節無從得知 */
+    eventListFailed: boolean;
+    retryEventList: () => void;
 }
 
 const ConfigContext = createContext<ConfigContextType | undefined>(undefined);
@@ -36,6 +39,8 @@ const ConfigContext = createContext<ConfigContextType | undefined>(undefined);
 export const ConfigProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     const [eventList, setEventList] = useState<any[]>([]);
     const [isEventsLoading, setIsEventsLoading] = useState(true);
+    const [eventListFailed, setEventListFailed] = useState(false);
+    const [eventListAttempt, setEventListAttempt] = useState(0);
     const [wlStats, setWlStats] = useState<any[]>([]);
     const [isStatsLoading, setIsStatsLoading] = useState(true);
 
@@ -51,12 +56,20 @@ export const ConfigProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         fetchJsonWithBigInt(`${API_BASE_URL}/event/list`)
             .then(data => {
                 if (Array.isArray(data)) setEventList(data);
+                setEventListFailed(!Array.isArray(data));
                 setIsEventsLoading(false);
             })
             .catch(err => {
                 console.error("ConfigContext: Failed to fetch event list", err);
+                setEventListFailed(true);
                 setIsEventsLoading(false);
             });
+    }, [eventListAttempt]);
+
+    const retryEventList = useCallback(() => {
+        setIsEventsLoading(true);
+        setEventListFailed(false);
+        setEventListAttempt(n => n + 1);
     }, []);
 
     const wlDetails = useMemo(() => {
@@ -173,8 +186,10 @@ export const ConfigProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         getWlDetail,
         getWlIdsByRound,
         getPrevRoundWlChapterScore,
-        isLoading: isEventsLoading || isStatsLoading
-    }), [eventDetails, wlDetails, getEventColor, isWorldLink, getWlDetail, getWlIdsByRound, getPrevRoundWlChapterScore, isEventsLoading, isStatsLoading]);
+        isLoading: isEventsLoading || isStatsLoading,
+        eventListFailed,
+        retryEventList
+    }), [eventDetails, wlDetails, getEventColor, isWorldLink, getWlDetail, getWlIdsByRound, getPrevRoundWlChapterScore, isEventsLoading, isStatsLoading, eventListFailed, retryEventList]);
 
     return (
         <ConfigContext.Provider value={value}>

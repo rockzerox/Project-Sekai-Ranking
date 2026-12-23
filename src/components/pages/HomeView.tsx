@@ -123,12 +123,12 @@ const HomeView: React.FC<HomeViewProps> = ({ setCurrentView }) => {
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-6 xl:gap-8">
                 {sections.map((section, sIdx) => (
                     <div key={sIdx} className="space-y-5">
-                        <div className="px-4 py-3 rounded-2xl border-2 font-black text-xl uppercase tracking-[0.1em] text-center shadow-lg transition-all" style={{ backgroundColor: `${section.color}15`, color: section.color, borderColor: `${section.color}50` }}>{section.category}</div>
+                        <div className="px-4 py-3 rounded-2xl border-2 font-black text-xl uppercase tracking-[0.1em] text-center shadow-lg transition-all" style={{ backgroundColor: `${section.color}15`, color: section.color, borderColor: `${section.color}50` }}><span className="ink">{section.category}</span></div>
                         <div className="space-y-3">
                             {section.features.map((feature) => (
                                 <button key={feature.id} onClick={() => setCurrentView(feature.id as ViewType)} className="w-full text-left bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 transition-all duration-300 shadow-sm flex flex-col group hover:shadow-2xl hover:-translate-y-1.5 active:scale-95 min-h-[110px]" onMouseEnter={(e) => e.currentTarget.style.borderColor = `${feature.charColor}80`} onMouseLeave={(e) => e.currentTarget.style.borderColor = ''}>
                                     <div className="flex items-center gap-3 mb-2">
-                                        <div className="ink p-2 rounded-xl bg-slate-50 dark:bg-slate-800 group-hover:bg-white dark:group-hover:bg-slate-700 transition-colors flex-shrink-0" style={{ color: feature.charColor }}>{feature.icon}</div>
+                                        <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800 group-hover:bg-white dark:group-hover:bg-slate-700 transition-colors flex-shrink-0" style={{ color: feature.charColor }}><span className="ink block">{feature.icon}</span></div>
                                         <h3 className="ink text-lg font-black text-slate-800 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-400 leading-tight" style={{ color: feature.charColor }}>{feature.title}</h3>
                                     </div>
                                     <p className="text-sm text-slate-500 dark:text-slate-400 font-bold leading-relaxed px-1">{feature.description}</p>
@@ -139,7 +139,7 @@ const HomeView: React.FC<HomeViewProps> = ({ setCurrentView }) => {
                 ))}
             </div>
             <div className="mt-16 text-center text-xs text-slate-400 dark:text-slate-500 font-bold">
-                <p>{UI_TEXT.common.unofficialLabel} • {UI_TEXT.common.dataBy} <a href="https://hisekai.org" target="_blank" rel="noopener noreferrer" className="text-cyan-500 hover:text-cyan-400 transition-colors underline decoration-dotted">Hi Sekai API</a></p>
+                <p>{UI_TEXT.common.unofficialLabel} • {UI_TEXT.common.dataBy} <a href="https://hisekai.org" target="_blank" rel="noopener noreferrer" className="text-cyan-500 hover:text-cyan-800 dark:hover:text-cyan-400 transition-colors underline decoration-dotted">Hi Sekai API</a></p>
             </div>
         </div>
     );

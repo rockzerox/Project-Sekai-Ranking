@@ -456,7 +456,6 @@ const EventComparisonView: React.FC<EventComparisonViewProps> = ({ linkedIds, on
 
                 {/* Compare Button */}
                 <Button 
-                    variant="gradient" 
                     disabled={isComparing || !canCompare} 
                     onClick={handleCompare} 
                     isLoading={isComparing}

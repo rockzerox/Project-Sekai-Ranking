@@ -58,7 +58,7 @@
 *   **排程** (`scripts/cron/`)：歸檔活動榜單並重算玩家統計。
 
 ### ▶️ 啟動、測試與建置
-需要 Node.js 18 以上。在專案根目錄建立 `.env`，填入 `SUPABASE_URL` 與 `SUPABASE_SERVICE_ROLE_KEY`。
+需要 Node.js 20.19 以上的 20 系列、22.13 以上的 22 系列，或 24 以上。在專案根目錄建立 `.env`，填入 `SUPABASE_URL` 與 `SUPABASE_SERVICE_ROLE_KEY`。
 
 ```bash
 npm install

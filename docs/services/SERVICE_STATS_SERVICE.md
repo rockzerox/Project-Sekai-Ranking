@@ -33,7 +33,7 @@
 過程中任何一步失敗就拋出錯誤，不清空資料表。
 
 > [!IMPORTANT]
-> 沒有 `unit_id` 的活動只計入 `all`，因此 `all` 不一定等於各 `unit_id` 的加總。
+> 沒有 `unit_id` 的活動只略過 `unit_id` 維度，`all`、`story_type`、`banner`、`four_star_cards` 照常計入，因此 `all` 不一定等於各 `unit_id` 的加總。
 
 ### 2.2 過期記號
 *   `markPlayerStatsStale`：把最舊一列的 `last_computed_at` 設為 1970 年。活動統計屬性有變時由 `syncEvents` 呼叫。

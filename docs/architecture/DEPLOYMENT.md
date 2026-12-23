@@ -14,7 +14,7 @@ API 細節見 [API_ARCHITECTURE.md](API_ARCHITECTURE.md)，排程見 [SCRIPTS_SP
 
 ## 2. 環境需求 (Prerequisites)
 
-*   **Node.js**: `package.json` 的 `engines` 為 `>=18`；歸檔排程使用 Node 24。
+*   **Node.js**: 20.19 以上的 20 系列、22.13 以上的 22 系列，或 24 以上（`package-lock.json` 中相依套件的要求；`package.json` 的 `engines` 寫的是 `>=18`）。歸檔排程使用 Node 24。
 *   **Supabase 專案**: 資料表結構見 [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)。
 *   **Microsoft Edge**: 只有跑瀏覽器冒煙測試的機器需要。
 

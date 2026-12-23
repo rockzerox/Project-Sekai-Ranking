@@ -41,7 +41,7 @@
 *   **一般模式**: 篩選 `eventDetails[id].banner === activeCharId`。
 *   **WL 模式**: 
     *   讀取所有 WL 活動數據。
-    *   **資料來源**: `/api/stats/border-stats` 與 `/api/event/{id}/top100`、`/api/event/{id}/border`。
+    *   **資料來源**: `/api/stats/border-stats`。
     *   計算該角色在所有角色中的相對排名 (Total Rank / Daily Rank)。
 
 ### 2.2 輪播互動 (Carousel Logic)
@@ -92,10 +92,13 @@ sequenceDiagram
     View->>View: 根據篩選結果計算統計指標 (Max, Mean, etc.)
     
     alt 篩選模式為 World Link
-        View->>API: GET /event/{id}/top100 與 /border
-        API-->>View: 回傳 WL 章節榜單
-        View->>View: 執行 Chapter Extraction 找到該角色章節
+        View->>API: GET /stats/border-stats
+        API-->>View: 回傳 WL 章節榜線統計
+        View->>View: 取出該角色的章節
         View->>View: 計算全伺服器角色排名 (Relative Rank)
+    else 其他篩選模式
+        View->>API: GET /event/{id}/top100 與 /border
+        API-->>View: 回傳活動榜單
     end
     
     View->>User: 渲染角色履歷、統計卡片與活動列表

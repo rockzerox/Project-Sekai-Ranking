@@ -74,7 +74,7 @@ const giveUpThreshold = targetScore - maxGain;
 
 #### C. 狀態管理與特殊邏輯
 *   **`useRankings`**: 封裝了單一 `fetch` 邏輯，並保證了資料同步防呆機制（特別是透過 `closed_at` 映射確保計時器能在空窗期時穩定掛載）。
-*   **最後更新時間 (Last Updated)**: 強制取得目前資料的**請求送出時間**（本機時間）；沿用 30 秒內的回應時不往後移。
+*   **最後更新時間 (Last Updated)**: 顯示取得目前資料那次請求的送出時間（本機時間）；沿用 30 秒內的回應時，時間不往後移。
 *   **`currentPage`**: 控制顯示一般榜單 (number) 或是精彩片段 ('highlights')。進入精彩片段模式時，只保留 `rank >= 100` 的列。狀態與分頁邏輯在 `src/hooks/useRankingView.ts`。
 
 #### D. WL 歷史分數整合 (Phase 2 新增)

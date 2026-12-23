@@ -11,7 +11,7 @@
 
 ## 2. 技術實作 (Technical Implementation)
 *   **`HISEKAI_API_BASE`**: 環境變數 `HISEKAI_API_BASE`，預設 `https://api.hisekai.org/tw`。排程另在 `scripts/cron/deps.ts` 定義固定網址。
-*   **`quoteBigInts`**: 在 `JSON.parse` 前把超過 15 位數的整數加上引號，避免精度遺失。前端的同名函式在 `src/utils/bigInt.ts`。
+*   **`quoteBigInts`**: 在 `JSON.parse` 前把 15 位數以上的整數加上引號，避免精度遺失。前端的同名函式在 `src/utils/bigInt.ts`。
 
 ## 3. 模組依賴 (Module Dependencies)
 *   無外部依賴。

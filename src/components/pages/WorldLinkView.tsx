@@ -302,6 +302,8 @@ const WorldLinkView: React.FC = () => {
                 </div>
             ) : statsFailed ? (
                 <ErrorMessage message={UI_TEXT.worldLink.statsFailed} onRetry={() => setStatsAttempt(n => n + 1)} />
+            ) : aggregatedData.length === 0 ? (
+                <p className="py-20 text-center text-slate-500 dark:text-slate-400">{UI_TEXT.worldLink.empty}</p>
             ) : (
                 <div className="min-h-[400px]">
                     {contentMode === 'chart' ? (

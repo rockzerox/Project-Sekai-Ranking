@@ -23,6 +23,10 @@ export const UI_TEXT = {
       activeFilters: "目前篩選："
     }
   },
+  ranking: {
+    empty: "目前沒有榜單資料。",
+    liveFailed: "無法載入現時活動資料。",
+  },
   pageError: {
     title: "這個頁面無法顯示",
     description: "你可以重新整理頁面，或改開其他頁面。",
@@ -341,11 +345,13 @@ export const UI_TEXT = {
     }
   },
   rankAnalysis: {
+    loadFailed: "無法載入歷代榜線資料。",
     title: "活動榜線排名 (Rank Ranking)",
     description: "分析歷代及現時活動中各個排名的最高分紀錄",
     modes: { total: "總分", daily: "日均" }
   },
   playerAnalysis: {
+    loadFailed: "無法載入玩家統計資料。",
     title: "活躍玩家分析 (Active Player Analysis)",
     descriptionPrefix: "統計範圍：共",
     descriptionSuffix: "期活動 (含 World Link)",
@@ -391,6 +397,7 @@ export const UI_TEXT = {
     title: "World Link 綜合分析 (World Link Chapter Analysis)",
     description: "彙整所有 World Link 期數，比較各角色分數排行",
     chartTitle: "圖表分析",
+    empty: "這一輪還沒有統計資料。",
     statsFailed: "無法載入跨期統計數據。",
     modes: { activity: "活躍度", global: "全域顯示" }
   },

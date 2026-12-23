@@ -2,6 +2,7 @@
 import React from 'react';
 import { RankEntry, SortOption, CardsMap } from '../../types';
 import RankingItem from '../../components/shared/RankingItem';
+import { UI_TEXT } from '../../config/uiText';
 
 export interface RankingListProps {
   rankings: RankEntry[];
@@ -19,8 +20,7 @@ const RankingList: React.FC<RankingListProps> = ({ rankings, sortOption, hideSta
   if (rankings.length === 0) {
     return (
       <div className="text-center py-20">
-        <p className="text-slate-400 text-lg">No results found.</p>
-        <p className="text-slate-500">Try a different search term.</p>
+        <p className="text-slate-500 dark:text-slate-400">{UI_TEXT.ranking.empty}</p>
       </div>
     );
   }

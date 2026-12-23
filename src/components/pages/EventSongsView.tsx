@@ -5,6 +5,8 @@ import { UI_TEXT } from '../../config/uiText';
 import songDataRaw from '../../data/song.json';
 import EventFilterGroup, { EventFilterState } from '../ui/EventFilterGroup';
 import SongCarousel from '../ui/SongCarousel';
+import LoadingSpinner from '../ui/LoadingSpinner';
+import ErrorMessage from '../ui/ErrorMessage';
 import { ArrowUpDown } from 'lucide-react';
 
 interface SongData {
@@ -21,9 +23,12 @@ const songData = songDataRaw as Record<string, SongData>;
 
 interface EventSongsViewProps {
     allEvents: EventSummary[];
+    /** 清單請求還沒回應 */
+    isListLoading: boolean;
+    onRetry: () => void;
 }
 
-const EventSongsView: React.FC<EventSongsViewProps> = ({ allEvents }) => {
+const EventSongsView: React.FC<EventSongsViewProps> = ({ allEvents, isListLoading, onRetry }) => {
     const { eventDetails } = useConfig();
     
     const [filters, setFilters] = useState<EventFilterState>({
@@ -90,7 +95,6 @@ const EventSongsView: React.FC<EventSongsViewProps> = ({ allEvents }) => {
                     showTheme={false}
                     mode="multi"
                     containerClassName="flex flex-wrap gap-3 items-center"
-                    itemClassName="w-auto"
                 />
                 
                 <button 
@@ -102,14 +106,20 @@ const EventSongsView: React.FC<EventSongsViewProps> = ({ allEvents }) => {
                 </button>
             </div>
 
-            {/* Carousel */}
-            <div className="w-full">
-                <SongCarousel songs={filteredData} />
-            </div>
-            
-            <div className="mt-8 text-center text-slate-400 text-sm">
-                共 {filteredData.length} 首曲目
-            </div>
+            {allEvents.length === 0 ? (
+                isListLoading ? <LoadingSpinner /> : <ErrorMessage message={UI_TEXT.common.listFailed} onRetry={onRetry} />
+            ) : (
+                <>
+                    {/* Carousel */}
+                    <div className="w-full">
+                        <SongCarousel songs={filteredData} />
+                    </div>
+
+                    <div className="mt-8 text-center text-slate-400 text-sm">
+                        共 {filteredData.length} 首曲目
+                    </div>
+                </>
+            )}
         </div>
     );
 };

@@ -20,8 +20,11 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-.collapsible-content { max-height: 0; overflow: hidden; transition: max-height 0.5s ease-in-out; }
-.collapsible-content.open { max-height: 50000px; }
+/* 摺疊區塊：依實際高度開合；收合後 visibility 讓裡面的控制項不能用 Tab 走到。子層只能有一個元素 */
+.collapsible-content { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.25s ease, visibility 0.25s; }
+.collapsible-content.open { grid-template-rows: 1fr; visibility: visible; }
+.collapsible-content > * { min-height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .collapsible-content { transition: none; } }
 .custom-scrollbar::-webkit-scrollbar { width: 4px; }
 .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); }
 .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 2px; }

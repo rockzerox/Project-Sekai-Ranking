@@ -6,6 +6,7 @@ import Select from '../../components/ui/Select';
 import { useConfig } from '../../contexts/ConfigContext';
 import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { useLatestRequest } from '../../hooks/useLatestRequest';
+import ErrorMessage from '../../components/ui/ErrorMessage';
 import { UI_TEXT } from '../../config/uiText';
 import { getAssetUrl } from '../../utils/gameUtils';
 import { matchesEventFilters, summaryToDetail } from '../../utils/filterUtils';
@@ -25,6 +26,8 @@ const PlayerAnalysisView: React.FC = () => {
     const [topFrequent100, setTopFrequent100] = useState<PlayerStat[]>([]);
     const [topFrequentSpecificAll, setTopFrequentSpecificAll] = useState<Record<number, PlayerStat[]>>({});
     const [isAnalyzing, setIsAnalyzing] = useState(true);
+    const [loadFailed, setLoadFailed] = useState(false);
+    const [attempt, setAttempt] = useState(0);
     const [totalEventsCount, setTotalEventsCount] = useState(0);
     const [selectedSpecificRank, setSelectedSpecificRank] = useState<number>(1);
     const [metadata, setMetadata] = useState<{ totalTop100: number; rankCounts: Record<number, number> } | null>(null);
@@ -46,6 +49,7 @@ const PlayerAnalysisView: React.FC = () => {
         const isLatest = beginRequest();
         const fetchData = async () => {
             setIsAnalyzing(true);
+            setLoadFailed(false);
             try {
                 // 取得活動總數用於計算霸榜率，並依據目前的過濾維度做精準裁切
                 const events: EventSummary[] = await fetchJsonWithBigInt(`${API_BASE_URL}/event/list`);
@@ -93,6 +97,7 @@ const PlayerAnalysisView: React.FC = () => {
             } catch (e) {
                 console.error("PlayerAnalysis: Failed to fetch stats", e);
                 if (!isLatest()) return;
+                setLoadFailed(true);
                 // 清掉上一組篩選條件的結果，避免被當成目前條件的資料
                 setTopFrequent100([]);
                 setTopFrequentSpecificAll({});
@@ -102,11 +107,11 @@ const PlayerAnalysisView: React.FC = () => {
             }
         };
         fetchData();
-    }, [filters, beginRequest]);
+    }, [filters, beginRequest, attempt]);
 
         // 2. 獲取當前所選排名的清單與總人數
     const uniquePlayersCount = metadata?.totalTop100 || 0;
-    const uniqueSpecificRankCount = metadata?.rankCounts[selectedSpecificRank] || 0;
+    const uniqueSpecificRankCount = metadata?.rankCounts?.[selectedSpecificRank] || 0;
     const currentSpecificList = topFrequentSpecificAll[selectedSpecificRank] || [];
 
     // 渲染表格列
@@ -196,6 +201,8 @@ const PlayerAnalysisView: React.FC = () => {
                         </div>
                     </div>
                 )}
+
+            {loadFailed && !isAnalyzing && <ErrorMessage message={UI_TEXT.playerAnalysis.loadFailed} onRetry={() => setAttempt(n => n + 1)} className="mb-6" />}
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
                 {/* 左表：Top 100 總次數排行 */}

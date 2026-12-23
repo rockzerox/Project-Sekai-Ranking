@@ -7,6 +7,8 @@ import RefreshButton from '../ui/RefreshButton';
 import EventHeaderCountdown from '../ui/EventHeaderCountdown';
 import CountdownTimer from '../ui/CountdownTimer';
 import LoadingSpinner from '../ui/LoadingSpinner';
+import ErrorMessage from '../ui/ErrorMessage';
+import { UI_TEXT } from '../../config/uiText';
 import WorldLinkTabs from '../shared/WorldLinkTabs';
 import { useCardData } from '../../services/cardService';
 
@@ -30,6 +32,8 @@ const MobileHomeView: React.FC = () => {
         rankings,
         worldLinkChapters,
         isLoading,
+        error,
+        fetchRankings,
         eventName,
         liveEventId,
         liveEventTiming,
@@ -131,6 +135,14 @@ const MobileHomeView: React.FC = () => {
         }
         return undefined;
     }, [activeChapter]);
+
+    if (error && !isLoading) {
+        return (
+            <div className="px-4 py-4">
+                <ErrorMessage message={UI_TEXT.ranking.liveFailed} onRetry={() => fetchRankings('live', { fresh: true })} />
+            </div>
+        );
+    }
 
     // ── 結算中畫面 ──────────────────────────────────────────────────────────
     if (isCalculating && liveEventTiming) {
@@ -253,6 +265,8 @@ const MobileHomeView: React.FC = () => {
                         <div className="flex justify-center py-8">
                             <LoadingSpinner />
                         </div>
+                    ) : displayRankings.length === 0 ? (
+                        <p className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">{UI_TEXT.ranking.empty}</p>
                     ) : activeTab === 'thresholds' ? (
                         RANK_CARDS.map(({ rank, label, badgeClass, accentColor }) => {
                             const entry = getEntry(rank);

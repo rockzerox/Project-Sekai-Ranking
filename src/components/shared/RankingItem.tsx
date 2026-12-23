@@ -322,6 +322,7 @@ const RankingItem: React.FC<RankingItemProps> = ({ entry, sortOption, hideStats 
 
       {isClickable && (
           <div id={`details-${user.id}`} className={`collapsible-content ${isExpanded ? 'open' : ''}`}>
+            <div>
             <div className="p-3 sm:p-4 pt-2 border-t border-slate-200 dark:border-slate-700/50 bg-slate-50 dark:bg-black/20">
               {!hideStats && hasOpened && (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
@@ -330,6 +331,7 @@ const RankingItem: React.FC<RankingItemProps> = ({ entry, sortOption, hideStats 
                     <DetailStatCard title="過去 24 小時" stat={stats.last24h} />
                 </div>
               )}
+            </div>
             </div>
           </div>
       )}

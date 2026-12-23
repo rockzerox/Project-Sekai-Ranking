@@ -200,10 +200,10 @@ const SongCard: React.FC<SongCardProps> = ({
             <div className="flex-1 relative flex flex-col md:flex-row overflow-hidden bg-white dark:bg-slate-950">
                 
                 {/* Left (Desktop) / Top (Mobile): Song Image */}
-                <div className="w-full md:w-5/12 shrink-0 md:p-5 flex flex-col gap-4">
+                <div className="w-full md:w-5/12 flex-1 min-h-0 md:flex-none md:p-5 flex flex-col gap-4">
                     {/* Song Image Container */}
-                    <div className="w-full aspect-square p-6 md:p-0 relative">
-                        <div className="w-full h-full rounded-xl overflow-hidden shadow-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 relative group">
+                    <div className="w-full h-full md:h-auto md:aspect-square p-4 md:p-0 relative flex justify-center">
+                        <div className="h-full max-w-full aspect-square md:w-full rounded-xl overflow-hidden shadow-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 relative group">
                             <img 
                                 {...LAZY_IMG} 
                                 src={songCoverUrl} 
@@ -225,7 +225,7 @@ const SongCard: React.FC<SongCardProps> = ({
                 </div>
 
                 {/* Right (Desktop) / Bottom (Mobile): Details */}
-                <div className="w-full md:w-7/12 flex flex-col md:p-5 md:pl-0">
+                <div className="w-full md:w-7/12 shrink-0 md:shrink flex flex-col md:p-5 md:pl-0">
                     
                     {/* Event Banner - Always Visible */}
                     <div className="px-6 pb-2 md:p-0 md:mb-4">
@@ -241,7 +241,7 @@ const SongCard: React.FC<SongCardProps> = ({
                     </div>
 
                     {/* Mobile MV Buttons - Below Banner */}
-                    <div className="px-6 pb-6 md:hidden flex gap-3">
+                    <div className="px-6 pb-4 md:hidden flex gap-3">
                         {renderMvButtons()}
                     </div>
 

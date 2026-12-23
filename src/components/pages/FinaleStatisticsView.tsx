@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useConfig } from '../../contexts/ConfigContext';
 import { useEventList } from '../../hooks/useEventList';
 import { useCardData, getCharacterIdByCardId } from '../../services/cardService';
@@ -42,6 +42,16 @@ export const FinaleStatisticsView: React.FC = () => {
   const [mode, setMode] = useState<'avatar' | 'bar'>('avatar');
   const [selectedChar, setSelectedChar] = useState<number>(20);
   const [expandedRank, setExpandedRank] = useState<number | null>(null);
+
+  const playerSection = useRef<HTMLElement>(null);
+  // 單欄版面（寬度小於 lg）時名單在畫面下方，點角色後捲過去
+  const selectChar = (c: number) => {
+    setSelectedChar(c);
+    setExpandedRank(null);
+    if (window.matchMedia('(min-width: 1024px)').matches) return;
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    requestAnimationFrame(() => playerSection.current?.scrollIntoView({ behavior, block: 'start' }));
+  };
 
   // Fetch finale multi-player rankings
   useEffect(() => {
@@ -528,10 +538,7 @@ export const FinaleStatisticsView: React.FC = () => {
                           return (
                             <button
                               key={c}
-                              onClick={() => {
-                                setSelectedChar(c);
-                                setExpandedRank(null);
-                              }}
+                              onClick={() => selectChar(c)}
                               className={`relative rounded-xl ${frameCls} p-0.5 flex flex-col items-center gap-0.5 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition ${
                                 isSel ? 'ring-2 ring-offset-1 dark:ring-offset-slate-800' : ''
                               }`}
@@ -591,10 +598,7 @@ export const FinaleStatisticsView: React.FC = () => {
                     return (
                       <button
                         key={c}
-                        onClick={() => {
-                          setSelectedChar(c);
-                          setExpandedRank(null);
-                        }}
+                        onClick={() => selectChar(c)}
                         className={`w-full min-h-0 flex items-center gap-1.5 px-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-700/50 transition ${
                           isSel ? 'bg-slate-100 dark:bg-slate-700/60' : ''
                         }`}
@@ -641,7 +645,7 @@ export const FinaleStatisticsView: React.FC = () => {
         </section>
 
         {/* Right Column: Player Records for Selected Character (7 cols) */}
-        <section className="lg:col-span-7 bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col min-h-0">
+        <section ref={playerSection} className="scroll-mt-16 lg:col-span-7 bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col min-h-0">
           {/* Character Header */}
           <div className="p-3.5 border-b border-slate-200 dark:border-slate-700 flex items-center gap-3">
             {getAssetUrl(String(selectedChar), 'character') && (

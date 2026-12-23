@@ -29,6 +29,8 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
     // Keyboard navigation
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
+            // 打字、選單或對話框開著時，方向鍵是它們的
+            if ((e.target as Element).closest('input, select, textarea') || document.querySelector('[role="dialog"]')) return;
             if (e.key === 'ArrowLeft') handlePrev();
             if (e.key === 'ArrowRight') handleNext();
         };
@@ -97,7 +99,7 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
 
     return (
         <motion.div 
-            className="relative w-full h-[750px] flex justify-center items-center overflow-hidden bg-slate-100 dark:bg-slate-900 rounded-[3rem] border-8 border-slate-200 dark:border-slate-800 shadow-2xl ring-1 ring-white/10 group touch-pan-y"
+            className="relative isolate w-full h-[calc(100vh-10rem)] supports-[height:100dvh]:h-[calc(100dvh-10rem)] min-h-[420px] max-h-[750px] md:!h-[750px] flex justify-center items-center overflow-hidden bg-slate-100 dark:bg-slate-900 rounded-3xl md:rounded-[3rem] border-4 md:border-8 border-slate-200 dark:border-slate-800 shadow-2xl ring-1 ring-white/10 group touch-pan-y"
             onPanEnd={onPanEnd}
         >
             {/* Speaker Mesh Texture Background */}
@@ -164,8 +166,8 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
                 </div>
             </div>
 
-            {/* Items */}
-            <div className="relative w-full h-full flex justify-center items-center z-10">
+            {/* Items：手機上避開上方的預覽與下方的頁碼 */}
+            <div className="absolute inset-x-0 top-36 bottom-12 md:inset-0 flex justify-center items-center z-10">
                 <AnimatePresence initial={false} mode="popLayout">
                     {offsets.map((offset) => {
                         const safeIndex = ((activeIndex + offset) % songs.length + songs.length) % songs.length;
@@ -205,8 +207,9 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
                                 style={{
                                     width: isCenter ? 900 : 300,
                                     height: isCenter ? 550 : 300,
-                                    // Use max-width for responsiveness
-                                    maxWidth: '90vw',
+                                    // 不超過視窗與輪播本身
+                                    maxWidth: 'min(90vw, calc(100% - 8px))',
+                                    maxHeight: '100%',
                                 }}
                                 onClick={() => {
                                     if (!isCenter) {
@@ -243,7 +246,7 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
             </button>
 
             {/* Pagination Dots (Optional, but nice for context) */}
-            <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2 z-[60]">
+            <div className="absolute bottom-3 md:bottom-8 left-1/2 -translate-x-1/2 flex gap-2 z-[60]">
                 {songs.length <= 20 && songs.map((_, idx) => (
                     <div 
                         key={idx}

@@ -69,8 +69,8 @@ const MainContent: React.FC = () => {
     return () => { active = false; };
   }, [route, isWorldLink, redirect, eventListAttempt]);
 
-  // 詳情頁什麼都取不到時重試：清單重取後詳情頁重新掛載，排名也會重送
-  const retryEventDetail = () => {
+  // 清單重取；詳情頁等清單時重新掛載，排名也會重送
+  const retryEvents = () => {
       setIsEventListAnswered(false);
       retryEventList();
       setEventListAttempt(n => n + 1);
@@ -104,7 +104,7 @@ const MainContent: React.FC = () => {
                           event={selectedEvent} 
                           onBack={closeEvent}
                           allEvents={allEvents}
-                          onRetry={retryEventDetail}
+                          onRetry={retryEvents}
                       />
                   );
               }
@@ -127,7 +127,7 @@ const MainContent: React.FC = () => {
           case 'resourceEstimator': return <ResourceEstimatorView />;
           case 'playerProfile': return <PlayerProfileView />;
           case 'mySekaiMining': return <MySekaiMiningView />;
-          case 'eventSongs': return <EventSongsView allEvents={allEvents} />;
+          case 'eventSongs': return <EventSongsView allEvents={allEvents} isListLoading={!isEventListAnswered} onRetry={retryEvents} />;
           default: return <HomeView setCurrentView={navigate} />;
       }
   };

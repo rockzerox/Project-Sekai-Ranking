@@ -11,6 +11,7 @@ import { matchesEventFilters } from '../../utils/filterUtils';
 import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { UI_TEXT } from '../../config/uiText';
 import SegmentedSwitch from '../../components/ui/SegmentedSwitch';
+import ErrorMessage from '../../components/ui/ErrorMessage';
 
 interface EventStat {
     eventId: number;
@@ -32,6 +33,8 @@ const RankAnalysisView: React.FC = () => {
     const { eventDetails, getEventColor, isWorldLink } = useConfig();
     const [processedStats, setProcessedStats] = useState<EventStat[]>([]);
     const [isAnalyzing, setIsAnalyzing] = useState(true);
+    const [loadFailed, setLoadFailed] = useState(false);
+    const [attempt, setAttempt] = useState(0);
     const [selectedBorderRank, setSelectedBorderRank] = useState<number>(1000);
     const [displayMode, setDisplayMode] = useState<'total' | 'daily'>('total');
     
@@ -44,6 +47,7 @@ const RankAnalysisView: React.FC = () => {
         const runAnalysis = async () => {
             try {
                 setIsAnalyzing(true);
+                setLoadFailed(false);
                 const listData: EventSummary[] = await fetchJsonWithBigInt(`${API_BASE_URL}/event/list`);
                 if (!alive || !listData) return;
                 
@@ -114,17 +118,17 @@ const RankAnalysisView: React.FC = () => {
                             }
                         });
                     }
-                } catch (statsErr) { console.error("RankAnalysis: Failed to fetch historical border stats", statsErr); }
+                } catch (statsErr) { console.error("RankAnalysis: Failed to fetch historical border stats", statsErr); if (alive) setLoadFailed(true); }
 
                 if (alive) {
                     setProcessedStats(Array.from(statsMap.values()));
                     setIsAnalyzing(false);
                 }
-            } catch (e) { console.error("Analysis failed", e); if (alive) setIsAnalyzing(false); }
+            } catch (e) { console.error("Analysis failed", e); if (alive) { setLoadFailed(true); setIsAnalyzing(false); } }
         };
         runAnalysis();
         return () => { alive = false; };
-    }, [isWorldLink]); 
+    }, [isWorldLink, attempt]); 
 
     const { top1List, top10List, top100List, borderRankList } = useMemo(() => {
         const getMetric = (stat: EventStat, rawScore: number) => displayMode === 'total' ? rawScore : Math.ceil(rawScore / Math.max(0.1, stat.duration));
@@ -213,7 +217,7 @@ const RankAnalysisView: React.FC = () => {
     return (
         <div className="w-full py-4 animate-fadeIn">
             <div className="mb-6"><div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-4"><div><h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">{UI_TEXT.rankAnalysis.title}</h2><p className="text-slate-500 dark:text-slate-400">{UI_TEXT.rankAnalysis.description}</p></div>
-            <div className="flex flex-wrap items-center gap-3"><EventFilterGroup filters={filters} onFilterChange={setFilters} mode="multi" containerClassName="flex flex-wrap gap-2 items-center" itemClassName="w-full sm:w-auto" />
+            <div className="flex flex-wrap items-center gap-3"><EventFilterGroup filters={filters} onFilterChange={setFilters} mode="multi" containerClassName="flex flex-wrap gap-2 items-center" />
             <SegmentedSwitch
                 label="分數模式"
                 size="xl"
@@ -230,6 +234,7 @@ const RankAnalysisView: React.FC = () => {
                 </div>
             )}
             </div>
+            {loadFailed && !isAnalyzing && <ErrorMessage message={UI_TEXT.rankAnalysis.loadFailed} onRetry={() => setAttempt(n => n + 1)} className="mb-6" />}
             <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-6 mb-10">
                 <DashboardTable 
                     title={`Top 1 ${modeLabel}`} 

@@ -37,8 +37,10 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ title, children
         </svg>
       </div>
       <div className={`collapsible-content ${isOpen ? 'open' : ''}`}>
-        <div className="p-4 border-t border-slate-200 dark:border-slate-700">
-          {children}
+        <div>
+          <div className="p-4 border-t border-slate-200 dark:border-slate-700">
+            {children}
+          </div>
         </div>
       </div>
     </div>

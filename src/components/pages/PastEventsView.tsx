@@ -171,7 +171,7 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
                     )}
                  </button>
              </div>
-             <EventFilterGroup filters={filters} onFilterChange={setFilters} mode="multi" containerClassName="flex flex-wrap gap-3 items-center" itemClassName="w-full sm:w-auto" />
+             <EventFilterGroup filters={filters} onFilterChange={setFilters} mode="multi" containerClassName="flex flex-wrap gap-3 items-center" />
           </div>
       </div>
 

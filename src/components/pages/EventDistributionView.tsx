@@ -218,14 +218,26 @@ const EventDistributionView: React.FC = () => {
         };
     }, [events, filter, isMatch]);
 
-    const handleWheel = (e: React.WheelEvent) => {
-        const max = Math.max(0, allMonths.length - VIEWPORT_MONTHS);
-        if (max === 0) return;
-        setScrollIndex(prev => {
-            const step = e.deltaY > 0 ? 1 : -1;
-            return Math.max(0, Math.min(prev + step, max));
-        });
-    };
+    // React 的 wheel 監聽是 passive，擋不了頁面捲動，改掛原生監聽。
+    // 時間軸有移動時才擋；到頭了就讓頁面照常捲
+    const [timeline, setTimeline] = useState<HTMLDivElement | null>(null);
+    const scrollRef = useRef(scrollIndex);
+    useEffect(() => { scrollRef.current = scrollIndex; }, [scrollIndex]);
+
+    useEffect(() => {
+        if (!timeline) return;
+        const onWheel = (e: WheelEvent) => {
+            if (e.ctrlKey || !e.deltaY) return;
+            const max = Math.max(0, allMonths.length - VIEWPORT_MONTHS);
+            const next = Math.max(0, Math.min(scrollRef.current + (e.deltaY > 0 ? 1 : -1), max));
+            if (next === scrollRef.current) return;
+            e.preventDefault();
+            scrollRef.current = next;
+            setScrollIndex(next);
+        };
+        timeline.addEventListener('wheel', onWheel, { passive: false });
+        return () => timeline.removeEventListener('wheel', onWheel);
+    }, [timeline, allMonths.length]);
 
     const jumpToYear = (year: string) => {
         let idx = allMonths.findIndex(m => m === `${year}/01`);
@@ -332,7 +344,7 @@ const EventDistributionView: React.FC = () => {
                 </div>
 
                 <div className="flex gap-2 h-[550px]">
-                    <div className="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl overflow-hidden flex flex-col" onWheel={handleWheel}>
+                    <div className="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl overflow-hidden flex flex-col" ref={setTimeline}>
                         <div className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
                             <div className="grid grid-cols-[50px_1fr] sm:grid-cols-[90px_1fr] gap-0 py-2">
                                 <div className="text-tiny font-black text-slate-900 dark:text-white text-right pr-4 uppercase">{UI_TEXT.eventDistribution.labels.date}</div>

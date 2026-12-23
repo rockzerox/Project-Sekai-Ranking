@@ -153,11 +153,11 @@ const EventFilterGroup: React.FC<EventFilterGroupProps> = ({
 
             {/* Active Tags */}
             {activeKeys.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 max-sm:gap-y-[22px] max-sm:py-[10px]">
                     {activeKeys.map(key => (
                         <span key={key} className={`flex items-center gap-1 bg-cyan-50 dark:bg-cyan-900/20 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800 px-2 py-1 rounded-md ${MOBILE_CLASSES.filter.label} font-medium`}>
                             {getFilterLabel(key, filters[key])}
-                            <button onClick={() => removeFilter(key)} className="hover:text-cyan-900 dark:hover:text-cyan-100 focus:outline-none ml-1">
+                            <button onClick={() => removeFilter(key)} aria-label="移除篩選" className="hover:text-cyan-900 dark:hover:text-cyan-100 focus:outline-none ml-1 flex items-center justify-center max-sm:w-[44px] max-sm:h-[44px] max-sm:-my-[14px] max-sm:ml-0 max-sm:-mr-[7px]">
                                 <X size={12} />
                             </button>
                         </span>

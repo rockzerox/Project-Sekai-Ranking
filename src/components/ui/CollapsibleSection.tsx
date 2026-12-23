@@ -25,7 +25,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ title, children
           }
         }}
       >
-        <span className="flex-1 flex items-center gap-2 overflow-hidden">{title}</span>
+        <span className="flex-1 min-w-0 flex items-center gap-2 overflow-hidden max-sm:overflow-visible">{title}</span>
         <svg
           className={`w-6 h-6 transform transition-transform duration-300 ${isOpen ? 'rotate-180' : ''} flex-shrink-0 ml-2`}
           fill="none"

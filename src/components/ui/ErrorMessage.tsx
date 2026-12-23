@@ -15,7 +15,7 @@ const ErrorMessage: React.FC<ErrorMessageProps> = ({ message, onRetry, className
       <strong className="font-bold">錯誤!</strong>
       <span className="block sm:inline ml-2">{message}</span>
       {onRetry && (
-        <Button size="sm" onClick={onRetry} className="mt-2 sm:mt-0 sm:ml-3">{UI_TEXT.common.retry}</Button>
+        <Button size="sm" onClick={onRetry} className="max-sm:min-h-[36px] mt-2 sm:mt-0 sm:ml-3">{UI_TEXT.common.retry}</Button>
       )}
     </div>
   );

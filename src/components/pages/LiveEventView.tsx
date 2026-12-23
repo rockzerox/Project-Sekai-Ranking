@@ -231,7 +231,7 @@ const LiveEventView: React.FC = () => {
                                 <div className="flex border-b border-slate-200 dark:border-slate-800 mb-4 gap-4">
                                     <button
                                         onClick={() => setActiveChartTab('chart')}
-                                        className={`pb-2 text-sm font-bold transition-all border-b-2 px-1 ${
+                                        className={`max-sm:min-h-[36px] pb-2 text-sm font-bold transition-all border-b-2 px-1 ${
                                             activeChartTab === 'chart'
                                                 ? 'border-cyan-500 text-cyan-500'
                                                 : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-400'
@@ -241,7 +241,7 @@ const LiveEventView: React.FC = () => {
                                     </button>
                                     <button
                                         onClick={() => setActiveChartTab('leaders')}
-                                        className={`pb-2 text-sm font-bold transition-all border-b-2 px-1 ${
+                                        className={`max-sm:min-h-[36px] pb-2 text-sm font-bold transition-all border-b-2 px-1 ${
                                             activeChartTab === 'leaders'
                                                 ? 'border-cyan-500 text-cyan-500'
                                                 : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-400'

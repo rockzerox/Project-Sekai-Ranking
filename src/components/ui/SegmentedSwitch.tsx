@@ -10,7 +10,7 @@ export interface SegmentOption<T extends string | number> {
   tone?: SegmentTone;
 }
 
-/** 所有分段鈕的尺寸都在這裡定義 */
+/** 所有分段鈕的尺寸都在這裡定義；手機上一律至少 36px 高 */
 const SIZES = {
   xs: 'px-2.5 py-0.5 text-tiny',
   sm: 'px-2.5 py-0.5 text-xs',
@@ -75,7 +75,7 @@ function SegmentedSwitch<T extends string | number>({
             type="button"
             aria-pressed={active}
             onClick={event => onChange(option.value, event)}
-            className={`inline-flex items-center justify-center gap-2 rounded-md font-bold whitespace-nowrap transition-colors ${SIZES[size]} ${active ? ACTIVE[variant][option.tone ?? 'cyan'] : INACTIVE} ${buttonClassName}`}
+            className={`inline-flex items-center justify-center gap-2 rounded-md font-bold whitespace-nowrap transition-colors max-sm:min-h-[36px] ${SIZES[size]} ${active ? ACTIVE[variant][option.tone ?? 'cyan'] : INACTIVE} ${buttonClassName}`}
           >
             {option.label}
           </button>

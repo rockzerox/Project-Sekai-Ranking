@@ -21,11 +21,11 @@ const RankingSection: React.FC<RankingSectionProps> = ({ view, scoreOnly, ...lis
     const highlightsToggleBtn = !isHighlights
         ? <button
             onClick={(e) => { e.stopPropagation(); setCurrentPage('highlights'); }}
-            className="sm:hidden px-2 py-0.5 text-tiny font-bold rounded border border-pink-500/40 text-pink-400 hover:bg-pink-900/30 transition-colors whitespace-nowrap flex-shrink-0"
+            className="sm:hidden hit-44 px-2 py-0.5 text-tiny font-bold rounded border border-pink-500/40 text-pink-400 hover:bg-pink-900/30 transition-colors whitespace-nowrap flex-shrink-0"
           >⚡ 精彩片段</button>
         : <button
             onClick={(e) => { e.stopPropagation(); setCurrentPage(1); }}
-            className="sm:hidden px-2 py-0.5 text-tiny font-bold rounded border border-cyan-500/40 text-cyan-400 hover:bg-cyan-900/30 transition-colors whitespace-nowrap flex-shrink-0"
+            className="sm:hidden hit-44 px-2 py-0.5 text-tiny font-bold rounded border border-cyan-500/40 text-cyan-400 hover:bg-cyan-900/30 transition-colors whitespace-nowrap flex-shrink-0"
           >↩ 前百排行榜</button>;
 
     const title = (

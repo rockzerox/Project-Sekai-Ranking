@@ -4,7 +4,7 @@
 **版本號**: 2.0.0
 
 **文件代號**: `PAGE_RANK_TREND`
-**對應視圖**: `currentView === 'trend'` (src/App.tsx)
+**對應視圖**: `src/components/pages/RankTrendView.tsx`（網址 `#/trend`）
 **主要用途**: 以折線圖視覺化呈現特定排名（如 Top 100）的分數隨活動期數演進的變化趨勢，分析台服環境的「內捲」程度。
 
 ---
@@ -33,11 +33,9 @@
 ### 2.1 資料獲取流程 (Data Fetching Flow)
 位於 `src/components/pages/RankTrendView.tsx`。
 
-1.  **取得列表**: 初始化時先取得全活動列表 `allEvents`。
-2.  **範圍過濾**: 根據使用者選擇的模式 (All/Year/ID)，篩選出 `targetEvents`。
-3.  **單次查詢**: 
-    *   使用 Supabase 客戶端發起單次查詢：`SELECT * FROM event_rankings WHERE event_id IN (...) AND rank = selectedRank AND chapter_char_id = -1`。
-4.  **錯誤處理**: 若某期活動無該名次數據（例如早期的 T10000），則該點數值為 0 或被過濾。
+1.  **取得資料**: 進入頁面時取得 `/api/event/list` 與 `/api/stats/border-stats`。
+2.  **範圍過濾**: 根據使用者選擇的模式 (All/Year/ID)，篩選出 `targetEvents`；預設為最近 20 期。
+3.  **取分數**: 從 `stats` 取各期所選名次的分數。
 
 ### 2.2 圖表繪製與統計 (Chart & Stats)
 *   **數據映射**: 將 API 回傳的 `TrendDataPoint` 轉換為 `LineChart` 需要的格式。
@@ -80,7 +78,7 @@
 *   `src/components/ui/EventFilterGroup.tsx`
 *   `src/components/ui/Select.tsx`
 *   `src/components/ui/Input.tsx` (ID 範圍輸入)
-*   `src/hooks/useRankings.ts`
+*   `src/hooks/useRankings.ts` (`fetchJsonWithBigInt`)
 *   `src/utils/mathUtils.ts` (計算統計數據)
 
 ## 5. 序列圖 (Sequence Diagram)
@@ -90,11 +88,11 @@ sequenceDiagram
     participant User as 使用者
     participant View as RankTrendView
     participant Chart as LineChart Component
-    participant DB as Supabase
+    participant API as /api
 
     User->>View: 選擇年份/範圍與排名基準 (如 T100)
-    View->>DB: 單次查詢目標活動與名次 (SELECT ... WHERE event_id IN (...) AND rank = ...)
-    DB-->>View: 回傳特定名次分數
+    View->>API: GET /event/list 與 /stats/border-stats
+    API-->>View: 活動清單與各期榜線
     View->>View: 計算平均值 (Mean) 與中位數 (Median)
     View->>Chart: 傳遞趨勢數據與統計線
     Chart-->>User: 渲染折線圖與統計徽章

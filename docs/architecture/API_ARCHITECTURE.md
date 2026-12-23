@@ -1,123 +1,153 @@
 # API 架構規格書 (API Architecture Specification)
 
 ## 1. 功能概述
-本專案採用「雙軌制 API 架構」，以確保在 Gemini AI Studio (本地開發環境) 與 Vercel (正式部署環境) 之間擁有一致的業務邏輯與開發體驗。
+後端是 `api/` 目錄下的七個 Vercel Serverless Functions。正式環境由 Vercel 執行；本機開發由 `server.ts` 載入同一批 handler 執行，兩邊的 API 邏輯是同一份程式碼。
+
+前端只呼叫同源的 `/api/...`，不含任何 Supabase 用戶端或金鑰。Supabase 只在伺服器端（`api/` 與 `scripts/`）使用。
 
 ## 2. 核心架構設計
 
-### 2.1. 三層式架構
-為了實現職責分離 (Separation of Concerns)，專案分為以下三層：
-1.  **邏輯層 (`lib/`)**：
-    *   核心業務邏輯所在地。
-    *   負責 Supabase 查詢、Hisekai API 請求、資料格式轉換與容錯邏輯。
-    *   **自給自足規範**：`api/` 與 `lib/` 下的檔案必須獨立運行，不應引入 `src/` 目錄下的任何模組。
-    *   **核心模組**：
-        *   `withFallback.ts`: 核心容錯包裝器。
-        *   `supabase.ts`: 統一的 Supabase Admin Client。
-        *   `hisekaiClient.ts`: Hisekai API Fetch 封裝。
-        *   `eventsService.ts`, `rankingsService.ts`, `statsService.ts`, `dataService.ts`: 業務邏輯服務。
-2.  **本地預覽層 (`server.ts`)**：
-    *   基於 Express。
-    *   僅用於 Gemini AI Studio 的本地預覽。
-    *   作為 `lib/` 的 Wrapper，將 Service 的結果透過 Express 路由回傳。
-3.  **正式部署層 (`api/` 目錄)**：
-    *   基於 Vercel API Routes (Serverless Functions)。
-    *   用於正式部署到 Vercel。
-    *   同樣作為 `lib/` 的 Wrapper，符合 Vercel 的函式規範。
+### 2.1. 目錄
+| 路徑 | 內容 |
+| :--- | :--- |
+| `api/event/`、`api/stats/`、`api/user/` | 七個函式的進入點 |
+| `api/_lib/supabase.ts` | Supabase Client（`supabaseAdmin`、`supabase`） |
+| `api/_lib/upstream.ts` | 上游 API 網址 `HISEKAI_API_BASE` 與大整數轉字串 `quoteBigInts` |
+| `api/_lib/paging.ts` | `readAll`（依序分頁）、`readAllParallel`（平行分頁），每頁 1000 筆 |
+| `api/_lib/rankingsService.ts` | 榜單查詢與格式轉換 |
+| `api/_lib/statsService.ts` | 玩家活躍統計重算（歸檔腳本使用） |
+| `api/_lib/withFallback.ts` | 回應信封與降級流程 |
 
-### 2.2. 容錯架構 (Fault-Tolerance Architecture)
-為了確保高可用性，正式部署層 (`api/`) 導入了 `withFallback` 機制：
+`_` 開頭的目錄不會成為路由。`api/` 不引入 `src/` 的模組。
 
-1.  **第一層：Supabase (Primary)**
-    *   優先從 Supabase 讀取預計算或已入庫的資料。
-    *   優點：極速回應、減少對原始 API 的壓力。
-2.  **第二層：Hisekai API (Fallback)**
-    *   若 Supabase 無資料或查詢失敗，自動轉向原始 API (`api.hisekai.org/tw`)。
-    *   優點：確保資料即時性與完整性。
-3.  **第三層：Stale Cache (Last Defense)**
-    *   若前兩者皆失敗，回傳記憶體中最近一次成功的快取資料。
-    *   優點：在極端故障情況下仍能提供基本服務。
+### 2.2. 本機轉接層 (`server.ts`)
+*   掃描 `api/`（略過 `_` 開頭者）建立路由，靜態路段優先於 `[param]`。
+*   讀取 `vercel.json` 的 `rewrites`：直接對應到檔案者優先，否則套用改寫。
+*   把路徑參數併入 `req.query` 後呼叫 handler；找不到路由回 404，handler 拋錯回 500。
+*   只監聽 `127.0.0.1`，埠號取 `PORT`，預設 3000。
+*   `NODE_ENV` 不是 `production` 時掛載 Vite middleware；否則提供 `dist/` 靜態檔並以 `index.html` 兜底。
+*   不套用 `vercel.json` 的 `headers`；各 handler 自行設定的回應標頭照常輸出。
 
-### 2.3. 資料處理流程
-所有 API 請求均遵循以下流程：
-1.  **觸發**：前端呼叫 `/api/...`（全站統一使用 `fetchJsonWithBigInt`）。
-2.  **路由分發**：
-    *   本地環境：由 `server.ts` 攔截。
-    *   正式環境：由 Vercel 根據 `api/` 目錄分發至對應的 Serverless Function。
-3.  **容錯執行 (`withFallback`)**：
-    *   呼叫 `supabaseAdmin` 進行資料庫查詢。
-    *   必要時呼叫 `fetchHisekai` 進行 API 請求。
-4.  **回傳**：回傳統一包裝信封格式：
-    ```json
-    {
-      "source": "supabase" | "hisekai" | "stale-cache",
-      "data": { ... }
-    }
-    ```
+## 3. API 端點列表
 
-### 2.4. World Link 動態章節資料流 (World Link Chapters Dataflow)
+### 3.1. 七個函式
+| 檔案 | 端點 | 主要來源 | 備援 |
+| :--- | :--- | :--- | :--- |
+| `api/event/list.ts` | `/api/event/list` | Supabase `events` | Hi Sekai `/event/list` |
+| `api/event/[id]/rankings.ts` | `/api/event/:id/rankings` | Supabase `event_rankings` | 無 |
+| `api/event/live/rankings.ts` | `/api/event/live/rankings` | Hi Sekai 即時榜單 | 僅榜線部分可降級為空陣列 |
+| `api/stats/border-stats.ts` | `/api/stats/border-stats` | Supabase `event_border_stats`、`wl_chapter_border_stats` | 由 `event_rankings` 即時聚合 |
+| `api/stats/top-players.ts` | `/api/stats/top-players` | Supabase `player_activity_stats`、`players` | 無 |
+| `api/user/[id]/profile.ts` | `/api/user/:id/profile` | Hi Sekai `/user/:id/profile` | 無 |
+| `api/user/[id]/rankings.ts` | `/api/user/:id/rankings` | Supabase `event_rankings` | 無 |
 
-World Link 的各章節資料完全動態化，不再依賴靜態 `WorldLinkDetail.json`：
+### 3.2. 改寫路徑 (`vercel.json`)
+| 路徑 | 對應 |
+| :--- | :--- |
+| `/api/event/live/top100` | `/api/event/live/rankings?type=top100` |
+| `/api/event/live/border` | `/api/event/live/rankings?type=border` |
+| `/api/event/:id/top100` | `/api/event/:id/rankings?type=top100` |
+| `/api/event/:id/border` | `/api/event/:id/rankings?type=border` |
+
+### 3.3. 回應格式
+`/api/event/list`、`/api/stats/border-stats`、`/api/stats/top-players`、`/api/user/:id/profile`、`/api/user/:id/rankings` 使用 `withFallback` 信封：
+
+```json
+{ "source": "supabase | hisekai | stale-cache", "data": {} }
+```
+
+全部來源失敗時回 503：`{ "source": "error", "error": "..." }`。
+
+榜單端點（`/api/event/:id/...`、`/api/event/live/...`）直接回傳資料本體，不包信封；失敗回 500 `{ "error": "Failed to fetch rankings" }`。
+
+前端的 `fetchJsonWithBigInt`（`src/hooks/useRankings.ts`）會解開信封，並把大整數 ID 轉為字串。
+
+### 3.4. 各端點內容
+
+**`/api/event/list`**: 名稱非空的活動，依 `id` 由小到大。
+
+**`/api/event/:id/rankings`**（`id` 缺漏回 400）:
+
+| `type` | 名次 | 回傳 |
+| :--- | :--- | :--- |
+| （省略） | 1–100、200–1000（每 100）、2000–5000（每 1000）、10000–100000（每 10000），含卡片資料 | `{ id, name, aggregate_at, rankings, chapters }` |
+| `top100` | 1–100 | `{ id, top_100_player_rankings, userWorldBloomChapterRankings }` |
+| `border` | 1、2、3、10、20、30、40、50、100、200、300、400、500、1000、2000、5000、10000、20000、30000、50000 | `{ id, border_player_rankings, userWorldBloomChapterRankingBorders }` |
+
+總榜是 `chapter_char_id = -1` 的列，其餘列依章節角色分組。
+
+**`/api/event/live/rankings`**:
+*   省略 `type`: 同時抓上游 top100 與 border 後合併，回傳 `{ id, name, aggregate_at, start_at, closed_at, ranking_announce_at, rankings, borders, chapters, chapterBorders, userWorldBloomChapterRankings, userWorldBloomChapterRankingBorders }`。border 失敗時榜線欄位為空陣列；top100 失敗回 500。
+*   `type=top100`: 上游回應原文。
+*   `type=border`: 上游回應原文；上游失敗時回空陣列的 JSON。
+
+**`/api/stats/border-stats`**: `{ stats: [{ eventId, top1, top10, top50, top100, borders }], wlStats: [{ eventId, chapterCharId, durationDays, ... }] }`，`borders` 為 200、300、400、500、1000、2000、5000、10000。即時聚合的備援結果沒有 `durationDays`。
+
+**`/api/stats/top-players`**: 參數 `dimension_type`（預設 `all`）與 `dimension_id`（預設 0）。回傳 `{ data: { topFrequent100, topFrequentSpecific }, metadata: { totalTop100, rankCounts } }`，各名單取 15 人，玩家附 `unitCounts`。
+
+**`/api/user/:id/rankings`**: 該玩家在 `event_rankings` 的全部列（`event_id`、`rank`、`score`、`chapter_char_id`）。
+
+**`/api/user/finale/rankings?anchorEvent=180`**: 第 180 期終章（`chapter_char_id = 0`）前百與卡片資料，加上這些玩家在更早期數的前百紀錄，回傳 `{ eventId, finale, history }`。`anchorEvent` 缺漏或不是 180 回 400。終章期數在 `api/user/[id]/rankings.ts` 定義，前端在 `src/config/constants.ts` 另有一份，兩處需一致。
+
+## 4. 快取、逾時與降級
+
+### 4.1. `Cache-Control`
+| 端點 | 正常回應 |
+| :--- | :--- |
+| `/api/event/list` | `public, s-maxage=3600, stale-while-revalidate=600` |
+| `/api/event/:id/rankings`（含改寫路徑） | `public, s-maxage=86400, stale-while-revalidate=3600`（在查詢前設定，500 回應也帶此標頭） |
+| `/api/event/live/rankings`（含改寫路徑） | `no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0`，另加 `Pragma`、`Expires` |
+| `/api/stats/border-stats` | `public, s-maxage=1800, stale-while-revalidate=600`；即時聚合備援為 `s-maxage=300, stale-while-revalidate=60` |
+| `/api/stats/top-players` | `public, s-maxage=600, stale-while-revalidate=120` |
+| `/api/user/:id/profile` | `s-maxage=300, stale-while-revalidate=60` |
+| `/api/user/:id/rankings` | `s-maxage=300, stale-while-revalidate=60` |
+| `/api/user/finale/rankings` | `public, s-maxage=86400, stale-while-revalidate=3600` |
+
+`withFallback` 端點在降級時覆寫：過期快取 `public, s-maxage=60`，503 為 `no-store`。
+
+靜態資源 `/assets/*` 由 `vercel.json` 設定 `public, max-age=31536000, immutable`。
+
+### 4.2. 逾時
+程式沒有為資料庫查詢或上游請求設定逾時，`vercel.json` 也沒有 `maxDuration`；函式執行時間上限依 Vercel 專案設定。
+
+### 4.3. 降級流程 (`withFallback`)
+1.  主要來源（Supabase）。查詢失敗或回傳 `null` 時進下一層；有備援的端點把空陣列也視為無資料。
+2.  備援來源（有設定者）。
+3.  同一函式實例記憶體中 30 分鐘內的成功結果（`source: "stale-cache"`）。
+4.  503。
+
+### 4.4. 前端的回應重複使用 (`src/utils/requestCache.ts`)
+`fetchJsonWithBigInt` 對 `/api/event/list` 與 `/api/stats/border-stats` 在 10 分鐘內、`/api/event/live/rankings` 在 30 秒內重複使用回應；重新整理鈕以 `fresh` 略過。
+
+## 5. 環境變數（伺服器端）
+| 變數 | 用途 | 未設定時 |
+| :--- | :--- | :--- |
+| `SUPABASE_URL` | Supabase 專案網址 | 改用 `VITE_SUPABASE_URL` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase 服務金鑰 | 無替代值 |
+| `HISEKAI_API_BASE` | 上游 API 網址（`api/` 使用） | `https://api.hisekai.org/tw` |
+| `PORT` | 只有 `server.ts` 使用 | 3000 |
+
+`src/` 不讀任何環境變數。
+
+## 6. World Link 章節資料流
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Hisekai as Hisekai API (/event/list)
-    participant Cron as Cron / eventsService
-    participant Supabase as Supabase (events 表)
-    participant API as Vercel /api/event/list
-    participant Frontend as Frontend (ConfigContext)
+    participant Hisekai as Hi Sekai API
+    participant Cron as scripts/cron/syncEvents.ts
+    participant Supabase as Supabase (events)
+    participant API as /api/event/list
+    participant Frontend as ConfigContext
 
-    Note over Hisekai,Supabase: 後端排程同步階段 (Sync Phase)
-    Cron->>Hisekai: GET /event/list (含 chapters 陣列)
-    Cron->>Supabase: upsert events (合併 extra_data.chapters, 自動設 event_type='world_link')
-
-    Note over API,Frontend: 前台請求與解析階段 (Client Phase)
-    Frontend->>API: fetchJsonWithBigInt('/api/event/list')
-    API->>Supabase: select('*') from events
-    Supabase-->>API: events (含 extra_data.chapters)
-    API-->>Frontend: { source: 'database', data: events }
-    Note over Frontend: 1. 解開 {source, data} 信封<br/>2. 讀取 event.chapters ?? event.extra_data?.chapters<br/>3. 純函式 getWlRound(start_at) 推導輪次<br/>4. 動態計算 chorder, chDavg, isfinal 組裝 wlDetails
+    Cron->>Hisekai: GET /event/list
+    Cron->>Supabase: upsert events（章節寫入 extra_data.chapters）
+    Frontend->>API: fetchJsonWithBigInt
+    API->>Supabase: select events
+    Supabase-->>API: events
+    API-->>Frontend: { source: "supabase", data: events }
+    Note over Frontend: 讀取 event.chapters ?? event.extra_data.chapters<br/>以 getWlRound(start_at) 推導輪次<br/>組成 wlDetails
 ```
 
-
-## 3. API 端點列表
-
-### 3.1. 活動相關 (Events)
-| 端點路徑 | 方法 | Service 函式 | 功能描述 |
-| :--- | :--- | :--- | :--- |
-| `/api/event/list` | GET | `getEventsList` | 取得所有活動列表 |
-| `/api/event/:id` | GET | `getEventById` | 取得特定活動詳細資料 |
-
-### 3.2. 排名相關 (Rankings)
-| 端點路徑 | 方法 | Service 函式 | 功能描述 |
-| :--- | :--- | :--- | :--- |
-| `/api/event/live/rankings` | GET | `getUnifiedRankings` | **(大一統 API)** 取得當前活動 Top 100 與所有特定榜線之合併資料。支援 World Link 新舊 API 格式相容鏈（`player_top_100_rankings` / `player_border_rankings`），整合非對稱防呆告警並補齊章節時間戳（含 `ranking_announce_at`）傳遞。 |
-| `/api/event/:id/rankings` | GET | `getUnifiedRankings` | **(大一統 API)** 取得歷史活動 Top 100 與所有特定榜線之合併資料（包含章節數據解析與卡片型態相容分流） |
-
-### 3.3. 玩家與資料 (Data)
-| 端點路徑 | 方法 | Service 函式 | 功能描述 |
-| :--- | :--- | :--- | :--- |
-| `/api/user/:id/profile` | GET | `getPlayerProfile` | 取得玩家個人資料 |
-| `/api/user/:id/rankings` | GET | (Inline withFallback) | 取得特定玩家歷代 TOP 100 排名記錄（單人模式，快取 300 秒） |
-| `/api/user/finale/rankings?anchorEvent=180` | GET | (Inline withFallback) | **(多人終章模式)** 取得終章（第 180 期）TOP 100 玩家名冊與卡片數據，並分頁擷取其歷代活動與章節排名（三欄排序避免跨頁重複或遺漏，24 小時 CDN 快取） |
-| `/api/song/list` | GET | `getSongsData` | 取得歌曲資料庫 |
-
-### 3.4. 統計相關 (Stats)
-| 端點路徑 | 方法 | Service 函式 | 功能描述 |
-| :--- | :--- | :--- | :--- |
-| `/api/stats/top-players` | GET | (Inline) | 取得活躍玩家榜，回傳 `{ data, metadata }`，支援精準突破千筆大數據的分頁統計 (Paging) 以回傳真實全服總數。 |
-| `/api/stats/border-stats` | GET | `getBorderStats` | 取得活動榜線日均分與邊際數值 |
-
-## 4. 特殊策略與快取 (Caching & Strategy)
-*   **Live API 去快取**：為配合外部 Hisekai API 建議，`live` 相關端點 (如 `/api/event/live/rankings`) 已全面解除 Vercel 邊緣快取，以確保最即時的推播。
-*   **終章多人排名快取與三欄排序 (Finale Multi-player Caching & Ordering)**：
-    *   `/api/user/finale/rankings?anchorEvent=180` 採用 24 小時 CDN 快取 (`public, s-maxage=86400, stale-while-revalidate=3600`)。
-    *   為突破 Supabase 1,000 筆查詢上限，歷史數據採用分頁機制與三欄排序 `.order('event_id').order('rank').order('id')`，確保跨頁邊界的同名次玩家不產生重複或遺漏。
-    *   終章 ID 在 `api/user/[id]/rankings.ts` 內獨立定義，前端在 `src/config/constants.ts` 另有一份，兩者需同步修改；不一致時 API 回 400。
-*   **Metadata Enrichment**：部分 API (如 `top-players`) 為規避 1000 筆查詢上限，已改由後端直接使用分頁 (`range`) 將完整統計匯總為 `metadata`，供前端渲染真實圖表。
-*   **環境變數管理**：
-    *   前端僅使用 `VITE_` 開頭的變數。
-    *   後端 Service 優先使用 `SUPABASE_SERVICE_ROLE_KEY` 等安全金鑰，不暴露於前端。
-*   **CORS 與權限**：Vercel 環境下透過 `vercel.json` 或 API Header 進行安全管控。
-*   **背景運算外移**：耗時長、運算量大的預計算邏輯 (如玩家統計)，皆由獨立的 GitHub Actions 定時執行，不再佔用 Vercel 額度。
+## 7. 背景運算
+活動歸檔與玩家統計重算由 GitHub Actions 定時執行，不經過上述端點。見 [SCRIPTS_SPECIFICATION.md](SCRIPTS_SPECIFICATION.md)。

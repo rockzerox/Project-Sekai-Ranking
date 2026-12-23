@@ -15,13 +15,13 @@
 
 ### 1.1 核心功能
 *   **3D 橢圓形軌道輪播 (3D Elliptical Carousel)**:
-    *   利用正弦/餘弦三角函數與選中索引 `activeIndex` 計算 3D 橢圓位置，參數設為橫向半徑 A = `680` (左右跨度 1360px) 與縱向半徑 B = `130` (高低深度 260px)。
+    *   利用正弦/餘弦三角函數與選中索引 `activeIndex` 計算 3D 橢圓位置，橫向半徑 A 上限 `680`（`ORBIT_X`），依容器寬度縮小；縱向半徑 B = `130` (高低深度 260px)。容器寬度不足時，子功能按鈕改排在世界球下方。
     *   根據 Z 軸深度因子 (`depthFactor`) 動態遞減後方球體的大小 (Scale `0.72 ~ 1.0`) 與透明度 (Opacity `0.45 ~ 1.0`)，營造極強的立體空間深度。
 *   **世界球圓窗遮罩與主題發光 (Orb Circular Crop & Glow)**:
     *   將五大團體世界圖片（`LNsekai.png`、`MMJsekai.png`、`VBSsekai.png`、`WSsekai.png`、`25sekai.png`）承載於圓形遮罩 (`rounded-full overflow-hidden`)。
     *   中央選中世界球擁有專屬代表色發光 Coating Overlay 與外發光脈衝動畫（Pulse Glow）；滑鼠懸停時球體會平滑放大（Hover Scale-115），互動感極佳。
 *   **次選單加寬頭像 Inline 按鈕 (Submenu Inline Avatar Buttons)**:
-    *   當選中某個功能球時，左右兩側會浮現對應的子功能按鈕。按鈕尺寸加寬為 **`w-56 h-14`**，排版為 `justify-between px-4`，以 Icon + 文字 + 頭像一行呈現。
+    *   當選中某個功能球時，左右兩側（窄版為下方）會浮現對應的子功能按鈕。按鈕尺寸加寬為 **`w-56 h-14`**，排版為 `justify-between px-4`，以 Icon + 文字 + 頭像一行呈現。
     *   加上了 **`whitespace-nowrap`、`min-w-0` 與 `truncate`**，確保中文功能名稱在任何解析度下絕不換行。
     *   右側動態渲染該功能推薦代表角色的圓形小頭像 (**`w-8 h-8`**)，完美結合 IP 角色元素。
 *   **全息 HUD 說明面板 (Holographic HUD Information Panel)**:

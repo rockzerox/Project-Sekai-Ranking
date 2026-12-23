@@ -4,7 +4,7 @@
 > **Date**: 2026-08-25
 
 **文件代號**: `PAGE_EVENT_COMPARISON`
-**對應視圖**: `currentView === 'comparison'` (src/App.tsx)
+**對應視圖**: `src/components/pages/EventComparisonView.tsx`（網址 `#/comparison`）
 **主要用途**: 允許使用者並排比較任意兩期活動或 World Link 角色章節的榜單數據，分析分數膨脹趨勢與競爭型態差異。
 
 ---
@@ -41,12 +41,9 @@
 ### 2.1 資料獲取 (Data Fetching)
 位於 `src/components/pages/EventComparisonView.tsx` 的 `handleCompare` 函式。
 
-*   **一般模式 (General)**:
-    *   **歷史戰績**: 優先從 **Supabase** (`event_border_stats`) 查詢已歸檔的活動排名資料。
-    *   **API 補強**: 若 Supabase 無資料，則發起對 Hi Sekai API 的請求。
-*   **World Link 模式 (World Link)**:
-    *   **歷史戰績**: 優先從 **Supabase** (`userWorldBloomChapterRankings`) 查詢已歸檔的 WL 章節排名資料。
-    *   **API 補強**: 若 Supabase 無資料，則發起對 Hi Sekai API 的請求。
+*   兩種模式都呼叫 `/api/event/{id}/top100` 與 `/api/event/{id}/border`。
+*   **World Link 模式** 讀取回應中的 `userWorldBloomChapterRankings` 與 `userWorldBloomChapterRankingBorders`，天數取章節的 `chDavg`。
+*   一般比較的兩期會寫入網址 `#/comparison/<期數>/<期數>`；開啟這種網址會自動比較。World Link 比較不寫入網址。
 *   **數據合併**: 將 Top 100 詳細名單與 Border 概略名單合併、去重、排序，產生完整的 `SimpleRankData[]`。
 
 ### 2.2 圖表繪製邏輯 (Chart Logic)
@@ -89,7 +86,7 @@
 ## 4. 模組依賴 (Module Dependencies)
 
 *   `src/components/pages/EventComparisonView.tsx` (獨立組件，內含圖表邏輯)
-*   `src/lib/supabase.ts` (Supabase 客戶端)
+*   `src/hooks/useEventList.ts`
 *   `src/components/ui/Select.tsx`
 *   `src/components/ui/EventFilterGroup.tsx` (提供獨立的篩選狀態)
 *   `src/hooks/useRankings.ts` (複用 `fetchJsonWithBigInt`)
@@ -103,16 +100,15 @@ sequenceDiagram
     participant User as 使用者
     participant View as EventComparisonView
     participant Logic as 分析演算法 (getTrendAnalysis)
-    participant API as Hi Sekai API
-    participant DB as Supabase
+    participant API as /api
 
     User->>View: 選擇活動 A 與活動 B 並點擊比較
     par 請求活動 A 資料
-        View->>DB: 查詢 A 的歷史戰績
-        DB-->>View: 回傳已歸檔數據 (若無則請求 API)
+        View->>API: GET /event/A/top100 與 /border
+        API-->>View: A 的榜單
     and 請求活動 B 資料
-        View->>DB: 查詢 B 的歷史戰績
-        DB-->>View: 回傳已歸檔數據 (若無則請求 API)
+        View->>API: GET /event/B/top100 與 /border
+        API-->>View: B 的榜單
     end
     View->>View: 數據正規化 (可選日均分校正)
     View->>Logic: 執行區間陡峭度與離散度分析

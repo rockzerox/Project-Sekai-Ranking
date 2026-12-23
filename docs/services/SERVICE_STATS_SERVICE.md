@@ -1,52 +1,49 @@
 # 📈 數據分析微服務 (Stats Service)
 
-> **Document Name**: SERVICE_STATS_SERVICE.md
-> **Version**: v2.1.0
-> **Date**: 2026-08-25
-
 **文件代號**: `SERVICE_STATS_SERVICE`
 **檔案路徑**: `api/_lib/statsService.ts`
-**主要用途**: 大量歷史數據的聚合計算引擎，負責生成五大維度玩家戰績統整資料表，供玩家分析頁面快速查閱。
+**主要用途**: 重算玩家活躍統計表 `player_activity_stats`，供活躍玩家分析頁查詢。
 
 ---
 
 ## 1. 功能概述 (Feature Overview)
 
-本模組主要被 **獨立排程腳本 (`scripts/cron/cron-runner.ts`)** 或 **一次性遷移腳本 (`scripts/maintenance/migrate-historic-stats.ts`)** 喚醒。不介入與前端搶奪回應時間的一線流程，負責將歷史原始資料聚合成「玩家活動統計表」或「活動分數線大表」。
+本模組沒有副作用，資料庫用戶端由呼叫端傳入。呼叫者是歸檔排程（`scripts/cron/runJob.ts`）與 `scripts/maintenance/migrate-historic-stats.ts`。API 端點不呼叫它。
+
+匯出：`recomputeAllPlayerStats`、`markPlayerStatsStale`、`arePlayerStatsStale`、`PlayerActivityStats`。
 
 ---
 
 ## 2. 技術實作 (Technical Implementation)
 
-### 2.1 `recomputeAllPlayerStats()` — 五大維度引擎
+### 2.1 `recomputeAllPlayerStats(client, clock)`
 
-此函式為核心計算引擎，依活動資料計算五個維度的玩家前百統計，並回寫至 `player_activity_stats`。
+1.  分頁讀取全部 `events` 的 `id, unit_id, story_type, banner, four_star_cards`。
+2.  逐期分頁讀取總榜（`chapter_char_id = -1`）第 1–100 名。
+3.  累計五個維度的次數與各名次次數：
+    -   `all`（維度 ID 0）：所有進入前百的紀錄。
+    -   `unit_id`：`unit_id` 有值的活動。
+    -   `story_type`：`unit_event`=1、`mixed_event`=2、`world_link`=3、其他=99。
+    -   `banner`：Banner 欄位的角色 ID。
+    -   `four_star_cards`：每張四星卡的角色 ID。
+4.  結果為 0 筆，或少於現有筆數的 50%（`MIN_RESULT_RATIO`），或沒有任何活動時，中止且不寫不刪。
+5.  每批 1000 筆 upsert（衝突鍵 `user_id, dimension_type, dimension_id`），全部使用同一個 `last_computed_at`。現有最舊的列放在最後一批。
+6.  全部寫入成功後，刪除 `last_computed_at` 早於本次的列。
 
-**執行流程：**
-
-1.  **清空資料表 (TRUNCATE/DELETE)**: 利用 `supabase.rpc('execute_sql', ...)` 先清空 `player_activity_stats`，避免因舊 Bug 遺留的幽靈資料污染新的計算結果。
-2.  **讀取活動 Metadata**: 抓取全部 `events` 的 `id, unit_id, story_type, banner, four_star_cards`。
-3.  **逐期掃描排行榜**: 對每一期活動，以 `chapter_char_id = -1` 過濾掉 World Link 章節榜單（僅計算一般排行榜），並以分頁 `while` 迴圈打破 Supabase 1000 行限制。
-4.  **五大維度發配 (`addPoint`)**:
-    -   `all` (維度 ID = 0): 任何進入前百的活動均計入。
-    -   `unit_id` (維度 ID = 活動 unit_id): 僅有 `unit_id` 不為 `NULL` 的活動計入。
-    -   `story_type` (維度 ID = 故事類型整數): `unit_event=1`, `mixed_event=2`, `world_link=3`, 其他=99。
-    -   `banner` (維度 ID = Banner 角色 ID): 解析 Banner 欄位去除尾碼後的角色 ID。
-    -   `four_star_cards` (維度 ID = 四星卡角色 ID): 陣列，逐一解析記入對應角色 ID。
-5.  **批次 Upsert**: 以 `batchSize = 1000`，將展平後的五維維度資料批次回寫，`onConflict` 依 `(user_id, dimension_type, dimension_id)` 複合主鍵去重。
+過程中任何一步失敗就拋出錯誤，不清空資料表。
 
 > [!IMPORTANT]
-> `all` 維度的計數需大於（而非等於）`unit_id` 所有維度的加總，因為部分活動尚未填入 `unit_id`，這些 `NULL unit_id` 的活動仍會被計入 `all`，但不會產生 `unit_id` 維度記錄。
+> 沒有 `unit_id` 的活動只計入 `all`，因此 `all` 不一定等於各 `unit_id` 的加總。
 
-### 2.2 `getBorderStats()` — 榜線快取/降級雙軌機制
+### 2.2 過期記號
+*   `markPlayerStatsStale`：把最舊一列的 `last_computed_at` 設為 1970 年。活動統計屬性有變時由 `syncEvents` 呼叫。
+*   `arePlayerStatsStale`：表是空的，或最舊的列早於 `event_border_stats` 最新的 `computed_at`。
 
-*   **優先 (Fast Path)**: 直接讀取預建好的 `event_border_stats` 和 `wl_chapter_border_stats` 表（包含一般活動與 WL 所有角色章節，含特殊終章 `chapter_char_id = 0`），追求 10ms 內的回傳。
-*   **備援降級 (Fallback)**: 若快取表無資料，緊急從 `event_rankings` 實時聚合。
+重算的觸發條件見 [SCRIPTS_SPECIFICATION.md](../architecture/SCRIPTS_SPECIFICATION.md)。
 
 ---
 
 ## 3. 模組依賴 (Module Dependencies)
 
-*   內部依賴: `api/_lib/supabase.ts` (具備批次 Upsert 之 service_role 金鑰)
-*   排程入口: `scripts/cron/cron-runner.ts` → 直接 `import { recomputeAllPlayerStats } from '../api/_lib/statsService.ts'`
-*   遷移入口: `scripts/maintenance/migrate-historic-stats.ts` (包含同等五維邏輯，用於一次性歷史資料補建)
+*   `api/_lib/paging.ts`（`readAll`）
+*   `@supabase/supabase-js`（僅型別）

@@ -5,7 +5,7 @@
 **版本號**: 1.2.0
 
 **文件代號**: `PAGE_HOME`
-**對應視圖**: `currentView === 'home'` (src/App.tsx)
+**對應視圖**: `src/components/pages/HomeView.tsx`（網址不帶 `#` 片段）
 **主要用途**: 作為應用程式的入口門戶 (Portal)，提供所有功能模組的總覽與快速導航入口。
 
 ---
@@ -15,12 +15,12 @@
 本頁面將龐雜的功能模組進行邏輯分類，並以視覺化的卡片形式呈現，協助使用者快速找到所需工具。
 
 ### 1.1 核心功能
-*   **功能儀表板 (Feature Dashboard)**: 將 16 個功能頁面分為 5 大類別展示。
-*   **快速導航**: 點擊任一卡片即可切換 `currentView` 至對應頁面。
+*   **功能儀表板 (Feature Dashboard)**: 將 13 個功能頁面分為 5 大類別展示（`HIDDEN_VIEWS` 中的頁面不列出）。
+*   **快速導航**: 點擊任一卡片即改變網址 `#` 片段並切換至對應頁面。
 *   **分類引導**:
     1.  **查榜 SEKAI**: 查詢現時與歷史榜單。
     2.  **分析 SEKAI**: 比較與趨勢分析。
-    3.  **推角 SEKAI**: 針對角色/團體的深度挖掘（含 World Link 分析、終章統計、團推分析、推角分析）。
+    3.  **推角 SEKAI**: 針對角色/團體的深度挖掘（含 World Link 分析、終章統計）。
     4.  **玩家 SEKAI**: 針對玩家行為與個體的分析。
     5.  **工具 SEKAI**: 實用計算工具與資料庫。
 
@@ -36,12 +36,13 @@
 位於 `src/components/pages/HomeView.tsx` 內的 `sections` 陣列。
 
 *   **資料結構**: 定義了每個區塊 (Section) 的標題、顏色以及包含的功能 (Features)。
-*   **功能定義**: 每個 Feature 包含 `id` (對應 `currentView`), `title`, `description`, `icon`, `charColor`, `charId?`。
+*   **功能定義**: 每個 Feature 包含 `id` (對應 `ViewType`), `title`, `description`, `icon`, `charColor`, `charId?`。
 *   **文案來源**: 所有文字皆引用自 `UI_TEXT.home`，確保多語言擴充性。
 
 ### 2.2 導航邏輯
 *   接收 `setCurrentView` 作為 Prop。
-*   點擊卡片時觸發 `setCurrentView(feature.id)`，由 `src/App.tsx` 負責渲染對應的主內容組件。
+*   點擊卡片時觸發 `setCurrentView(feature.id)`，`setCurrentView` 是路由的 `navigate`，由 `src/App.tsx` 依路由渲染對應的主內容組件。
+*   首頁風格（世界互動版／經典版）記在 `localStorage` 的 `homeStyle`，預設世界互動版（`src/utils/homeStyle.ts`）。
 
 ---
 
@@ -86,7 +87,7 @@ sequenceDiagram
     User->>Home: 瀏覽功能分類 (Dashboard)
     User->>Home: 點擊功能卡片 (如 'live')
     Home->>App: 呼叫 setCurrentView('live')
-    App->>App: 更新 currentView 狀態
+    App->>App: navigate 寫入網址 #/live
     App->>User: 卸載 HomeView 並渲染 LiveEventView
 ```
 

@@ -5,7 +5,7 @@
 > **Date**: 2026-03-22
 
 **文件代號**: `PAGE_PLAYER_ANALYSIS`
-**對應視圖**: `currentView === 'playerAnalysis'` (src/App.tsx)
+**對應視圖**: `src/components/pages/PlayerAnalysisView.tsx`（網址 `#/playerAnalysis`）
 **主要用途**: 透過掃描歷代活動榜單，識別出伺服器中上榜次數最多的「活躍玩家」與「特定名次常客」，並支援五大維度過濾。
 
 ---
@@ -75,9 +75,9 @@ filters.fourStar !== 'all'  → dimension_type=four_star_cards, dimension_id=fil
 
 前端透過 `/api/event/list` 取得完整活動清單，然後依照同一套過濾條件（`unit_id`、`banner`、`fourStar`）過濾出**已結束**的活動，以過濾後的活動數量作為霸榜率的分母。如此確保「篩選 Unit 1」時，分母是 Unit 1 已結束的期數而非總期數。
 
-### 2.5 後端 API 實作 (`server.ts` → `/api/stats/top-players`)
+### 2.5 後端 API 實作 (`api/stats/top-players.ts`)
 
-1.  **全量載入**: 以 `while + .range()` 分頁讀取資料庫中目標維度的所有玩家統計。
+1.  **全量載入**: 以 `readAllParallel` 平行分頁讀取資料庫中目標維度的所有玩家統計。
 2.  **記憶體切片**: 在應用層排序後取前 15 名，避免大量 SQL 運算。
 3.  **二次精準查詢**: 以 `user_id IN (...)` 批次抓取前 15 名的玩家暱稱與各 Unit 的上榜次數。
 4.  **組裝 JSON**: 格式化後回傳，`players.user_name` 以 `nameMap` 補齊。
@@ -109,7 +109,7 @@ filters.fourStar !== 'all'  → dimension_type=four_star_cards, dimension_id=fil
 *   `src/hooks/useRankings.ts` (`fetchJsonWithBigInt`)
 *   `src/config/constants.ts` (`UNITS`, `API_BASE_URL`)
 *   `src/utils/gameUtils.ts` (`getAssetUrl`)
-*   後端: `server.ts` → `/api/stats/top-players`
+*   後端: `api/stats/top-players.ts`
 
 ---
 

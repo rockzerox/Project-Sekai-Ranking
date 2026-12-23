@@ -4,7 +4,7 @@
 **版本號**: 1.1.0
 
 **文件代號**: `PAGE_RESOURCE_ESTIMATOR`
-**對應視圖**: `currentView === 'resourceEstimator'` (src/App.tsx)
+**對應視圖**: `src/components/pages/ResourceEstimatorView.tsx`（網址 `#/resourceEstimator`）
 **主要用途**: 協助玩家根據歷史活動的分數線，結合自身隊伍加成與體力策略，精確估算衝榜所需的 Live Bonus 補充罐數量。
 
 ---
@@ -40,7 +40,7 @@
 
 ### 2.1 資料來源
 *   **活動列表**: `/event/list` (用於選單)。
-*   **分數查詢**: `/event/{id}/top100` 或 `/event/{id}/border` (取得基準分數)。
+*   **分數查詢**: `/event/{id}/rankings` (取得基準分數)。
 
 ### 2.2 核心運算邏輯 (Calculation Logic)
 位於 `src/components/pages/ResourceEstimatorView.tsx` 的 `result` memo。
@@ -50,7 +50,7 @@
 2.  **剩餘需求計算**:
     $$ScoreNeeded = TargetScore - CurrentUserScore$$
 3.  **單場效率換算**:
-    *   利用 `ENERGY_SCALING` 表查表 (1火=5倍, 2火=10倍... 10火=35倍)。
+    *   利用 `ENERGY_SCALING` 表（`src/config/energyScaling.ts`）查表 (1火=5倍, 2火=10倍... 10火=35倍)。
     *   $$EstimatedPt = \frac{InputPt}{InputEnergyScale} \times PlanEnergyScale$$
 4.  **資源需求**:
     *   $$Games = \lceil \frac{ScoreNeeded}{EstimatedPt} \rceil$$
@@ -92,7 +92,8 @@
 *   `src/components/ui/Select.tsx`
 *   `src/components/ui/Input.tsx`
 *   `src/utils/mathUtils.ts`
-*   `src/config/config/constants.ts` (ENERGY_SCALING, calculatePreciseDuration)
+*   `src/config/energyScaling.ts` (`ENERGY_SCALING`)
+*   `src/utils/timeUtils.ts` (`calculatePreciseDuration`)
 
 ## 5. 序列圖 (Sequence Diagram)
 
@@ -100,10 +101,10 @@
 sequenceDiagram
     participant User as 使用者
     participant View as ResourceEstimatorView
-    participant API as Hi Sekai API
+    participant API as /api
 
     User->>View: 選擇「基準活動」與名次 (Step 1)
-    View->>API: 請求基準活動分數 (/top100 或 /border)
+    View->>API: GET /event/{id}/rankings
     API-->>View: 回傳結算分數與天數
     
     User->>View: 選擇「目標活動」(Step 2)

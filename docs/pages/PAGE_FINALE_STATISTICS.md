@@ -4,7 +4,7 @@
 > **Date**: 2026-10-26  
 
 **文件代號**: `PAGE_FINALE_STATISTICS`  
-**對應視圖**: `currentView === 'finaleStats'` (`src/App.tsx`)  
+**對應視圖**: `src/App.tsx` 路由 `#/finaleStats`  
 **檔案路徑**: `src/components/pages/FinaleStatisticsView.tsx`  
 **主要用途**: 呈現 World Link 終章（第 180 期「Wishes in Bloom!」）TOP 100 玩家之角色框分布統計（含獨佔框、絕版框），以及取得者在歷代活動（WL1/WL2 章節、Banner 主打活動、四星角色活動）的 TOP 100 戰績明細。
 

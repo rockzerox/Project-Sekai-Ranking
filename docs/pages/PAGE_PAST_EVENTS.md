@@ -4,11 +4,10 @@
 > **Date**: 2026-08-25
 
 **文件代號**: `PAGE_PAST_EVENTS`
-**對應視圖**: `currentView === 'past'` (src/components/pages/PastEventsView.tsx & src/components/pages/PastEventDetailView.tsx)
+**對應視圖**: `src/components/pages/PastEventsView.tsx` 與 `src/components/pages/PastEventDetailView.tsx`（網址 `#/past`、`#/past/<期數>`）
 **主要用途**: 提供完整的歷史活動資料庫，支援多維度搜尋、篩選與回顧詳細榜單。
 **API 依賴**: 
-*   `/api/events/list`
-*   `/api/events/:id`
+*   `/api/event/list`
 *   `/api/event/:id/rankings`
 *(詳細規格請參照 `/docs/architecture/API_ARCHITECTURE.md`)*
 
@@ -57,15 +56,15 @@
     5.  -> 排序 (ID 或 Duration)
 
 #### B. 狀態判斷
-位於 `src/config/config/constants.ts` 的 `getEventStatus`。
+位於 `src/utils/timeUtils.ts` 的 `getEventStatus`。
 *   比較 `start_at`, `aggregate_at`, `closed_at`, `ranking_announce_at` 與當前時間。
 *   **Live/Aggregating**: 卡片顯示動態標籤，有點擊限制或特殊提示。
 *   **Past**: 卡片可點擊，進入詳情模式。
 
 #### C. 詳情模式路由 (Detail View Routing)
-*   本頁面由 `App.tsx` 中的 `selectedEvent` 狀態控制顯示內容：
-    *   `selectedEvent === null`: 渲染 `PastEventsView`，顯示活動列表與篩選器。
-    *   `selectedEvent !== null`: 渲染 `PastEventDetailView`，顯示「返回按鈕」與該活動的 `RankingList` / `ChartAnalysis`。
+*   本頁面由網址決定顯示內容（`App.tsx` 由 `route.eventId` 推導 `selectedEvent`）：
+    *   `#/past`: 渲染 `PastEventsView`，顯示活動列表與篩選器。
+    *   `#/past/<期數>`: 渲染 `PastEventDetailView`，顯示「返回按鈕」與該活動的 `RankingList` / `ChartAnalysis`。
 
 ---
 
@@ -98,7 +97,7 @@
         *   **手機端**：標題欄嵌入小型切換按鈕（`sm:hidden`），文字為目的地名稱；WL 活動則「標題+按鈕」在第一行，章節 Tabs 在下一行，兩者不衝突。
         *   **桌面端**：切換功能由 `Pagination` 的「精彩片段」按鈕負責。
     *   **分頁行為**：
-        *   **手機端**: 完全省略 `Pagination` 元件，一次顯示最多 100 筆（`slice(0, 100)` 避免 border entries 混入），使用者垂直滾動瀏覽。
+        *   **手機端**: 完全省略 `Pagination` 元件，先列 20 名，按「顯示全部」展開至最多 100 名。
         *   **桌面端**: 保留分頁，每頁 20 筆。
     *   **分頁與章節解耦**: 切換排行榜分頁或排序時，系統會保留當前選擇的 World Link 章節，不會重置回總榜。
     *   **角色頭像支援**: 透過資料轉換層 (`transformUserCardToPlayerInfo`)，將歷代活動的 `userCard` 格式轉換為標準格式，從而支援顯示隊長角色的 Q 版頭像。
@@ -119,7 +118,9 @@
 *   `src/hooks/useEventList.ts` (取得列表)
 *   `src/hooks/useRankings.ts` (取得詳情)
 *   `src/hooks/useMobile.ts` *(新增)*
-*   `contexts/ConfigContext.ts` (提供 eventDetails 靜態資料)
+*   `src/hooks/useRankingView.ts`
+*   `src/components/shared/RankingSection.tsx`
+*   `src/contexts/ConfigContext.tsx` (提供 eventDetails 靜態資料)
 *   `src/config/uiText.ts`
 
 ## 5. 序列圖 (Sequence Diagram)
@@ -129,7 +130,7 @@ sequenceDiagram
     participant User as 使用者
     participant View as PastEventsView (List)
     participant Detail as PastEventDetailView (Detail)
-    participant API as Hi Sekai API
+    participant API as /api
 
     User->>View: 進入歷代活動頁面
     View->>API: 請求活動列表 (GET /event/list)
@@ -138,7 +139,7 @@ sequenceDiagram
     View->>View: 執行客戶端即時過濾 (Client-side Filtering)
     
     User->>View: 點擊特定活動卡片
-    View->>Detail: 切換至詳情視圖 (selectedEvent)
+    View->>Detail: 網址變為 #/past/{id}
     Detail->>API: 請求大一統榜單 (GET /event/{id}/rankings)
     API-->>Detail: 回傳統一格式結算數據 (合併 Top100 與 Border)
     Detail->>Detail: 處理 World Link 章節切換 (若適用)

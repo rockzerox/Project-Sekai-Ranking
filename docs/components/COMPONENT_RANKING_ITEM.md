@@ -20,7 +20,8 @@ interface RankingItemProps {
     eventDuration?: number;     // 活動持續天數
     cardsMap?: CardsMap;        // 卡片 ID → 角色 ID 對照表（用於頭像）
     isLiveEvent?: boolean;      // 是否為現時活動（控制活躍狀態功能）
-    now?: number;               // 當前時間戳 (ms)，由父層 setInterval 提供
+    scoreTime?: number;         // 分數資料的時間 (ms)，安全線/死心線以此計算剩餘時間
+    dataTime?: number;          // 資料取得時間 (ms)，用於活躍狀態
 }
 ```
 
@@ -30,7 +31,7 @@ interface RankingItemProps {
 
 ### 2.1 安全線 / 死心線 (Safe / Give-up Lines)
 
-位於內部 `StatDisplay` 子函式，僅在 `sortOption === 'score'` 且 `hideStats === false` 時渲染。
+位於內部 `StatDisplay` 子函式，僅在 `hideStats === true`（精彩片段模式）、`sortOption === 'score'` 且有 `aggregateAt` 與 `scoreTime` 時計算。剩餘秒數為 `remainingSeconds(aggregateAt, scoreTime)`。
 
 **計算公式**:
 ```typescript
@@ -48,8 +49,8 @@ const giveUpThreshold = targetScore - maxGain;   // 死心線
 
 **計算邏輯**:
 ```typescript
-const offlineMinutes = (isLiveEvent && entry.lastPlayedAt && now)
-    ? (now - new Date(entry.lastPlayedAt).getTime()) / 60000
+const offlineMinutes = (isLiveEvent && entry.lastPlayedAt && dataTime)
+    ? (dataTime - new Date(entry.lastPlayedAt).getTime()) / 60000
     : -1;
 const isOnline = offlineMinutes >= 0 && offlineMinutes <= 2;
 const showRestBar = isLiveEvent && !isOnline && offlineMinutes > 2;
@@ -67,7 +68,7 @@ const fillPercent = showRestBar ? Math.min(100, (offlineMinutes / (24 * 60)) * 1
 
 ### 2.3 展開詳情
 
-點擊 `RankingItem` 後顯示 `DetailStatCard` 群組（1H / 3H / 24H）。  
+點擊 `RankingItem`（或鍵盤 Enter／空白鍵）後顯示 `DetailStatCard` 群組（1H / 3H / 24H）；詳情在第一次展開時才渲染。  
 **注意**: 展開圖標容器（`w-5 ml-2`）僅在 `isClickable === true` 時渲染。精彩片段模式下整個 `<div>` 不渲染，消除右側死區空間。
 
 ---
@@ -88,6 +89,6 @@ const fillPercent = showRestBar ? Math.min(100, (offlineMinutes / (24 * 60)) * 1
 
 ## 4. 重要設計決策
 
-*   **`now` 由父層統一傳入**: `LiveEventView` 透過 `setInterval(2min)` 維護 `now` 狀態並傳入，避免每個 Item 各自計時造成效能浪費。
+*   **時間由父層傳入**: 元件不自行計時，離線時間與安全線以傳入的資料時間計算。
 *   **`bare mode` 非此元件負責**: 倒數計時的裸文字模式由 `EventHeaderCountdown` 的 `bare` prop 控制。
 *   **右側死區修正**: 精彩片段模式 (`isClickable = false`) 下，展開圖標的 `<div>` 容器整體不渲染，而非內部 `<svg>` 不渲染，確保右側無佔位空間。

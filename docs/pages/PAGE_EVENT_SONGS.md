@@ -88,7 +88,7 @@ sequenceDiagram
     participant User as 使用者
     participant View as EventSongsView
     participant Carousel as SongCarousel
-    participant API as Hi Sekai API / 本地 JSON
+    participant API as /api 與本地 JSON
 
     User->>View: 進入頁面
     View->>API: 請求活動列表與歌曲資料 (song.json)

@@ -61,6 +61,7 @@ export interface LeaderStickerPanelProps {
   rankings: RankEntry[];   // 當前排行數據列表 (組件內部過濾出 Rank 1 ~ 100)
   cardsMap?: CardsMap;     // 卡片 ID 對照表，解析 player card id 到角色 characterId
   eventName?: string;      // 當期活動名稱 (由 LiveEventView 傳入，供橫列與資訊列顯示)
+  isShown?: boolean;       // 所在面板是否展開 (預設 true)；收合時燈光秀停止
 }
 
 export interface HoveredPlayerInfo {
@@ -142,22 +143,24 @@ const getBorders = (r: number, c: number, charId: string | null) => {
 
 ### 3.3 手機時序控制與分頁判定
 ```typescript
+// 使用者要求減少動態時固定停在全亮拍
+const beat = reducedMotion ? activeCharStats.length : currentBeat;
 // 統一判定全亮拍運算子
-const isFullLightBeat = currentBeat >= activeCharStats.length;
-const currentActiveChar = (!isFullLightBeat && activeCharStats[currentBeat]) ? activeCharStats[currentBeat] : null;
+const isFullLightBeat = beat >= activeCharStats.length;
+const currentActiveChar = (!isFullLightBeat && activeCharStats[beat]) ? activeCharStats[beat] : null;
 
 // 全亮拍強制回歸第 0 頁，否則依拍數推進
-const currentPageIndex = isFullLightBeat ? 0 : Math.floor(currentBeat / 5);
+const currentPageIndex = isFullLightBeat ? 0 : Math.floor(beat / 5);
 
-// 燈光秀定時器（僅在手機模式且非暫停時執行）
+// 燈光秀定時器（手機模式、未暫停、面板展開、元件在畫面內且分頁可見、未要求減少動態時執行）
 useEffect(() => {
-  if (!isMobile || isPaused || activeCharStats.length === 0) return;
+  if (!isMobile || isPaused || !isShown || !isVisible || reducedMotion || activeCharStats.length === 0) return;
   const duration = isFullLightBeat ? 2000 : 1000;
   const timer = setTimeout(() => {
     setCurrentBeat(prev => (prev >= activeCharStats.length ? 0 : prev + 1));
   }, duration);
   return () => clearTimeout(timer);
-}, [isMobile, currentBeat, isPaused, activeCharStats.length]);
+}, [isMobile, currentBeat, isPaused, isShown, isVisible, reducedMotion, activeCharStats.length]);
 ```
 
 ### 3.4 結構鏡像佔位機制 (Ghost Placeholder)
@@ -205,5 +208,6 @@ useEffect(() => {
         rankings={chartRankings}
         cardsMap={cards || undefined}
         eventName={eventName}
+        isShown={view.isChartsOpen}
     />
     ```

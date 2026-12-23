@@ -16,7 +16,7 @@
 ### 1.1 手機版首頁 (Mobile Home View)
 *   **即時活動摘要**: 顯示當前活動 Banner、活動名稱。為提升資訊密度，將倒數計時與最後更新時間合併於同一行顯示。
 *   **World Link 章節感知**: 若為 WL 活動，會顯示精簡版章節切換 Tabs；一般角色顯示角色頭像，特殊終章（`character: 0` 全體）則自動呈現文字標籤。下方排名卡片區域會隨之切換為所選章節的即時榜線。章節倒數由 `getWlChapterTimings` 動態計算。
-*   **關鍵榜位卡片**: 顯示 T1、T10、T100、T500、T1000 的即時分數與玩家名稱（WL 章節期間自動隱藏 T500/T1000 等無資料卡片）。
+*   **關鍵榜位卡片**: 顯示 T1、T10、T100、T500、T1000 的即時分數與玩家名稱（沒有資料的名次不顯示卡片）。WL 章節另標示上一輪同角色的分數。
 *   **熱門隊長統計 (零滑動 Tab)**:
     *   **分頁切換**: 提供「即時榜線分數」與「即時熱門隊長」的 Tab 切換，維持單屏高度設計。
     *   **雙重色彩映射系統**: 卡片左側發光飾條套用角色所屬團體代表色（來自 `UNITS` 常數）；卡片右側的角色名字與頭像外框則套用角色自身的代表色（來自 `CHARACTERS` 常數）。
@@ -40,7 +40,7 @@
 *   `NAV_GROUPS` 陣列被 `Sidebar` 與 `MobileTabBar` 共同引用，確保導覽邏輯一致性。
 
 ### 2.3 數據對接
-*   `MobileHomeView` 引用 `useRankings('live')` Hook。
+*   `MobileHomeView` 使用 `useLiveRankings` Hook，並有重新整理鈕。
 *   **熱門隊長數據**：引用 `src/services/cardService.ts` 的 `useCardData` 載入卡片資料。並使用 `useMemo` 過濾並統計 Top 100 榜單中各角色的隊長卡片使用次數與佔比，生成前五名榜單。
 *   自動偵測時間戳：
     *   `isEventActive`: 當前時間 < `aggregateAt`。
@@ -75,13 +75,13 @@
 
 ## 4. 模組依賴 (Module Dependencies)
 
-*   `src/App.tsx`: 負責 RWD 狀態分發與 View 路由切換。
+*   `src/App.tsx`: 負責 RWD 狀態分發與路由分派。
 *   `src/components/layout/MobileHeader.tsx`: 頂部品牌列。
 *   `src/components/layout/MobileTabBar.tsx`: 底部導覽與子面板。
 *   `src/components/pages/MobileHomeView.tsx`: 手機首頁主內容。
 *   `src/config/navConfig.tsx`: 導覽與色彩元數據。
 *   `src/services/cardService.ts`: 提供卡片元數據查詢 (`useCardData`)。
-*   `src/hooks/useRankings.ts`: 串接排名與活動時間數據。
+*   `src/hooks/useLiveRankings.ts`: 串接排名與活動時間數據。
 
 ---
 
@@ -97,11 +97,11 @@ sequenceDiagram
     U->>App: 縮放視窗寬度 < 768px
     App->>App: setIsMobile(true)
     App->>U: 隱藏 Sidebar, 顯示 Header/TabBar
-    Note over Home: fetchRankings('live')
+    Note over Home: useLiveRankings
     Home->>U: 渲染活動 Banner 與 T1~T1000 分數
     U->>Tab: 點擊 "推角" Tab
     Tab->>Tab: 開啟 Sub-Menu (上滑)
     U->>Tab: 點擊 "WL 分析"
-    Tab->>App: setCurrentView('worldLink')
+    Tab->>App: navigate('worldLink')，網址變為 #/worldLink
     App->>U: 切換視圖內容 (Keep Tabbar visible)
 ```

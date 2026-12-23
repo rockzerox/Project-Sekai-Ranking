@@ -1,103 +1,72 @@
-# 📦 PJSK TW Observatory 部署與生產環境說明書 (Deployment Guide)
+# 📦 PJSK TW Observatory 部署說明書 (Deployment Guide)
 
-**撰寫日期**: 2026-03-16
-**版本號**: 2.0.0
+## 1. 系統組成 (Architecture Overview)
 
-本文件詳細說明 **PJSK TW Observatory** 專案從開發環境遷移至正式生產環境（Production）的完整流程、架構要求、環境變數配置與維護指南。
+| 部分 | 內容 | 執行位置 |
+| :--- | :--- | :--- |
+| 前端 | React 18 SPA，Vite 打包為 `dist/`，Tailwind 於建置時產生 CSS | Vercel 靜態檔 |
+| API | `api/` 下的 Serverless Functions | Vercel |
+| 資料庫 | Supabase (PostgreSQL) | Supabase |
+| 上游資料 | Hi Sekai API | 外部服務 |
+| 歸檔排程 | `.github/workflows/update-dashboard-data.yml` | GitHub Actions |
 
----
-
-## 1. 系統架構概述 (Architecture Overview)
-
-本專案採用 **三層式架構 (Three-Tier Architecture)**，並針對高併發與資料一致性進行了優化：
-
-*   **展示層 (Presentation Layer)**: 基於 React 18 的 SPA 應用，使用 Vite 進行打包與熱模組替換 (HMR) 開發。
-*   **服務層 (Service Layer)**: 位於 `src/services/`，封裝所有業務邏輯與外部 API 互動，確保視圖層與資料來源解耦。
-*   **資料層 (Data Layer)**: 採用混合資料來源策略：
-    *   **Supabase (PostgreSQL)**: 儲存歸檔的歷史活動數據 (`event_border_stats`, `userWorldBloomChapterRankings`)，提供快速且穩定的查詢。
-    *   **Hi Sekai API**: 提供即時活動數據，作為 Supabase 資料的補充來源。
-
----
+API 細節見 [API_ARCHITECTURE.md](API_ARCHITECTURE.md)，排程見 [SCRIPTS_SPECIFICATION.md](SCRIPTS_SPECIFICATION.md)。
 
 ## 2. 環境需求 (Prerequisites)
 
-在部署至生產環境前，請確保伺服器環境滿足以下條件：
+*   **Node.js**: `package.json` 的 `engines` 為 `>=18`；歸檔排程使用 Node 24。
+*   **Supabase 專案**: 資料表結構見 [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)。
+*   **Microsoft Edge**: 只有跑瀏覽器冒煙測試的機器需要。
 
-*   **Node.js**: 版本需 >= 18.0.0 (建議使用 LTS 版本)。
-*   **Supabase 專案**: 需建立對應的 Supabase 專案，並完成資料表結構遷移。
-*   **API 存取權**: 確保伺服器能正常存取 Hi Sekai API。
+## 3. 環境變數 (Environment Variables)
 
----
+前端不使用任何環境變數，打包結果不含資料庫用戶端。
 
-## 3. 環境變數配置 (Environment Variables)
+| 變數名稱 | Vercel 函式 | 本機 `server.ts` | GitHub Actions 排程 | 說明 |
+| :--- | :---: | :---: | :---: | :--- |
+| `SUPABASE_URL` | 必要 | 必要 | 必要（Secret） | 未設定時改用 `VITE_SUPABASE_URL` |
+| `SUPABASE_SERVICE_ROLE_KEY` | 必要 | 必要 | 必要（Secret） | 服務金鑰，只能放在伺服器端 |
+| `HISEKAI_API_BASE` | 選用 | 選用 | 不使用 | `api/` 預設 `https://api.hisekai.org/tw`；排程的網址寫在 `scripts/cron/deps.ts` |
+| `FORCE_RELOAD` | 不使用 | 不使用 | 由手動觸發的 `force` 帶入 | 見排程文件 |
+| `PORT` | 不使用 | 選用 | 不使用 | 預設 3000 |
 
-生產環境必須配置以下環境變數。請參考 `.env.example` 建立 `.env` 檔案：
+本機把變數寫在專案根目錄的 `.env`（已列入 `.gitignore`）。`scripts/maintenance/` 的部分腳本另讀 `.env.migration`（見 `scripts/_client.ts`）。
 
-| 變數名稱 | 說明 | 是否必要 |
-| :--- | :--- | :--- |
-| `GEMINI_API_KEY` | 用於 Gemini AI 相關功能 | 是 |
-| `SUPABASE_URL` | Supabase 專案 URL | 是 |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase 服務帳號金鑰 (用於後端腳本與遷移) | 是 |
-| `VITE_SUPABASE_URL` | 前端使用的 Supabase URL | 是 |
-| `VITE_SUPABASE_ANON_KEY` | 前端使用的 Supabase 公開金鑰 | 是 |
+## 4. 指令 (Build & Test)
 
-> **安全提示**: `SUPABASE_SERVICE_ROLE_KEY` 僅限於後端腳本或伺服器端使用，**絕對不可**暴露於前端程式碼中。
-
----
-
-## 4. 生產環境建置與啟動 (Build & Start)
-
-本專案為全端應用 (Express + Vite)，生產環境建置流程如下：
-
-### Step 1: 安裝依賴
 ```bash
-npm install
+npm install            # 安裝依賴
+npm run dev            # 本機開發：tsx watch server.ts，http://127.0.0.1:3000
+npm run build          # 型別檢查（前端、api、scripts）後執行 vite build，輸出 dist/
+npm run typecheck      # 只做型別檢查
+npm run lint           # ESLint
+npm test               # build 後同時執行單元測試與冒煙測試
+npm run test:unit      # tests/unit/
+npm run test:smoke     # tests/smoke/（需要 dist/、.env 與 Edge）
 ```
 
-### Step 2: 建置專案
-執行 TypeScript 編譯與 Vite 打包：
-```bash
-npm run build
-```
-此指令會產生 `dist/` 目錄，包含靜態資源與編譯後的伺服器程式碼。
+`npm run preview` 只提供 `dist/` 靜態檔，沒有 API。
 
-### Step 3: 啟動生產伺服器
-專案使用 Express 作為生產環境伺服器，啟動指令為：
-```bash
-npm start
-```
-*(請確保 `package.json` 中的 `start` 腳本設定為 `node server.ts` 或對應的編譯後檔案)*
+## 5. 部署 (Vercel)
 
----
+*   建置指令 `npm run build`，輸出目錄 `dist`。
+*   `api/` 下的檔案部署為 Serverless Functions。
+*   `vercel.json` 定義榜單端點的 `rewrites` 與 `/assets/*` 的長效快取標頭。
+*   前端路由使用網址 `#` 片段，不需要伺服器端的 SPA 改寫規則。
+*   在 Vercel 專案設定第 3 節標示「Vercel 函式」必要的變數。
+*   訪客分析使用 `@vercel/analytics`，見 [ANALYTICS.md](ANALYTICS.md)。
 
-## 5. 部署指南 (Deployment Options)
+## 6. 維護 (Maintenance)
 
-### 5.1 Cloud Run (推薦)
-本專案已針對 Cloud Run 容器化環境進行優化：
-1.  確保 `Dockerfile` 正確設定 (使用 Node.js 18+ 基礎映像檔)。
-2.  設定環境變數 (如第 3 節所述)。
-3.  設定容器 Port 為 `3000` (平台強制規定)。
+### 6.1 資料庫存取
+*   讀寫資料庫的程式（`api/`、`scripts/`）使用服務金鑰。
+*   Supabase 上的 RLS 政策設定不在本 repo 中。
 
-### 5.2 Vercel / 其他 PaaS
-若部署至 Vercel，請注意：
-*   需設定 `Build Command`: `npm run build`。
-*   需設定 `Output Directory`: `dist`。
-*   需設定 `Node.js` 版本為 18+。
-*   API 路由需對應 `api/` 目錄結構。
-
----
-
-## 6. 安全與維護 (Security & Maintenance)
-
-### 6.1 資料庫規則 (Firestore/Supabase RLS)
-*   **Supabase RLS**: 確保已啟用 Row Level Security，並設定嚴格的讀取權限，僅允許授權使用者存取特定資料。
-*   **資料驗證**: 服務層 (`src/services/`) 已實作資料正規化，確保寫入資料庫的格式正確。
-
-### 6.2 監控與錯誤處理
-*   所有 API 請求皆封裝於服務層，並包含錯誤處理機制 (如 `try-catch` 與 `AbortController`)。
-*   若發生 API 請求失敗，系統會自動記錄錯誤並嘗試降級查詢 Supabase。
+### 6.2 排程
+*   GitHub 會停用 60 天沒有任何活動的公開 repo 的排程工作流程，需到 Actions 頁面重新啟用。
+*   排程失敗時工作流程以非零狀態結束，紀錄在 GitHub Actions。
 
 ### 6.3 故障排除 (Troubleshooting)
-*   **API 請求失敗**: 檢查 `SUPABASE_URL` 與 `GEMINI_API_KEY` 是否正確。
-*   **建置失敗**: 檢查 `package.json` 中的依賴版本是否與 `node_modules` 衝突，建議執行 `rm -rf node_modules package-lock.json && npm install`。
-*   **容器啟動失敗**: 確認 `server.ts` 是否正確監聽 `0.0.0.0:3000`。
+*   **API 回 503 或 500**: 檢查 `SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`，以及上游 API 是否可連線；看 Vercel 函式紀錄。
+*   **`npm run build` 失敗**: 先看型別檢查指出的是哪一個 tsconfig（前端、`api/`、`scripts/`）。
+*   **冒煙測試無法啟動瀏覽器**: 測試以 `msedge` 通道啟動 Playwright，需安裝 Microsoft Edge。

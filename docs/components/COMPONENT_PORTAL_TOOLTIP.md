@@ -20,20 +20,22 @@
 父組件透過 `ref` 可以呼叫以下方法：
 | 方法名稱 | 參數 | 說明 |
 | :--- | :--- | :--- |
-| `show` | `(x: number, y: number, content: React.ReactNode)` | 顯示 tooltip。需要傳入滑鼠的 clientX (`x`)、clientY (`y`) 以及要渲染的 React 節點 (`content`)。 |
+| `show` | `(x: number, y: number, content: React.ReactNode, options?: TooltipOptions)` | 顯示 tooltip。`x`、`y` 為 clientX、clientY。`options`：`trigger`（觸發元素，點它不關閉、捲動使其移位才關閉，並設 `aria-describedby`）、`anchored`（貼著觸發元素上方）、`alignStart`（靠左對齊）、`onHide`。 |
 | `hide` | `()` | 隱藏 tooltip。 |
+
+全站同時只開一個提示。開啟中遇到點按別處、捲動、改變視窗大小或按 Esc 會自動關閉。容器帶 `role="tooltip"`。
 
 ## 4. UI/UX 排版設計 (UI/UX Design)
 - **層級 (Z-Index)**: `z-[9999]` 確保在所有元素之上。
 - **外觀**: 
-  - 背景：`bg-slate-900/95` 帶有高透明度的深色背景。
+  - 背景：淺色 `bg-white/95`、深色 `bg-slate-900/95`。
   - 模糊效果：`backdrop-blur-md` 增加毛玻璃質感。
-  - 邊框與圓角：`border border-slate-700 rounded-xl` 提供精緻的邊緣。
+  - 邊框與圓角：`border border-slate-200 dark:border-slate-700 rounded-xl` 提供精緻的邊緣。
   - 陰影：`shadow-2xl` 增加立體感。
 - **動畫**: `transition-opacity duration-150` 提供平滑的淡入淡出效果。
 
 ## 5. 模組依賴 (Dependencies)
-- `react`: `useState`, `useImperativeHandle`, `forwardRef`, `useRef`, `useLayoutEffect`
+- `react`: `useState`, `useImperativeHandle`, `forwardRef`, `useRef`, `useLayoutEffect`, `useEffect`, `useCallback`, `useId`
 - `react-dom`: `createPortal`
 - `../../utils/tooltipUtils`: `calculateTooltipPosition` (用於計算邊界碰撞與最佳位置)
 

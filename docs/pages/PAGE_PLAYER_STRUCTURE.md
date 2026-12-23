@@ -1,10 +1,13 @@
 # 📄 頁面規格說明書 - 玩家排名結構 (Player Structure)
 
+> [!IMPORTANT]
+> **本頁目前停用中。** `src/config/navConfig.tsx` 的 `HIDDEN_VIEWS` 包含 `playerStructure`，側邊欄、手機導覽與首頁都不列出此頁；直接開啟 `#/playerStructure` 顯示維護畫面（`src/components/pages/MaintenanceView.tsx`，「功能重新設計中」）。以下內容描述 repo 中仍保留、但 `src/App.tsx` 未載入的頁面組件。
+
 **撰寫日期**: 2026-03-11
 **版本號**: 1.1.0
 
 **文件代號**: `PAGE_PLAYER_STRUCTURE`
-**對應視圖**: `currentView === 'playerStructure'` (src/App.tsx)
+**對應視圖**: `src/components/pages/PlayerStructureView.tsx`（網址 `#/playerStructure`，停用中）
 **主要用途**: 透過數學模型分析前百名玩家的「換血率 (Turnover Rate)」，剖析遊戲生態的流動性與固化程度。
 
 ---
@@ -39,8 +42,8 @@
 ### 2.1 客戶端運算 (Client-side Calculation)
 位於 `src/components/pages/PlayerStructureView.tsx`。
 
-*   **單次查詢**: 
-    *   使用 Supabase 客戶端發起單次查詢：`SELECT * FROM event_rankings WHERE event_id IN (...) AND rank <= 100 AND chapter_char_id = -1`。
+*   **分批請求**: 
+    *   缺少的活動以每批 5 期呼叫 `/api/event/{id}/top100`。
 *   **排除機制**: 自動排除 `World Link` 活動，因為其榜單結構不同，會汙染 `U(K)` 計算。
 *   **集合運算**:
     *   建立 100 個 `Set<string>`，分別對應 Rank 1 到 Rank 100。
@@ -78,7 +81,7 @@
 ## 4. 模組依賴 (Module Dependencies)
 
 *   `src/components/pages/PlayerStructureView.tsx` (全邏輯內聚，使用 `useRef` 優化快取)
-*   `contexts/ConfigContext.ts` (使用 `useMemo` 與 `useCallback` 優化)
+*   `src/contexts/ConfigContext.tsx` (使用 `useMemo` 與 `useCallback` 優化)
 *   `src/hooks/useRankings.ts`
 *   `src/utils/mathUtils.ts`
 
@@ -88,12 +91,12 @@
 sequenceDiagram
     participant User as 使用者
     participant View as PlayerStructureView
-    participant DB as Supabase
+    participant API as /api
 
     User->>View: 選擇團體/角色並啟動分析
     View->>View: 根據篩選條件過濾目標活動清單
-    View->>DB: 單次查詢目標活動 Top 100 (SELECT ... WHERE event_id IN (...) AND rank <= 100)
-    DB-->>View: 回傳榜單資料
+    View->>API: 分批 GET /event/{id}/top100
+    API-->>View: 回傳榜單資料
     View->>View: 執行 U(K) 集合運算 (Set Intersection/Union)
     View->>View: 計算各區間斜率趨勢
     View->>User: 渲染 U(K) 曲線圖與趨勢報告

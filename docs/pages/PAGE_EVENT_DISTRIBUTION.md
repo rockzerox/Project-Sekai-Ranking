@@ -4,7 +4,7 @@
 > **Date**: 2026-08-25
 
 **文件代號**: `PAGE_EVENT_DISTRIBUTION`
-**對應視圖**: `currentView === 'distribution'` (src/App.tsx)
+**對應視圖**: `src/components/pages/EventDistributionView.tsx`（網址 `#/distribution`）
 **主要用途**: 以視覺化的時間軸（甘特圖）呈現活動歷史，分析角色與團體的活動密度、輪替規律與空窗期 (Gap)。
 
 ---
@@ -87,7 +87,7 @@
 ## 4. 模組依賴 (Module Dependencies)
 
 *   `src/components/pages/EventDistributionView.tsx` (核心組件)
-*   `contexts/ConfigContext.ts` (讀取詳細設定)
+*   `src/contexts/ConfigContext.tsx` (讀取詳細設定)
 *   `src/config/uiText.ts`
 *   `src/utils/mathUtils.ts` (日期計算輔助)
 
@@ -98,7 +98,7 @@ sequenceDiagram
     participant User as 使用者
     participant View as EventDistributionView
     participant Logic as 網格化邏輯 (monthlySegments)
-    participant API as Hi Sekai API / 本地資料
+    participant API as /api 與本地資料
 
     User->>View: 進入頁面
     View->>API: 請求活動列表 (GET /event/list)

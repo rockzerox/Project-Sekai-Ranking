@@ -1,10 +1,13 @@
 # 📄 頁面規格說明書 - 推角分析 (Character Analysis)
 
+> [!IMPORTANT]
+> **本頁目前停用中。** `src/config/navConfig.tsx` 的 `HIDDEN_VIEWS` 包含 `characterAnalysis`，側邊欄、手機導覽與首頁都不列出此頁；直接開啟 `#/characterAnalysis` 顯示維護畫面（`src/components/pages/MaintenanceView.tsx`，「功能重新設計中」）。以下內容描述 repo 中仍保留、但 `src/App.tsx` 未載入的頁面組件。
+
 > **Version**: v2.1.0
 > **Date**: 2026-08-25
 
 **文件代號**: `PAGE_CHARACTER_ANALYSIS`
-**對應視圖**: `currentView === 'characterAnalysis'` (src/App.tsx)
+**對應視圖**: `src/components/pages/CharacterAnalysisView.tsx`（網址 `#/characterAnalysis`，停用中）
 **主要用途**: 以「角色 (Character)」為核心視角，分析該角色擔任 Banner (主角) 時的活動數據。
 
 ---
@@ -38,7 +41,7 @@
 *   **一般模式**: 篩選 `eventDetails[id].banner === activeCharId`。
 *   **WL 模式**: 
     *   讀取所有 WL 活動數據。
-    *   **資料來源**: 優先從 **Supabase** (`userWorldBloomChapterRankings`) 查詢該角色在 WL 活動中的章節排名數據。
+    *   **資料來源**: `/api/stats/border-stats` 與 `/api/event/{id}/top100`、`/api/event/{id}/border`。
     *   計算該角色在所有角色中的相對排名 (Total Rank / Daily Rank)。
 
 ### 2.2 輪播互動 (Carousel Logic)
@@ -70,8 +73,8 @@
 ## 4. 模組依賴 (Module Dependencies)
 
 *   `src/components/pages/CharacterAnalysisView.tsx`
-*   `src/lib/supabase.ts` (Supabase 客戶端)
-*   `contexts/ConfigContext.ts`
+*   `src/hooks/useRankings.ts` (`fetchJsonWithBigInt`)
+*   `src/contexts/ConfigContext.tsx`
 *   `src/components/ui/Select.tsx`
 *   `src/utils/mathUtils.ts`
 
@@ -82,16 +85,15 @@ sequenceDiagram
     participant User as 使用者
     participant View as CharacterAnalysisView
     participant Config as ConfigContext (eventDetails)
-    participant API as Hi Sekai API
-    participant DB as Supabase
+    participant API as /api
 
     User->>View: 選擇目標角色 (activeCharId)
     View->>Config: 篩選 banner === activeCharId 的活動
     View->>View: 根據篩選結果計算統計指標 (Max, Mean, etc.)
     
     alt 篩選模式為 World Link
-        View->>DB: 查詢 WL 章節排名 (userWorldBloomChapterRankings)
-        DB-->>View: 回傳 WL 榜單
+        View->>API: GET /event/{id}/top100 與 /border
+        API-->>View: 回傳 WL 章節榜單
         View->>View: 執行 Chapter Extraction 找到該角色章節
         View->>View: 計算全伺服器角色排名 (Relative Rank)
     end

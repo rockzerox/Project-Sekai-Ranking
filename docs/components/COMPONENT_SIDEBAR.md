@@ -15,10 +15,10 @@
 側邊欄是桌面版使用者在不同功能間切換的主要路徑。在手機版 (Width < 768px) 中會完全隱藏。
 
 ### 1.1 核心功能
-*   **視圖導航**: 提供所有功能頁面的連結，點擊後切換 `src/App.tsx` 的 `currentView`。
+*   **視圖導航**: 提供所有功能頁面的連結，點擊後改變網址 `#` 片段，`src/App.tsx` 依路由切換頁面。
 *   **分組管理**: 依據功能性質將連結分為 5 大分組 (Categories)，支援折疊/展開各分組。
 *   **導覽項目特化**:
-    *   **推角 SEKAI**: 包含「World Link 分析 (`worldLink`)」、「終章統計 (`finaleStats`，白石杏色 `#00BBDD`)」、「團推分析 (`unitAnalysis`，停用中（MaintenanceView），東雲彰人色 `#FF7722`)」與「推角分析 (`characterAnalysis`，停用中（MaintenanceView），青柳冬彌色 `#0077DD`)」。
+    *   **推角 SEKAI**: 包含「World Link 分析 (`worldLink`)」、「終章統計 (`finaleStats`，白石杏色 `#00BBDD`)」。`HIDDEN_VIEWS` 中的頁面（團推分析、推角分析、玩家排名結構）不列出。
 *   **響應式行為 (RWD)**:
     *   **Desktop (≥ 768px)**: 固定顯示。可切換「展開 (Expanded)」與「精簡 (Collapsed)」模式。
     *   **Mobile (< 768px)**: 透過 `hidden` CSS 類名完全隱藏，導航功能由 `MobileTabBar` 取代。
@@ -33,7 +33,7 @@
 ## 2. 技術實作 (Technical Implementation)
 
 ### 2.1 導航結構 (Navigation Structure)
-*   **外部配置**: `NAV_GROUPS` 定義於 `src/config/navConfig.tsx` 供全域共享。
+*   **外部配置**: `NAV_GROUPS` 定義於 `src/config/navConfig.tsx` 供全域共享，已排除 `HIDDEN_VIEWS`。
 *   **資料內容**: 包含 5 個群組，每個群組定義了 `category` 名稱、代表色、以及子項目 `items`。
 *   **Item 結構**: 包含 `id`, `label`, `icon`, `charColor`。
 
@@ -90,6 +90,6 @@ sequenceDiagram
 
     User->>Sidebar: 點擊導航連結 (Desktop)
     Sidebar->>App: 觸發 setCurrentView(viewId)
-    App->>App: 更新 currentView State
+    App->>App: navigate 寫入網址 #/viewId
     App->>User: 渲染對應的頁面組件
 ```

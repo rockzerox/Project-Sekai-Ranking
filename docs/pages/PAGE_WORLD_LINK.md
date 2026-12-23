@@ -4,7 +4,7 @@
 > **Date**: 2026-10-26
 
 **文件代號**: `PAGE_WORLD_LINK`
-**對應視圖**: `currentView === 'worldLink'` (src/App.tsx)
+**對應視圖**: `src/components/pages/WorldLinkView.tsx`（網址 `#/worldLink`）
 **主要用途**: 專為「World Link」這一特殊活動類型設計的綜合分析看板，解決傳統榜單無法直觀比較各章節（角色）熱度的問題。
 
 ---
@@ -46,7 +46,7 @@ World Link 活動將一次活動拆分為多個章節 (Chapters)，每個章節�
     2.  遍歷 `wlStats`，透過 `ConfigContext` 動態取得各章節角色 ID、天數 (`chDavg`) 與章節順序 (`chapterOrder`)。
     3.  過濾排除 `charId === '0'`（全體）。
     4.  將數據展平為 `AggregatedCharStat` 陣列，包含角色名稱、顏色、所屬期數、各名次分數、持續時間與章節順序。
-*   **進度回饋**: 介面顯示讀取進度條 (Loading Progress)。
+*   **載入狀態**: 介面顯示「正在同步跨期數據...」；預設輪次為有統計資料的最新一輪。
 
 ### 2.2 圖表渲染邏輯
 *   **HorizontalBarChart (Activity Mode)**:
@@ -96,8 +96,8 @@ World Link 活動將一次活動拆分為多個章節 (Chapters)，每個章節�
 ## 4. 模組依賴 (Module Dependencies)
 
 *   `src/components/pages/WorldLinkView.tsx`
-*   `src/lib/supabase.ts` (Supabase 客戶端)
-*   `contexts/ConfigContext.ts` (提供 WL 詳細設定)
+*   `src/utils/wlRounds.ts`
+*   `src/contexts/ConfigContext.tsx` (提供 WL 詳細設定)
 *   `src/components/ui/DashboardTable.tsx`
 *   `src/components/ui/Select.tsx`
 *   `src/hooks/useMobile.ts` (手機端斷點偵測)
@@ -110,17 +110,12 @@ sequenceDiagram
     participant User as 使用者
     participant View as WorldLinkView
     participant Config as ConfigContext (chDavg)
-    participant API as Hi Sekai API
-    participant DB as Supabase
+    participant API as /api
 
     User->>View: 選擇 WL 輪次 (如 Round 1)
     View->>Config: 取得該輪次所有 Event IDs
-    View->>DB: 查詢 WL 章節排名 (userWorldBloomChapterRankings)
-    DB-->>View: 回傳已歸檔數據
-    loop 併行請求所有活動 (若 Supabase 無資料)
-        View->>API: 請求 /top100 與 /border
-        API-->>View: 回傳包含所有角色章節的數據
-    end
+    View->>API: GET /stats/border-stats (進入頁面時一次)
+    API-->>View: wlStats
     View->>View: 根據角色 ID 萃取子榜單 (Chapter Extraction)
     View->>View: 套用 chDavg 進行日均分校正
     View->>View: 執行全域基準 (T100/T500 Base) 標準化

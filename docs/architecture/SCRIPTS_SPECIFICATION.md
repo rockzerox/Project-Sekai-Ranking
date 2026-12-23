@@ -1,67 +1,82 @@
 # 🛠️ 腳本系統與維護規格書 (Scripts Specification)
 
-**撰寫日期**: 2026-03-24
-**更新日期**: 2026-10-26
-**版本號**: 1.3.0
-
 **文件代號**: `SCRIPTS_SPECIFICATION`
 **檔案路徑**: `scripts/`
-**主要用途**: 管理應用程式所有離線任務、自動化 Cron Job 以及資料庫維護性工作，負責數據的抓取、回填與結構化處理。
+**主要用途**: 活動歸檔排程與人工維護腳本。
 
 ---
 
-## 1. 腳本架構設計 (Scripts Architecture)
+## 1. 目錄
 
-本專案採用三層分類架構，旨在區分自動化執行與人工維護腳本，並保留遷移歷史。
+### 1.1 `scripts/cron/`（歸檔排程）
+| 檔案 | 內容 |
+| :--- | :--- |
+| `cron-runner.ts` | 進入點：讀環境變數、建立 Supabase Client、呼叫 `runArchiveJob`。匯入即執行 |
+| `runJob.ts` | `runArchiveJob`：同步、判斷、歸檔、重算的順序 |
+| `syncEvents.ts` | `syncEvents`：把上游活動清單與 `src/data/eventDetail.json` 的屬性寫入 `events` |
+| `completeness.ts` | `needsIngest`：一期已公佈的活動是否要重新歸檔 |
+| `ingest.ts` | `ingestEventRankings`：歸檔一期 |
+| `ingestGuards.ts` | `assertIngestSafety`：寫入前的檢查 |
+| `deps.ts` | 上游網址與可替換的外部相依 `JobDeps` |
 
-### 1.1 `scripts/cron/` (自動化定期執行)
-*   **用途**: 由 GitHub Actions 或 Vercel Cron 定時啟動，負責維護現時數據。
-*   **核心腳本**:
-    *   `cron-runner.ts`: **入口中心**。負責同步活動中繼資料、自動識別 WL 活動並將原生 `chapters` 合併寫入 `events.extra_data`、自動注入 `src/data/eventDetail.json` 企劃屬性（`unit_id`、`banner`、`four_star_cards`、`story_type`、`card_type`、`tag`）至 Supabase `events` 表、抓取即時排名數據、動態計算各章節 `duration_days` 寫入 `wl_chapter_border_stats`（含特殊終章 `character: 0`），並更新玩家統計五維數據。內建調用 `ingestGuards.ts` 雙層斷路器，當解析結果異常時主動拋出錯誤中斷整輪排程，防止觸發破壞性清空資料庫。
-    *   `ingestGuards.ts`: **(2026-09 新增)** 獨立斷路器純邏輯模組。匯出 `assertIngestSafety` 函式，防禦「全榜 0 筆解析失敗」與「WL 活動總榜存在但章節 0 筆遺失」兩大故障型態，零外部依賴與副作用，便於獨立單元測試與安全防護。
+玩家統計的計算在 `api/_lib/statsService.ts`，見 [SERVICE_STATS_SERVICE.md](../services/SERVICE_STATS_SERVICE.md)。
 
-### 1.2 `scripts/maintenance/` (手動維護與回填)
-*   **用途**: 處理資料不一致修正、歷史數據補齊或一次性的大規模統計重算。
-*   **核心腳本**:
-    *   `backfill-events-chapters.ts`: **(WL 重構新增)** 取得 Hisekai 原生章節資料，以合併模式回填至 Supabase `events.extra_data.chapters`，並保持行級快照 `_bak_events_extra_data` 備份。
-    *   `backfill-wl-borders.ts`: **(WL 重構更新)** 透過 API 動態計算歷史各章天數，回填所有 World Link 活動各章節的榜線數據至 `wl_chapter_border_stats`。
-    *   `backfill-rankings.ts`: 用於回填過往特定活動的榜單數據至 Supabase。
-    *   `sync-event-meta.ts`: **(2026-10 升級)** 手動全量回填工具。將 `src/data/eventDetail.json` 中的全量企劃屬性（包含四星卡陣列化、安全 `unit: 0` 轉型）批次同步至 Supabase `events` 表。
-    *   `migrate-historic-stats.ts`: 將歷史榜單數據轉換為系統所需的「五維玩家統計」格式。
-
-### 1.3 `scripts/archived/` (歸檔記錄)
-*   **用途**: 已完成的一次性遷移腳本，不再執行但保留用於程式碼追蹤。
-*   **內容包含**: 舊版的卡片、歌單與團體遷移邏輯。
-
----
-
-## 2. 執行規範 (Execution Guidelines)
-
-### 2.1 共享邏輯
-*   所有腳本統一引用 `scripts/_client.ts` 或使用 `createClient` 存取 Supabase Admin 客戶端。
-*   腳本必須支援 `dotenv` 以加載本地開發環境變數。
-
-### 2.2 錯誤處理
-*   所有 Cron 腳本必須包含全域 `try/catch` 塊。
-*   執行結果建議寫入 log 檔案或透過外部監控系統回傳失敗通知。
-
-### 2.3 執行範例
-```bash
-# 使用 tsx 直接在本機執行維護腳本
-npx tsx scripts/maintenance/backfill-events-chapters.ts
-```
+### 1.2 `scripts/maintenance/`（人工執行，匯入或執行即寫入資料庫）
+| 檔案 | 內容 |
+| :--- | :--- |
+| `backfill-events-chapters.ts` | 把上游的章節資料合併寫入 `events.extra_data.chapters` |
+| `backfill-wl-borders.ts` | 回填 World Link 各章節到 `wl_chapter_border_stats` |
+| `backfill-rankings.ts` | 回填過往活動榜單（`npm run backfill:rankings`），用 `scripts/_client.ts` |
+| `sync-event-meta.ts` | 把 `eventDetail.json` 的全部屬性寫入 `events` |
+| `migrate-historic-stats.ts` | 呼叫 `recomputeAllPlayerStats` 重算玩家統計（`npm run compute:stats`） |
 
 ---
 
-## 3. 模組依賴 (Module Dependencies)
+## 2. 歸檔排程
 
-*   `api/_lib/services/`: 腳本經常調用 Service Layer 的邏輯以重用業務規則。
-*   `eventDetail.json`: 作為活動中繼資料的本地緩存來源（`WorldLinkDetail.json` 已淘汰並解除引用）。
+### 2.1 排程時間
+工作流程檔案 `.github/workflows/update-dashboard-data.yml`（名稱 Update Dashboard Data）：
+
+| cron (UTC) | 台灣時間 |
+| :--- | :--- |
+| `30 20 * * *` | 次日 04:30 |
+| `30 13 * * *` | 21:30 |
+
+也可在 GitHub Actions 頁面手動執行（`workflow_dispatch`），勾選 `force` 時帶入 `FORCE_RELOAD=true`。本機執行 `npm run cron:run`（或加 `--force`）會直接寫入 `.env` 指向的資料庫。
+
+GitHub 會停用 60 天沒有任何活動的公開 repo 的排程。
+
+### 2.2 流程
+1.  **同步活動清單**（`syncEvents`）。若既有活動的 `unit_id`、`banner`、`four_star_cards` 或 `story_type` 有變，先在統計表留下過期記號，再寫入 `events`。
+2.  取上游清單中**最近兩期已公佈結算**（`ranking_announce_at` 不晚於現在）的活動。
+3.  每期以 `needsIngest` 判斷（`force` 時一律歸檔）。
+4.  **重算玩家統計**：`force`、本次有歸檔任何一期、活動統計屬性有變，或統計落後（表是空的，或最舊的列早於最新一次歸檔）時執行，否則跳過。
+
+任一步失敗就停止，程序以非零狀態結束。
+
+### 2.3 是否重新歸檔（`needsIngest`）
+| 狀況 | 動作 |
+| :--- | :--- |
+| 沒有 `event_border_stats` 列 | 歸檔 |
+| `computed_at` 不晚於公佈時間（未完成或早於公佈） | 歸檔 |
+| 資料庫沒有任何排名 | 歸檔 |
+| 總榜與每個章節的 1–100 名及 200、300、400、500、1000、2000、5000、10000 名都在 | 跳過 |
+| 仍有缺，但最後一次歸檔時公佈已超過 3 天 | 跳過（視為上游沒有） |
+| 仍有缺，未滿 3 天 | 歸檔 |
+
+### 2.4 一期的寫入順序（`ingestEventRankings`）
+抓 top100、等 1 秒、抓 border → `assertIngestSafety`（解析出 0 筆，或 World Link 活動章節 0 筆就中止）→ upsert `players` → 撤銷完成記號（`event_border_stats.computed_at` 設為 1970）→ upsert `event_rankings` → 刪除本次沒寫到的排名 → upsert `wl_chapter_border_stats` 後刪除多餘章節 → 最後 upsert `event_border_stats`（完成記號）。
+
+先寫入再刪除，中途失敗不會留下空的活動。
+
+### 2.5 需要手動強制重跑的情況
+*   **用 `sync-event-meta.ts`（或其他方式）直接改了資料庫的活動屬性後**：排程只比較「即將寫入的值」與資料庫現值，兩者相同就不會察覺，統計需要強制重跑（或另以 `npm run compute:stats` 重算）。
+*   **上游在一期完整歸檔後更正名次**：該期會被跳過，需要強制重跑。強制重跑只重灌最近兩期。
 
 ---
 
-## 4. 變更日誌 (Change Log)
+## 3. 執行規範
 
-*   **v1.2.0 (2026-09-08)**: 引入 `ingestGuards.ts` 獨立斷路器模組；在 `cron-runner.ts` 補齊 Hisekai 新 API 格式之 `userId` 解析（支援 `last_player_info.profile.id`）與章節相容鏈（`player_top_100_rankings` / `player_border_rankings`），並實裝雙層斷路防護機制。
-*   **v1.1.0 (2026-08-25)**: WL API Chapters 重構更新：`cron-runner.ts` 與 `backfill-wl-borders.ts` 淘汰 `WorldLinkDetail.json` 靜態依賴改為原生動態計算；新增 `backfill-events-chapters.ts` 維護腳本。
-*   **v1.0.0 (2026-03-24)**: 建立全域腳本規範文件，並將腳本體系正式區分為 Cron/Maintenance/Archived 三大分類。
+*   需要 `SUPABASE_URL`（或 `VITE_SUPABASE_URL`）與 `SUPABASE_SERVICE_ROLE_KEY`。`backfill-rankings.ts` 經 `scripts/_client.ts` 讀 `.env.migration`，並需要 `HISEKAI_API_BASE`。
+*   `scripts/cron/cron-runner.ts` 與 `scripts/maintenance/` 的腳本匯入時就會執行，測試與工具不得匯入。
+*   型別檢查：`npm run typecheck`（`scripts/tsconfig.json`）。

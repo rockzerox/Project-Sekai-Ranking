@@ -4,12 +4,12 @@
 > **Date**: 2026-08-25
 
 **文件代號**: `PAGE_LIVE_EVENT`
-**對應視圖**: `currentView === 'live'` (src/components/pages/LiveEventView.tsx)
+**對應視圖**: `src/components/pages/LiveEventView.tsx`（網址 `#/live`）
 **主要用途**: 提供正在進行中的活動即時排名資訊、競爭數據分析與預測。
 **API 依賴**: 
-*   `/api/events/list`
-*   `/api/events/:id`
+*   `/api/event/list`
 *   `/api/event/live/rankings`
+*   `/api/stats/border-stats`
 *(詳細規格請參照 `/docs/architecture/API_ARCHITECTURE.md`)*
 
 ---
@@ -45,11 +45,11 @@
 ## 2. 技術實作 (Technical Implementation)
 
 ### 2.1 資料來源 (Data Fetching)
-本頁面主要依賴 `src/hooks/useRankings.ts` 進行資料管理。
+本頁面透過 `src/hooks/useLiveRankings.ts`（內部使用 `useRankings`）管理資料。
 
 | 資料類型 | API 端點 | 觸發時機 | 備註 |
 | :--- | :--- | :--- | :--- |
-| **大一統即時榜單** | `/event/live/rankings` | 頁面首次載入與手動刷新時 | 一次性回傳 Top 100 與所有邊線資料，消除非同步競態問題 |
+| **大一統即時榜單** | `/event/live/rankings` | 頁面首次載入、手動重新整理、倒數歸零時（不輪詢） | 一次性回傳 Top 100 與所有邊線資料，消除非同步競態問題 |
 
 ### 2.2 核心邏輯 (Core Logic)
 
@@ -68,14 +68,14 @@ const giveUpThreshold = targetScore - maxGain;
 ```
 
 #### B. 競爭數據計算
-位於 `src/components/pages/LiveEventView.tsx` 的 `competitiveStats` memo。
+位於 `src/utils/rankingUtils.ts` 的 `getCompetitiveStats`，由 `useRankingView` 呼叫。
 *   計算特定名次間的倍率 (Ratio) 與差值 (Diff)。
 *   利用 `src/utils/mathUtils.ts` 計算變異係數 (CV)，數值越低代表分數分佈越平均（競爭越膠著）。
 
 #### C. 狀態管理與特殊邏輯
 *   **`useRankings`**: 封裝了單一 `fetch` 邏輯，並保證了資料同步防呆機制（特別是透過 `closed_at` 映射確保計時器能在空窗期時穩定掛載）。
-*   **最後更新時間 (Last Updated)**: 強制定義為「使用者發出請求並成功取得響應的**本機當下時間**」，確保真實反映前端資料快照時間，而非後端伺服器的聚合時間。
-*   **`currentPage`**: 控制顯示一般榜單 (number) 或是精彩片段 ('highlights')。進入精彩片段模式時，統一從 `sortedAndFilteredRankings` 中過濾掉第 1 至 99 名。
+*   **最後更新時間 (Last Updated)**: 強制取得目前資料的**請求送出時間**（本機時間）；沿用 30 秒內的回應時不往後移。
+*   **`currentPage`**: 控制顯示一般榜單 (number) 或是精彩片段 ('highlights')。進入精彩片段模式時，只保留 `rank >= 100` 的列。狀態與分頁邏輯在 `src/hooks/useRankingView.ts`。
 
 #### D. WL 歷史分數整合 (Phase 2 新增)
 *   邏輯位於 `src/contexts/ConfigContext.tsx` 的 `getPrevRoundWlChapterScore(eventId, charId)` 函式。
@@ -148,7 +148,7 @@ Fallback 機制由 `ConfigContext` 提供的 `wlDetails[liveEventId].chapters` �
     *   **手機端**: 完全省略 `Pagination` 元件，僅顯示 `SortSelector`（下拉排序）。切換由標題欄按鈕控制。
     *   **桌面端**: 保留 `Pagination`（數字分頁 +精彩片段按鈕）與 `SortSelector`。
 *   **列表捲動行為**:
-    *   **手機端**: 取消分頁，一次顯示最多 100 筆（`slice(0, 100)` 避免 border entries 混入）。使用者直接垂直滾動瀏覽。
+    *   **手機端**: 取消分頁，先列 20 名，按「顯示全部」展開至最多 100 名。
     *   **桌面端**: 保留分頁，每頁 20 筆。
 *   **列表內容 (`RankingList` / `RankingItem`)**:
     *   **字體密度（手機端）**: 名次 `text-sm`、名稱 `text-xs`、頭像 `w-7 h-7`，整體比桌面端降一個字級以提升密度。
@@ -170,7 +170,7 @@ Fallback 機制由 `ConfigContext` 提供的 `wlDetails[liveEventId].chapters` �
     *   **角色圖片**: `Chibi/{characterId}.png` (GitHub Raw)
 
 ### 4.2 狀態管理
-*   **`useRankings`**: 管理榜單數據與快取。
+*   **`useLiveRankings` / `useRankings`**: 管理榜單數據、重新整理與倒數時間。
 *   **`useMobile`** *(新增)*: 統一 640px 斷點偵測 Hook，控制分頁顯隱、資料切片、手機端 Header版本。
 *   **`cardService`**: 管理卡片資料的獲取與快取 (`useCardData`)。
 
@@ -187,6 +187,10 @@ Fallback 機制由 `ConfigContext` 提供的 `wlDetails[liveEventId].chapters` �
 *   `src/components/ui/EventHeaderCountdown.tsx` *(新增 `bare` prop)*
 *   `src/components/ui/CountdownTimer.tsx`
 *   `src/hooks/useRankings.ts`
+*   `src/hooks/useLiveRankings.ts`
+*   `src/hooks/useRankingView.ts`
+*   `src/components/shared/RankingSection.tsx`
+*   `src/components/ui/RefreshButton.tsx`
 *   `src/hooks/useMobile.ts` *(新增)*
 *   `src/utils/mathUtils.ts`
 *   `src/config/uiText.ts`
@@ -197,25 +201,17 @@ Fallback 機制由 `ConfigContext` 提供的 `wlDetails[liveEventId].chapters` �
 sequenceDiagram
     participant User as 使用者
     participant View as LiveEventView
-    participant Hook as useRankings (Hook)
-    participant API as Vercel API Route (/api/...)
-    participant Supabase as Supabase (Primary)
-    participant Hisekai as Hisekai API (Fallback)
+    participant Hook as useLiveRankings
+    participant API as /api/event/live/rankings
+    participant Hisekai as Hi Sekai API
 
-    User->>View: 進入頁面或手動刷新
-    View->>Hook: 請求當前活動榜單
-    Hook->>API: GET /api/event/live/rankings
-    API->>Supabase: 1. 嘗試讀取歸檔資料
-    alt 資料庫有對應資料
-        Supabase-->>API: 回傳資料
-    else 資料庫無即時資料
-        Supabase-->>API: 失敗/空資料
-        API->>Hisekai: 2. 轉向原始 API 抓取 (合併 top100 與 border)
-        Hisekai-->>API: 回傳原始資料並重組
-    end
-    API-->>Hook: 回傳大一統格式 JSON (包含完整時程 Metadata)
-    Hook->>Hook: 記錄本地載入時間為「最後更新時間」
-    Hook-->>View: 一次性更新 rankings 與計時器狀態
+    User->>View: 進入頁面或按重新整理
+    View->>Hook: 請求現時榜單
+    Hook->>API: GET
+    API->>Hisekai: 抓取 top100 與 border
+    Hisekai-->>API: 原始資料
+    API-->>Hook: 合併後的 JSON (包含時程 Metadata)
+    Hook->>Hook: 記錄請求送出時間為「最後更新時間」
+    Hook-->>View: 更新 rankings 與計時器狀態
     View->>User: 渲染即時榜單與活動倒數計時器
 ```
-

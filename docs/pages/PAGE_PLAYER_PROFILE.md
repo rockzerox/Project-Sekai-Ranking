@@ -4,7 +4,7 @@
 > **Date**: 2026-08-25
 
 **文件代號**: `PAGE_PLAYER_PROFILE`
-**對應視圖**: `currentView === 'playerProfile'` (src/App.tsx)
+**對應視圖**: `src/components/pages/PlayerProfileView.tsx`（網址 `#/playerProfile`）
 **主要用途**: 針對單一玩家 ID 進行深度查詢，展示其綜合力組成、歌曲通關進度以及歷史活動的戰績。
 
 ---
@@ -17,7 +17,7 @@
 *   **ID 查詢**: 輸入遊戲 ID，獲取即時的個人檔案。
 *   **綜合力分析**: 拆解 Total Power 的來源（卡片基礎、區域道具、角色等級、稱號加成等）。
 *   **榮耀里程碑 (Glory Milestone)**: 
-    *   **全期數掃描**: 按下掃描鈕後，系統會從 Supabase 資料庫中快速查詢該玩家曾經進入 Top 100 的所有紀錄。
+    *   **全期數掃描**: 按下掃描鈕後，列出 `/api/user/:id/rankings` 回傳的該玩家排名紀錄（搜尋時已同時預先載入）。
     *   **榜單類型切換 Tab**: 實裝「一般榜」與「WL章節榜」切換按鈕，支援毫秒級快速分類篩選。
     *   **排序與分頁**: 支援依「期數」或「分數」排序掃描結果。
 *   **角色等級檢視**: 顯示玩家持有的各角色等級 (Character Rank)。
@@ -28,13 +28,13 @@
 ## 2. 技術實作 (Technical Implementation)
 
 ### 2.1 資料來源
-*   **個人檔案**: `/user/{userId}/profile` (Hi Sekai API)。
-*   **歷史戰績**: `event_rankings` (Supabase)。
+*   **個人檔案**: `/api/user/{userId}/profile`（伺服器端向 Hi Sekai API 取得）。
+*   **歷史戰績**: `/api/user/{userId}/rankings`（資料庫 `event_rankings`）。搜尋時與個人檔案一起送出；預先載入失敗時，按掃描會重新請求。
 *   **過濾與分類**:
     *   **一般榜**: 透過 `chapter_char_id = -1`（或 null）篩選出一般的 Top 100 活動總榜紀錄。
     *   **WL章節榜**: 透過 `chapter_char_id >= 0` 篩選出 World Link 各章節個人角色排名紀錄（**包含特殊終章 `chapter_char_id = 0` 全體**）。
     *   **章節徽章防護**: WL 章節頭像以 `{getAssetUrl(charId, 'character') && <img ...>}` 條件渲染，終章 `0`（全體）無頭像時不產生 404 請求；章節號碼「Ch.N」透過 `chorder.indexOf(charId) + 1` 動態推算。
-    *   **狀態**: 使用 `isScanning` 呈現掃描進度（由於改用 Supabase，掃描過程通常在毫秒級完成）。
+    *   **狀態**: 使用 `isScanning` 呈現掃描進度。
 
 ### 2.2 視覺化呈現
 *   **RWD 表格防截斷**: 重新調整榮耀里程碑表格欄位比重，釋放寬度給活動名稱，徹底解決了長活動名稱在行動端/小螢幕上被無情截斷的排版問題。
@@ -70,7 +70,7 @@
 *   `src/components/ui/Button.tsx`
 *   `src/hooks/useEventList.ts` (用於取得掃描目標列表)
 *   `src/hooks/useRankings.ts` (fetchJsonWithBigInt)
-*   `src/lib/supabase.ts` (Supabase 客戶端)
+*   `api/user/[id]/profile.ts`、`api/user/[id]/rankings.ts`
 
 ## 5. 序列圖 (Sequence Diagram)
 
@@ -78,17 +78,20 @@
 sequenceDiagram
     participant User as 使用者
     participant View as PlayerProfileView
-    participant API as Hi Sekai API
-    participant DB as Supabase
+    participant API as /api
 
     User->>View: 輸入玩家 ID 並點擊搜尋
-    View->>API: 請求個人檔案 (GET /user/{id}/profile)
-    API-->>View: 回傳綜合力、卡片、歌曲進度
+    par
+        View->>API: GET /user/{id}/profile
+        API-->>View: 回傳綜合力、卡片、歌曲進度
+    and
+        View->>API: GET /user/{id}/rankings
+        API-->>View: 回傳排名紀錄
+    end
     View->>User: 渲染玩家概況卡片
     
     User->>View: 點擊「掃描全期數」
-    View->>DB: 查詢歷史戰績 (SELECT * FROM event_rankings WHERE user_id = targetId)
-    DB-->>View: 回傳匹配的戰績紀錄
+    View->>View: 使用預先載入的排名紀錄
     View->>User: 渲染榮耀里程碑 (Glory Milestone) 表格
 ```
 

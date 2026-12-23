@@ -4,7 +4,7 @@
 **版本號**: 1.1.0
 
 **文件代號**: `PAGE_MYSEKAI_MINING`
-**對應視圖**: `currentView === 'mySekaiMining'` (src/App.tsx)
+**對應視圖**: `src/components/pages/MySekaiMiningView.tsx`（網址 `#/mySekaiMining`）
 **主要用途**: 針對遊戲內「MySekai」模式的採集機制，提供收益預估、目標規劃與樹木砍伐模擬器。
 
 ---
@@ -85,7 +85,7 @@
 *   `src/components/ui/Card.tsx`
 *   `src/components/ui/Input.tsx`
 *   `src/components/ui/Select.tsx`
-*   `src/config/config/constants.ts` (工具圖示路徑)
+*   `src/config/constants.ts` (工具圖示路徑)
 
 ## 5. 序列圖 (Sequence Diagram)
 

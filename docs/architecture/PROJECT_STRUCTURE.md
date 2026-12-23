@@ -16,42 +16,42 @@ root/
 │   └── SESSION.md          # 任務進度與當前會話狀態
 ├── .github/                # GitHub Actions 工作流 (CI/CD)
 ├── api/                    # 🚀 Vercel Serverless Functions (後端)
-│   ├── _lib/               # 後端共享邏輯與 Service Layer (不計入端點數量)
-│   ├── [routes]/           # 各 API 端點 (event, song, stats, player, etc.)
-│   └── supabase.ts         # 後端專用 Supabase Client
+│   ├── _lib/               # 後端共享邏輯 (不成為路由)
+│   ├── event/              # list、[id]/rankings、live/rankings
+│   ├── stats/              # border-stats、top-players
+│   └── user/               # [id]/profile、[id]/rankings
 ├── docs/                   # 📄 技術文件與頁面規格 (Markdown)
 │   ├── architecture/       # 架構設計、資料庫與基礎環境設定
 │   ├── components/         # 共用原子與自訂組件規格
 │   ├── pages/              # 各功能頁面規格 (如 LIVE_EVENT)
 │   └── services/           # 後端微服務與 API Logic 規範
-├── scripts/                # 🛠️ 自動化與維護腳本 (分類管理)
-│   ├── cron/               # 定期執行腳本 (如 cron-runner.ts)
-│   ├── maintenance/        # 維護性工作 (Backfill, Fix-durations, etc.)
-│   └── archived/           # 已過時或一次性遷移腳本
-├── public/                 # 靜態資源 (images, icons)
+├── scripts/                # 🛠️ 自動化與維護腳本
+│   ├── cron/               # 歸檔排程 (cron-runner.ts 為進入點)
+│   └── maintenance/        # 手動回填與重算
 ├── src/                    # 💅 前端原始碼 (React + Vite)
-│   ├── components/         # 原子化 React 組件 (UI, Layout, Charts)
-│   ├── config/             # 遊戲常數、介面文字與 UI 配置
-│   ├── data/               # 前端本地資料快取 (eventDetail.json)
-│   ├── hooks/              # 封裝後的 React Hooks (API 請求與快取)
-│   ├── lib/                # 前端第三方 SDK 適配 (如 supabase.ts)
-│   ├── services/           # 前端業務邏輯服務層 (Card, Flag, Analytics)
-│   ├── utils/              # 純函式工具 (時間格式化、HL 計算)
-│   ├── App.tsx             # 路由與根頁面邏輯
+│   ├── components/         # React 組件 (charts, icons, layout, pages, shared, ui)
+│   ├── config/             # 遊戲常數、介面文字、導覽與 UI 配置
+│   ├── contexts/           # ConfigContext
+│   ├── data/               # eventDetail.json、song.json、WorldLinkDetail.json
+│   ├── hooks/              # 資料、路由與互動鉤子
+│   ├── services/           # cardService.ts
+│   ├── utils/              # 純函式工具 (路由、時間、排名、快取等)
+│   ├── App.tsx             # 根組件與頁面分派
+│   ├── index.css           # Tailwind 進入點與淺色主題覆寫
 │   └── index.tsx           # 進入點
-├── vercel.json             # Vercel 部署配置
+├── tests/                  # 單元測試與瀏覽器冒煙測試
+├── index.html              # HTML 進入點 (含首次繪製前套用主題的腳本)
+├── server.ts               # 本機開發用的路由轉接層
+├── tailwind.config.js      # Tailwind 設定 (搭配 postcss.config.js)
+├── vercel.json             # rewrites 與靜態資源快取標頭
 └── vite.config.ts          # Vite 建構配置
 ```
 
 ## 2. 目錄職責與設計模式
 
-*   **`api/_lib/`**: **後端核心**。嚴格禁止在 API Routes 內撰寫長篇業務邏輯。所有資料獲取、計算與 DB 操作皆應封裝於此，確保端點檔案輕量化。
-*   **`scripts/` (三層架構)**:
-    *   `cron`: 僅放置由外部 Cron Job (如 Github Actions 或 Vercel Cron) 呼叫的常態性腳本。
-    *   `maintenance`: 用於資料庫校正、歷史數據回填等手動執行的修護腳本。
-    *   `archived`: 保存過去使用的遷移腳本（不再執行，僅供參考）。
+*   **`api/_lib/`**: 查詢、格式轉換與降級邏輯；端點檔案處理參數與回應。
+*   **`scripts/`**:
+    *   `cron`: GitHub Actions 呼叫的歸檔排程。
+    *   `maintenance`: 手動執行的回填與重算。
 *   **`.agent/`**: 專為 AI 協作設計的緩存區。其中 `rules.md` 是 AI 每一次工作的起點（Wake-up Protocol），`docs_change_log.md` 則確保文件同步的透明度。
-*   **`docs/`**: 採用「行動文件」原則。當 API 或 UI 流程變動時，必須優先更新此目錄下的 `.md` 文件。
-*   **`src/lib/` vs `src/services/`**:
-    *   `lib`: 底層庫初始化（如 Supabase）。
-    *   `services`: 高層級功能（如卡片渲染邏輯、追蹤標籤管理）。
+*   **`docs/`**: 採用「行動文件」原則。當 API 或 UI 流程變動時，必須優先更新此目錄下的 `.md` 文件。索引見 [../README.md](../README.md)。

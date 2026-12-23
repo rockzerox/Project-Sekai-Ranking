@@ -11,7 +11,7 @@
 ---
 
 ## 1. 功能概述 (Feature Overview)
-廢除了傳統的獨立呼叫端點。透過本服務的 `getUnifiedRankings` 作為守門員，負責將所有名次切面重新綁定對齊。消除了前端兩次非同步請求的競態條件與渲染順序錯位問題。
+`getUnifiedRankings` 把前百與榜線合併成一份回應；只需要其中一部分時，`/api/event/:id/top100|border` 與 `/api/event/live/top100|border` 改寫路徑使用 `getPastRankings`、`getLiveRankings`、`getBorderRankings`。
 
 ## 2. 技術實作 (Technical Implementation)
 *   **`getUnifiedRankings(id, isLive)`**: 
@@ -20,11 +20,12 @@
         *   **WL 新格式鍵名相容**：章節排名與邊線分別相容 `player_top_100_rankings || player_rankings` 及 `player_border_rankings || player_borders`，並補齊 `ranking_announce_at` 映射傳遞。
         *   **非對稱告警機制**：章節開賽超過 5 分鐘但榜單為空，或 T100 滿百但 Border 為空時，以 `ch.character ?? ch.id`（保持全體終章 `character: 0` 語意）發出 `console.warn`。
         *   將 `topData` 與 `borderData` 合併輸出，並保留舊欄位以向下相容。
-    *   **歷史模式 (`isLive === false`)**: 自 Supabase DB 中讀取，藉由建立 `.in(rank, [特定名次])` 與 `.lte(rank, 100)` 的高效率複合索引式查詢將歷史跨區拉回，並自建 `chapterRankingsMap` 還原為適用 World Link 的樹狀資料結構。
+    *   **歷史模式 (`isLive === false`)**: 以 `readAll` 分頁讀取 `event_rankings`（`rank <= 100` 或指定榜線名次），由 `splitRankingRows` 分成總榜（章節 -1）與各章節。名次清單見 [API_ARCHITECTURE.md](../architecture/API_ARCHITECTURE.md)。
         *   **卡片結構相容分流**：判斷 `raw_user_card` 若為物件型態則映射至 `last_player_info`，陣列型態則保留於 `userCard`，防止過去活動卡片資訊與頭像破圖。
+*   **`getPastRankings(id)`** / **`getLiveRankings()`**: 只取過往活動前百、即時 top100 原文。
 *   **`getBorderRankings(id, isLive)`**:
     *   **即時降級契約 (v1.2.0)**：當 `isLive === true` 且上游 border API 失敗時，安全降級回傳包含空陣列的合法 JSON 字串，維持端點高可用。
 
 ## 3. 模組依賴 (Module Dependencies)
-*   內部依賴: `api/_lib/supabase.ts` (獲取 `supabaseAdmin`)
-*   外部依賴: `process.env.HISEKAI_API_BASE` (防呆降級支援)
+*   內部依賴: `api/_lib/supabase.ts`（`supabase`）、`api/_lib/paging.ts`、`api/_lib/upstream.ts`
+*   外部依賴: Hi Sekai API（`HISEKAI_API_BASE`）

@@ -16,8 +16,8 @@
 ### 1.1 核心功能
 *   **動態狀態按鈕 (Dynamic State Buttons)**: 
     *   **活動中/已結束**: 按鈕可用，顯示對應角色的代表色（當選中時滿版填充，未選中時為框線）。
-    *   **未開始 (Not Started)**: 按鈕灰階且半透明 (`opacity-30 grayscale`)，無法點擊，懸停時顯示包含開播時間的 Tooltip。
-    *   **準備中 (Warming)**: 排名數據結算前過渡期，無法點擊，懸停顯示「資料尚未就緒，請稍後」。
+    *   **未開始 (Not Started)**: 按鈕以 `aria-disabled` 停用（深色主題灰階半透明，淺色主題虛線框），點按、聚焦或懸停時以 `Tip` 顯示開播時間。
+    *   **準備中 (Warming)**: 排名數據結算前過渡期，停用方式同上，提示「資料尚未就緒，請稍後」。
 *   **響應式設計 (Responsive Design)**:
     *   **桌機版**: 顯示角色頭像 (Avatar) 與角色名稱。
     *   **手機版 (小螢幕)**: 一般角色自動隱藏文字（利用 `hidden sm:inline`），僅保留角色頭像；特殊終章（`charId === "0"` 全體）因無頭像，文字標籤維持恆顯示，避免產生空白膠囊。
@@ -50,6 +50,7 @@ interface WorldLinkTabsProps {
 
 *   **內部工具**: `../../utils/timeUtils.ts` (WlChapterStatus 定義)
 *   **常數設定**: `../../config/constants.ts` (取得 `CHARACTERS` 以獲取角色顏色與名稱)
+*   **提示**: `../ui/Tip.tsx`
 *   **樣式與資源**: `getAssetUrl` 取得頭像圖片 `Chibi/{charId}.png`。
 
 ---
@@ -57,6 +58,6 @@ interface WorldLinkTabsProps {
 ## 4. 引用位置 (Usage Locations)
 
 此組件目前主要供以下視圖引用：
-1.  **`LiveEventView.tsx`**: 呈現即時活動排名。受限於現實時間，各章節會因為 `now` 的推移而自動解除鎖定狀態。
+1.  **`LiveEventView.tsx`**: 呈現即時活動排名。各章節狀態隨目前時間推移自動解除鎖定。
 2.  **`MobileHomeView.tsx`**: 呈現在手機版首頁，讓資訊密度極高的情況下依舊能快速切換關注角色即時分數。
 3.  **`PastEventDetailView.tsx`**: 在回顧歷史 WL 活動時提供，無狀態限制（所有按鈕均可自由切換）。

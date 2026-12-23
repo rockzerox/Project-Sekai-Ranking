@@ -6,6 +6,7 @@ import { CHARACTERS, API_BASE_URL, LAZY_IMG } from '../../config/constants';
 import { getAssetUrl } from '../../utils/gameUtils';
 import DashboardTable from '../../components/ui/DashboardTable';
 import Select from '../../components/ui/Select';
+import Tip from '../../components/ui/Tip';
 import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { useConfig } from '../../contexts/ConfigContext';
 import { UI_TEXT } from '../../config/uiText';
@@ -58,15 +59,15 @@ const HorizontalBarChart: React.FC<{
                 const percentage = maxVal > 0 ? (val / maxVal) * 100 : 0;
                 const charImg = getAssetUrl(char.charId, 'character');
                 return (
-                    <div key={`${char.eventId}-${char.charId}`} className="flex items-center text-xs sm:text-sm group relative">
+                    <Tip as="div" key={`${char.eventId}-${char.charId}`} className="flex items-center text-xs sm:text-sm relative" alignStart
+                        content={<span className="ink text-xs font-bold" style={{ color: char.color }}>{char.charName}</span>}>
                         <div className="ink hidden sm:block w-24 flex-shrink-0 text-right pr-3 truncate font-bold" style={{ color: char.color }}>{char.charName}</div>
-                        <div className="absolute left-0 -top-6 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 dark:bg-slate-800/90 px-2 py-1 rounded text-xs font-bold shadow-md z-30 pointer-events-none" style={{ color: char.color }}><span className="ink">{char.charName}</span></div>
                         <div className={`flex-1 ${barH} bg-slate-200 dark:bg-slate-700/50 rounded-r relative flex items-center overflow-visible`}>
                             <div className={`tint h-full rounded-r transition-all duration-500 ease-out flex items-center justify-end px-1`} style={{ width: `${percentage}%`, backgroundColor: char.color, opacity: 0.85 }}></div>
                             <span className={`absolute left-1.5 text-slate-700 dark:text-white font-mono drop-shadow-md font-bold z-10 pointer-events-none ${valSz}`}>{val.toLocaleString()}</span>
                             {charImg && <img {...LAZY_IMG} src={charImg} alt={char.charName} className={`absolute ${imgSz} rounded-full border border-slate-200 dark:border-slate-600 object-cover z-20 transition-all duration-500 ease-out`} style={{ left: `${percentage}%`, marginLeft: '0.35rem' }} />}
                         </div>
-                    </div>
+                    </Tip>
                 );
             })}
         </div>
@@ -118,9 +119,9 @@ const GlobalScoreChart: React.FC<{
                 const barWidth = (val / globalMax) * 100;
                 const charImg = getAssetUrl(char.charId, 'character');
                 return (
-                    <div key={`${char.eventId}-${char.charId}`} className="flex items-center text-xs sm:text-sm group relative">
+                    <Tip as="div" key={`${char.eventId}-${char.charId}`} className="flex items-center text-xs sm:text-sm relative" alignStart
+                        content={<span className="ink text-xs font-bold" style={{ color: char.color }}>{char.charName}</span>}>
                         <div className="ink hidden sm:block w-24 flex-shrink-0 text-right pr-3 truncate font-bold" style={{ color: char.color }}>{char.charName}</div>
-                        <div className="absolute left-0 -top-6 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 dark:bg-slate-800/90 px-2 py-1 rounded text-xs font-bold shadow-md z-30 pointer-events-none" style={{ color: char.color }}><span className="ink">{char.charName}</span></div>
                         <div className={`flex-1 ${barH} bg-slate-100 dark:bg-slate-800/30 rounded-r relative border-l border-slate-300 dark:border-slate-700 overflow-visible`}>
                             <div className="tint absolute top-0 left-0 h-full rounded-r transition-all duration-500 ease-out flex items-center justify-end px-1" style={{ width: `${barWidth}%`, backgroundColor: char.color, opacity: 0.4 }}>
                                 <div className={`${valSz} text-slate-700 dark:text-white font-mono font-bold whitespace-nowrap drop-shadow-sm pointer-events-none`}>{displayMode === 'daily' ? val.toLocaleString() : `${(val / 10000).toFixed(1)}萬`}</div>
@@ -134,7 +135,7 @@ const GlobalScoreChart: React.FC<{
                             })}
                             {charImg && <img {...LAZY_IMG} src={charImg} alt={char.charName} className={`absolute top-0 ${imgSz} rounded-full border border-slate-200 dark:border-slate-600 object-cover z-20 transition-all duration-500 ease-out`} style={{ left: `${barWidth}%`, marginLeft: '0.35rem' }} />}
                         </div>
-                    </div>
+                    </Tip>
                 );
             })}
         </div>

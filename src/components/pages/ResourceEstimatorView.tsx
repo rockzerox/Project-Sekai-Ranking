@@ -5,6 +5,7 @@ import { UNIT_ORDER, UNIT_MASTER, API_BASE_URL, MS_PER_DAY } from '../../config/
 import { getAssetUrl } from '../../utils/gameUtils';
 import { calculatePreciseDuration, getEventStatus } from '../../utils/timeUtils';
 import Select from '../../components/ui/Select';
+import Tip from '../../components/ui/Tip';
 import Input from '../../components/ui/Input';
 import Card from '../../components/ui/Card';
 import { useConfig } from '../../contexts/ConfigContext';
@@ -259,7 +260,7 @@ const ResourceEstimatorView: React.FC = () => {
                 </Card>
                 <Card title={UI_TEXT.resourceEstimator.step3.title} className="flex flex-col h-full shadow-md">
                     <div className="space-y-3">
-                        <div className="space-y-2"><div className="flex items-center gap-1.5"><label className="text-sm font-black text-slate-700 dark:text-slate-300">{UI_TEXT.resourceEstimator.step3.ptLabel}</label><div className="group relative cursor-help"><div className="w-4 h-4 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-500 flex items-center justify-center text-tiny font-black">?</div><div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 bg-slate-800 text-white text-xs rounded-lg shadow-xl border border-slate-600 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 leading-relaxed">{UI_TEXT.resourceEstimator.step3.ptHelp}<div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-800"></div></div></div></div><div className="flex gap-2"><div className="flex-1"><Input value={inputPt} onChange={setInputPt} type="number" placeholder="例: 15000" className="font-mono font-bold" /></div><div className="w-32 sm:w-28"><Select value={inputEnergyUsed} onChange={(v) => setInputEnergyUsed(Number(v))} options={ENERGY_OPTIONS.map(e => ({ value: e, label: `${e} 體遊玩` }))} /></div></div></div>
+                        <div className="space-y-2"><div className="flex items-center gap-1.5"><label className="text-sm font-black text-slate-700 dark:text-slate-300">{UI_TEXT.resourceEstimator.step3.ptLabel}</label><Tip as="button" type="button" aria-label="Pt 填寫說明" className="hit-44 cursor-help w-4 h-4 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-500 flex items-center justify-center text-tiny font-black" content={<div className="w-64 max-w-full text-xs leading-relaxed">{UI_TEXT.resourceEstimator.step3.ptHelp}</div>}>?</Tip></div><div className="flex gap-2"><div className="flex-1"><Input value={inputPt} onChange={setInputPt} type="number" placeholder="例: 15000" className="font-mono font-bold" /></div><div className="w-32 sm:w-28"><Select value={inputEnergyUsed} onChange={(v) => setInputEnergyUsed(Number(v))} options={ENERGY_OPTIONS.map(e => ({ value: e, label: `${e} 體遊玩` }))} /></div></div></div>
                         
                         {/* 進行中活動：目前分數輸入 */}
                         {result?.isTargetLive && (

@@ -3,6 +3,7 @@ import { getAssetUrl } from '../../utils/gameUtils';
 import { CardsMap } from '../../types';
 import { PortalTooltip, TooltipHandle } from '../ui/PortalTooltip';
 import { selectChartPoints } from '../../utils/rankingUtils';
+import { useChartTouch } from '../../hooks/useChartTouch';
 
 interface ChartData {
   label: string;
@@ -61,6 +62,8 @@ const LineChart: React.FC<LineChartProps> = ({
   const axisFormatter = yAxisFormatter || valueFormatter;
   const [isMobile, setIsMobile] = useState(false);
   const tooltipRef = useRef<TooltipHandle>(null);
+  // 觸控或鍵盤選到的點（滑鼠靠熱區的 hover 樣式）
+  const [selected, setSelected] = useState<number | null>(null);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 640);
@@ -157,6 +160,52 @@ const LineChart: React.FC<LineChartProps> = ({
       }
   }, [sortedData, isHighlights, points, chartMetrics]);
 
+  const renderTooltipContent = (point: (typeof points)[number]) => {
+      const eventLogoUrl = isTrend ? getAssetUrl(point.rank?.toString(), 'event') : undefined;
+      return (
+            <div className={`flex flex-col gap-1 ${isMobile ? 'w-[180px]' : 'w-56'}`}>
+                <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-700/50 pb-1 mb-0.5">
+                    <span className="text-tiny font-mono text-cyan-700 dark:text-cyan-400 font-black">
+                        {isTrend ? `第 ${point.rank} 期` : `Rank ${point.rank}`}
+                    </span>
+                </div>
+                
+                <div className={`flex ${isTrend ? 'flex-col' : 'flex-row'} items-center gap-2 py-1`}>
+                    {(() => {
+                        if (eventLogoUrl) {
+                            return (
+                                <img src={eventLogoUrl} alt="event logo" className="w-2/3 h-auto object-contain rounded-sm bg-slate-100 dark:bg-white/5" onError={(e) => e.currentTarget.style.display = 'none'} />
+                            );
+                        }
+                        const charId = point.captainCharacterId;
+                        return charId ? (
+                            <img src={getAssetUrl(charId.toString(), 'character')} alt="captain" className="w-8 h-8 rounded-full border border-slate-300 dark:border-slate-600 object-cover" />
+                        ) : null;
+                    })()}
+                    <div className={`ink font-bold text-xs leading-tight ${isTrend ? 'text-center w-full' : 'truncate'}`} style={{ color: point.pointColor || 'inherit' }}>
+                        {point.label.replace(/^#\d+\s/, '')}
+                    </div>
+                </div>
+                
+                <div className="flex justify-between items-center bg-slate-100 dark:bg-black/30 px-2 py-1 rounded border border-slate-200 dark:border-white/5">
+                    <span className="text-mini text-slate-600 dark:text-slate-400 font-bold uppercase">分數</span>
+                    <span className="text-xs font-mono font-black text-slate-900 dark:text-white">
+                        {valueFormatter(point.value)}
+                    </span>
+                </div>
+            </div>
+      );
+  };
+
+  const clearSelected = () => { setSelected(null); tooltipRef.current?.hide(); };
+  const touchHandlers = useChartTouch(points.map(p => p.x), (index, plot) => {
+      const point = points[index];
+      const rect = plot.getBoundingClientRect();
+      tooltipRef.current?.show(rect.left + (rect.width * point.x) / 100, rect.top + (rect.height * point.y) / 100,
+          renderTooltipContent(point), { trigger: plot, onHide: () => setSelected(null) });
+      setSelected(index);
+  }, clearSelected);
+
   if (!hasEnoughData || !chartMetrics) {
     return <p className="text-slate-500 dark:text-slate-400 text-center py-10">Not enough data to draw a chart.</p>;
   }
@@ -211,7 +260,13 @@ const LineChart: React.FC<LineChartProps> = ({
                  ))}
             </div>
 
-            <div className="absolute left-[4.5rem] sm:left-12 md:left-16 right-4 top-0 bottom-6">
+            <div
+                className="absolute left-[4.5rem] sm:left-12 md:left-16 right-4 top-0 bottom-6 touch-pan-y touch-pinch-zoom select-none"
+                tabIndex={0}
+                role="group"
+                aria-label={`${yAxisLabel} 圖表，左右鍵查看各點`}
+                {...touchHandlers}
+            >
                 <svg viewBox="0 0 100 100" className="w-full h-full overflow-visible" preserveAspectRatio="none">
                     {/* 安全區渲染 */}
                     {isSafeLineVisible && safeThreshold !== undefined && safeRankCutoff !== undefined && (
@@ -272,57 +327,19 @@ const LineChart: React.FC<LineChartProps> = ({
                     );
                 })}
 
+                {selected !== null && points[selected] && (
+                    <div className="absolute w-3 h-3 -ml-[6px] -mt-[6px] rounded-full border-2 border-cyan-600 dark:border-cyan-400 bg-white dark:bg-slate-900 pointer-events-none z-10" style={{ left: `${points[selected].x}%`, top: `${points[selected].y}%` }} />
+                )}
+
                 {points.map((point, index) => {
-                    const eventLogoUrl = isTrend ? getAssetUrl(point.rank?.toString(), 'event') : undefined;
-
-                    const renderTooltipContent = () => (
-                        <div className={`flex flex-col gap-1 ${isMobile ? 'w-[180px]' : 'w-56'}`}>
-                            <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-700/50 pb-1 mb-0.5">
-                                <span className="text-tiny font-mono text-cyan-700 dark:text-cyan-400 font-black">
-                                    {isTrend ? `第 ${point.rank} 期` : `Rank ${point.rank}`}
-                                </span>
-                            </div>
-                            
-                            <div className={`flex ${isTrend ? 'flex-col' : 'flex-row'} items-center gap-2 py-1`}>
-                                {(() => {
-                                    if (isTrend && eventLogoUrl) {
-                                        return (
-                                            <img src={eventLogoUrl} alt="event logo" className="w-2/3 h-auto object-contain rounded-sm bg-slate-100 dark:bg-white/5" onError={(e) => e.currentTarget.style.display = 'none'} />
-                                        );
-                                    }
-                                    const charId = point.captainCharacterId;
-                                    return charId ? (
-                                        <img src={getAssetUrl(charId.toString(), 'character')} alt="captain" className="w-8 h-8 rounded-full border border-slate-300 dark:border-slate-600 object-cover" />
-                                    ) : null;
-                                })()}
-                                <div className={`ink font-bold text-xs leading-tight ${isTrend ? 'text-center w-full' : 'truncate'}`} style={{ color: point.pointColor || 'inherit' }}>
-                                    {point.label.replace(/^#\d+\s/, '')}
-                                </div>
-                            </div>
-                            
-                            <div className="flex justify-between items-center bg-slate-100 dark:bg-black/30 px-2 py-1 rounded border border-slate-200 dark:border-white/5">
-                                <span className="text-mini text-slate-600 dark:text-slate-400 font-bold uppercase">分數</span>
-                                <span className="text-xs font-mono font-black text-slate-900 dark:text-white">
-                                    {valueFormatter(point.value)}
-                                </span>
-                            </div>
-                        </div>
-                    );
-
                     return (
                         <div 
                             key={`hit-${index}`} 
                             className="absolute w-4 h-4 -ml-[8px] -mt-[8px] rounded-full cursor-pointer z-20 hover:bg-slate-900/10 dark:hover:bg-white/10" 
                             style={{ left: `${point.x}%`, top: `${point.y}%` }}
-                            onMouseEnter={(e) => {
-                                tooltipRef.current?.show(e.clientX, e.clientY, renderTooltipContent());
-                            }}
-                            onMouseMove={(e) => {
-                                tooltipRef.current?.show(e.clientX, e.clientY, renderTooltipContent());
-                            }}
-                            onMouseLeave={() => {
-                                tooltipRef.current?.hide();
-                            }}
+                            onPointerEnter={(e) => { if (e.pointerType === 'mouse') tooltipRef.current?.show(e.clientX, e.clientY, renderTooltipContent(point), { trigger: e.currentTarget }); }}
+                            onPointerMove={(e) => { if (e.pointerType === 'mouse') tooltipRef.current?.show(e.clientX, e.clientY, renderTooltipContent(point), { trigger: e.currentTarget }); }}
+                            onPointerLeave={(e) => { if (e.pointerType === 'mouse') tooltipRef.current?.hide(); }}
                         />
                     );
                 })}

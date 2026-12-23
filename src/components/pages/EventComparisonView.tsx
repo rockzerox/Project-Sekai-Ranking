@@ -14,6 +14,7 @@ import { fetchJsonWithBigInt } from '../../hooks/useRankings';
 import { useEventList } from '../../hooks/useEventList';
 import { UI_TEXT } from '../../config/uiText';
 import { PortalTooltip, TooltipHandle } from '../../components/ui/PortalTooltip';
+import { useChartTouch } from '../../hooks/useChartTouch';
 import { useLatestRequest } from '../../hooks/useLatestRequest';
 import SegmentedSwitch from '../../components/ui/SegmentedSwitch';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
@@ -316,28 +317,20 @@ const EventComparisonView: React.FC<EventComparisonViewProps> = ({ linkedIds, on
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [events]);
 
-    const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>, getXPercent: (rank: number) => number, maxRank: number, ranks: number[], getValues: (rank: number) => { s1?: number; s2?: number }) => {
-        if (!plotAreaRef.current) return;
-        const rect = plotAreaRef.current.getBoundingClientRect();
-        const relX = e.clientX - rect.left;
-        const mousePercent = (relX / rect.width) * 100;
-        if (ranks.length > 0) {
-            let bestRank = ranks[0];
-            let minDiff = Infinity;
-            let bestPercent = 0;
-            for (const r of ranks) {
-                const p = getXPercent(r);
-                const diff = Math.abs(p - mousePercent);
-                if (diff < minDiff) { bestRank = r; minDiff = diff; bestPercent = p; }
-            }
-            if (minDiff < 5) { 
-                setHoveredRank(bestRank); 
-                setCursorPercent(bestPercent);
-                
-                // Show Portal Tooltip
-                const plotRect = plotAreaRef.current.getBoundingClientRect();
-                const cursorX = plotRect.left + (plotRect.width * bestPercent / 100);
-                
+    const clearHover = useCallback(() => {
+        setHoveredRank(null);
+        setCursorPercent(null);
+    }, []);
+    const hideHover = () => { clearHover(); tooltipRef.current?.hide(); };
+
+    const showRank = useCallback((plot: HTMLElement, bestRank: number, bestPercent: number, getValues: (rank: number) => { s1?: number; s2?: number }) => {
+        setHoveredRank(bestRank);
+        setCursorPercent(bestPercent);
+
+        // Show Portal Tooltip
+        const plotRect = plot.getBoundingClientRect();
+        const cursorX = plotRect.left + (plotRect.width * bestPercent / 100);
+
                 const tooltipValues = getValues(bestRank);
 
                 tooltipRef.current?.show(cursorX, plotRect.top, (
@@ -350,15 +343,8 @@ const EventComparisonView: React.FC<EventComparisonViewProps> = ({ linkedIds, on
                             <span className="font-mono font-bold text-right">{tooltipValues.s2 ? formatScoreForChart(tooltipValues.s2) : '—'}</span>
                         </div>
                     </div>
-                ));
-            }
-            else { 
-                setHoveredRank(null); 
-                setCursorPercent(null); 
-                tooltipRef.current?.hide();
-            }
-        }
-    }, [comparisonData]);
+                ), { trigger: plot, onHide: clearHover });
+    }, [comparisonData, clearHover]);
 
     const ChartDisplay = useMemo(() => {
         if (!comparisonData.event1 || !comparisonData.event2) return null;
@@ -415,8 +401,25 @@ const EventComparisonView: React.FC<EventComparisonViewProps> = ({ linkedIds, on
                 return { range: range.label, steepnessWinner, scoreWinner, evaluation };
             }).filter(res => res !== null);
         };
-        return { color1, color2, path1: result1.path, path2: result2.path, points1: result1.points, points2: result2.points, xTicks, yTicks, splitLineX: getXPercent(SPLIT_RANK), tooltipValues: hoveredRank === null ? null : getValuesAt(hoveredRank), trendStats: getTrendAnalysis(), handleMouseMove: (e: React.MouseEvent<HTMLDivElement>) => handleMouseMove(e, getXPercent, maxRank, uniqueRanks, getValuesAt), formatY: formatScoreForChart };
-    }, [comparisonData, displayMode, hoveredRank, isMobile, getEventColor, handleMouseMove]);
+        return { color1, color2, path1: result1.path, path2: result2.path, points1: result1.points, points2: result2.points, xTicks, yTicks, splitLineX: getXPercent(SPLIT_RANK), tooltipValues: hoveredRank === null ? null : getValuesAt(hoveredRank), trendStats: getTrendAnalysis(), ranks: uniqueRanks, xPercents: uniqueRanks.map(getXPercent), getValuesAt, formatY: formatScoreForChart };
+    }, [comparisonData, displayMode, hoveredRank, isMobile, getEventColor]);
+
+    const selectRank = (index: number, plot: HTMLElement) => {
+        if (!ChartDisplay) return;
+        showRank(plot, ChartDisplay.ranks[index], ChartDisplay.xPercents[index], ChartDisplay.getValuesAt);
+    };
+    const touchHandlers = useChartTouch(ChartDisplay?.xPercents ?? [], selectRank, hideHover);
+
+    // 滑鼠：靠近資料點（寬度 5% 內）才顯示
+    const handleMouseMove = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (e.pointerType !== 'mouse' || !ChartDisplay || ChartDisplay.xPercents.length === 0) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const mousePercent = ((e.clientX - rect.left) / rect.width) * 100;
+        const distances = ChartDisplay.xPercents.map(x => Math.abs(x - mousePercent));
+        const best = distances.indexOf(Math.min(...distances));
+        if (distances[best] < 5) selectRank(best, e.currentTarget);
+        else hideHover();
+    };
 
     // 比較連結要等清單到手才能開始比較
     if (linkedIds && isListLoading) return <LoadingSpinner />;
@@ -576,7 +579,7 @@ const EventComparisonView: React.FC<EventComparisonViewProps> = ({ linkedIds, on
                             ))}
                         </div>
                         <div className="flex-1 relative h-full flex flex-col mx-4">
-                            <div ref={plotAreaRef} className="relative flex-1 border border-slate-300 dark:border-slate-600 bg-slate-50/50 dark:bg-slate-900/20 overflow-visible cursor-crosshair mb-10" onMouseMove={ChartDisplay.handleMouseMove} onMouseLeave={() => { setHoveredRank(null); setCursorPercent(null); tooltipRef.current?.hide(); }}>
+                            <div ref={plotAreaRef} className="relative flex-1 border border-slate-300 dark:border-slate-600 bg-slate-50/50 dark:bg-slate-900/20 overflow-visible cursor-crosshair mb-10 touch-pan-y touch-pinch-zoom select-none" tabIndex={0} role="group" aria-label="活動比較圖表，左右鍵查看各名次" {...touchHandlers} onPointerMove={e => { handleMouseMove(e); touchHandlers.onPointerMove(e); }} onPointerLeave={e => { if (e.pointerType === 'mouse') hideHover(); }}>
                                 <div className="absolute top-0 bottom-0 border-l border-slate-300 dark:border-slate-600 border-dashed" style={{ left: `${ChartDisplay.splitLineX}%` }}><div className="absolute top-1 left-1 text-mini text-slate-400 font-mono whitespace-nowrap bg-slate-100/80 dark:bg-slate-800/80 px-1 rounded pointer-events-none">Scale Change</div></div>
                                 {ChartDisplay.yTicks.map((tick, i) => ( <div key={`yg-${i}`} className="absolute w-full border-b border-slate-200 dark:border-slate-700/50" style={{ bottom: `${tick.yPercent}%` }} /> ))}
                                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full pointer-events-none overflow-visible">

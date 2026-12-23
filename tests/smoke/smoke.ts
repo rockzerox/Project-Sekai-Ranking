@@ -157,6 +157,12 @@ async function main() {
                     const nodes = await opened.page.locator('*').count();
                     if (nodes > MAX_PHONE_LIVE_NODES) problems.push({ check: 'content', reason: `DOM 節點 ${nodes}，上限 ${MAX_PHONE_LIVE_NODES}` });
                 }
+                // 觸控點一下圖表要出現提示框
+                if (job.name === LIVE_PAGE && job.state === 'normal' && width === 'mobile') {
+                    await opened.page.locator('main [role=group][aria-label*="左右鍵"]').first().tap();
+                    const tips = await opened.page.getByRole('tooltip').count();
+                    if (tips !== 1) problems.push({ check: 'content', reason: `點圖表後應有 1 個提示框，實際 ${tips} 個` });
+                }
                 if (job.name === 'home') problems.push(...await checkHomeBudget(opened, width));
                 for (const problem of problems) report(width, job, problem);
                 for (const problem of problems) seen.add(`${job.name}|${width}|${problem.check}`);

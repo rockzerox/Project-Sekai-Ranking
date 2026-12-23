@@ -63,6 +63,7 @@ const EventDistributionView: React.FC = () => {
     const VIEWPORT_MONTHS = 12;
 
     const tooltipRef = useRef<TooltipHandle>(null);
+    const pointerType = useRef('');
 
     const [filter, setFilter] = useState<FilterState>({
         type: 'all', value: 'all', storyType: 'all'
@@ -232,6 +233,34 @@ const EventDistributionView: React.FC = () => {
         if (idx !== -1) setScrollIndex(Math.min(idx, Math.max(0, allMonths.length - VIEWPORT_MONTHS)));
     };
 
+    const segmentTip = (event: ProcessedEvent) => (
+        <div className="w-64 flex flex-col gap-2">
+            <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-700/50 pb-2 mb-1">
+                <span className="text-xs font-mono text-cyan-700 dark:text-cyan-400 font-bold">#{event.id}</span>
+                <Badge tone={getCardTypeInfo(event.cardType).tone}>
+                    {getCardTypeInfo(event.cardType).label}
+                </Badge>
+            </div>
+            {getAssetUrl(event.id.toString(), 'event') && (
+                <div className="w-full bg-slate-100 dark:bg-white/5 rounded p-1 flex justify-center">
+                    <img {...EVENT_LOGO_SIZE} src={getAssetUrl(event.id.toString(), 'event')} alt="logo" className="h-14 w-auto object-contain" onError={(e) => e.currentTarget.style.display = 'none'} />
+                </div>
+            )}
+            <div className="ink font-bold text-sm leading-tight" style={{ color: (filter.type === 'unit') ? event.unitColor : event.charColor }}>{event.name}</div>
+            <div className="flex flex-col gap-1 mt-1">
+                <div className="flex items-center gap-2">
+                    <div className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: event.unitColor }}></div>
+                    <span className="text-tiny text-slate-600 dark:text-slate-400">{event.unitName} • {event.bannerCharName}</span>
+                </div>
+                <span className="text-tiny font-mono text-cyan-700 dark:text-cyan-500/80 bg-slate-100 dark:bg-slate-800/50 px-2 py-1 rounded border border-slate-200 dark:border-slate-700/50">
+                    {event.startDate.toLocaleDateString(undefined, {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'})} - {event.endDate.toLocaleDateString(undefined, {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'})}
+                </span>
+            </div>
+        </div>
+    );
+    const showSegmentTip = (trigger: Element, event: ProcessedEvent) =>
+        tooltipRef.current?.show(0, 0, segmentTip(event), { trigger, anchored: true });
+
     if (isLoading) return <LoadingSpinner />;
     if (error) return <ErrorMessage message={error} />;
 
@@ -356,61 +385,16 @@ const EventDistributionView: React.FC = () => {
                                                             borderRadius: '3px',
                                                             border: '1px solid rgba(255,255,255,0.1)'
                                                         }}
-                                                        onMouseEnter={(e) => { 
-                                                            tooltipRef.current?.show(e.clientX, e.clientY, (
-                                                                <div className="w-64 flex flex-col gap-2">
-                                                                    <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-700/50 pb-2 mb-1">
-                                                                        <span className="text-xs font-mono text-cyan-700 dark:text-cyan-400 font-bold">#{seg.event.id}</span>
-                                                                        <Badge tone={getCardTypeInfo(seg.event.cardType).tone}>
-                                                    {getCardTypeInfo(seg.event.cardType).label}
-                                                </Badge>
-                                                                    </div>
-                                                                    {getAssetUrl(seg.event.id.toString(), 'event') && (
-                                                                        <div className="w-full bg-slate-100 dark:bg-white/5 rounded p-1 flex justify-center">
-                                                                            <img {...EVENT_LOGO_SIZE} src={getAssetUrl(seg.event.id.toString(), 'event')} alt="logo" className="h-14 w-auto object-contain" onError={(e) => e.currentTarget.style.display = 'none'} />
-                                                                        </div>
-                                                                    )}
-                                                                    <div className="ink font-bold text-sm leading-tight" style={{ color: (filter.type === 'unit') ? seg.event.unitColor : seg.event.charColor }}>{seg.event.name}</div>
-                                                                    <div className="flex flex-col gap-1 mt-1">
-                                                                        <div className="flex items-center gap-2">
-                                                                            <div className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: seg.event.unitColor }}></div>
-                                                                            <span className="text-tiny text-slate-600 dark:text-slate-400">{seg.event.unitName} • {seg.event.bannerCharName}</span>
-                                                                        </div>
-                                                                        <span className="text-tiny font-mono text-cyan-700 dark:text-cyan-500/80 bg-slate-100 dark:bg-slate-800/50 px-2 py-1 rounded border border-slate-200 dark:border-slate-700/50">
-                                                                            {seg.event.startDate.toLocaleDateString(undefined, {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'})} - {seg.event.endDate.toLocaleDateString(undefined, {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'})}
-                                                                        </span>
-                                                                    </div>
-                                                                </div>
-                                                            ));
-                                                        }}
-                                                        onMouseMove={(e) => { 
-                                                            tooltipRef.current?.show(e.clientX, e.clientY, (
-                                                                <div className="w-64 flex flex-col gap-2">
-                                                                    <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-700/50 pb-2 mb-1">
-                                                                        <span className="text-xs font-mono text-cyan-700 dark:text-cyan-400 font-bold">#{seg.event.id}</span>
-                                                                        <Badge tone={getCardTypeInfo(seg.event.cardType).tone}>
-                                                    {getCardTypeInfo(seg.event.cardType).label}
-                                                </Badge>
-                                                                    </div>
-                                                                    {getAssetUrl(seg.event.id.toString(), 'event') && (
-                                                                        <div className="w-full bg-slate-100 dark:bg-white/5 rounded p-1 flex justify-center">
-                                                                            <img {...EVENT_LOGO_SIZE} src={getAssetUrl(seg.event.id.toString(), 'event')} alt="logo" className="h-14 w-auto object-contain" onError={(e) => e.currentTarget.style.display = 'none'} />
-                                                                        </div>
-                                                                    )}
-                                                                    <div className="ink font-bold text-sm leading-tight" style={{ color: (filter.type === 'unit') ? seg.event.unitColor : seg.event.charColor }}>{seg.event.name}</div>
-                                                                    <div className="flex flex-col gap-1 mt-1">
-                                                                        <div className="flex items-center gap-2">
-                                                                            <div className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: seg.event.unitColor }}></div>
-                                                                            <span className="text-tiny text-slate-600 dark:text-slate-400">{seg.event.unitName} • {seg.event.bannerCharName}</span>
-                                                                        </div>
-                                                                        <span className="text-tiny font-mono text-cyan-700 dark:text-cyan-500/80 bg-slate-100 dark:bg-slate-800/50 px-2 py-1 rounded border border-slate-200 dark:border-slate-700/50">
-                                                                            {seg.event.startDate.toLocaleDateString(undefined, {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'})} - {seg.event.endDate.toLocaleDateString(undefined, {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'})}
-                                                                        </span>
-                                                                    </div>
-                                                                </div>
-                                                            ));
-                                                        }}
-                                                        onMouseLeave={() => { tooltipRef.current?.hide(); }}
+                                                        tabIndex={match ? 0 : -1}
+                                                        role="img"
+                                                        aria-label={`#${seg.event.id} ${seg.event.name}`}
+                                                        onPointerEnter={(e) => { if (e.pointerType === 'mouse') tooltipRef.current?.show(e.clientX, e.clientY, segmentTip(seg.event), { trigger: e.currentTarget }); }}
+                                                        onPointerMove={(e) => { if (e.pointerType === 'mouse') tooltipRef.current?.show(e.clientX, e.clientY, segmentTip(seg.event), { trigger: e.currentTarget }); }}
+                                                        onPointerLeave={(e) => { if (e.pointerType === 'mouse') tooltipRef.current?.hide(); }}
+                                                        onPointerDown={(e) => { pointerType.current = e.pointerType; }}
+                                                        onClick={(e) => { if (pointerType.current !== 'mouse') showSegmentTip(e.currentTarget, seg.event); pointerType.current = ''; }}
+                                                        onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) showSegmentTip(e.currentTarget, seg.event); }}
+                                                        onBlur={() => tooltipRef.current?.hide()}
                                                     />
                                                 );
                                             })}

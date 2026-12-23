@@ -1,6 +1,7 @@
 import React from 'react';
 import { CHARACTERS } from '../../config/constants';
 import { getAssetUrl } from '../../utils/gameUtils';
+import Tip from '../ui/Tip';
 import { WlChapterStatus } from '../../utils/timeUtils';
 
 export interface WorldLinkChapterTab {
@@ -52,9 +53,14 @@ const WorldLinkTabs: React.FC<WorldLinkTabsProps> = ({
                 }
 
                 return (
-                    <div key={ct.charId} className="relative group/tab flex-shrink-0">
-                        <button
-                            disabled={!canClick}
+                    <div key={ct.charId} className="relative flex-shrink-0">
+                        {/* 用 aria-disabled：停用鈕收不到點按與聚焦，開始時間就看不到 */}
+                        <Tip
+                            as="button"
+                            type="button"
+                            content={tooltip}
+                            tabIndex={0}
+                            aria-disabled={!canClick}
                             onClick={(e) => { e.stopPropagation(); if (canClick) onChapterChange(ct.charId); }}
                             className={`hit-44 max-sm:min-w-[44px] max-sm:justify-center flex items-center gap-1.5 px-2 py-1 text-xs font-bold rounded-full transition-all whitespace-nowrap border ${
                                 isDisabled
@@ -81,15 +87,7 @@ const WorldLinkTabs: React.FC<WorldLinkTabsProps> = ({
                                 </span>
                             )}
                             <span className={ct.charId === '0' ? '' : 'hidden sm:inline'}>{char?.name || ct.charId}</span>
-                        </button>
-
-                        {tooltip && (
-                            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
-                                bg-slate-900/95 text-white text-tiny px-2 py-1 rounded whitespace-nowrap
-                                pointer-events-none opacity-0 group-hover/tab:opacity-100 transition-opacity z-50">
-                                {tooltip}
-                            </div>
-                        )}
+                        </Tip>
                     </div>
                 );
             })}

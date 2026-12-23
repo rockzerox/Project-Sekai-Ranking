@@ -7,6 +7,7 @@ import { CHARACTERS } from '../../config/constants';
 import { formatScoreForChart } from '../../utils/mathUtils';
 import { useConfig } from '../../contexts/ConfigContext';
 import { remainingSeconds } from '../../utils/liveSchedule';
+import Tip from '../ui/Tip';
 import SegmentedSwitch from '../ui/SegmentedSwitch';
 import Badge, { BadgeTone } from '../ui/Badge';
 
@@ -27,6 +28,15 @@ interface ChartAnalysisProps {
 
 const LIVE_RANK_OPTIONS = [3, 10, 50, 100] as const;
 type LiveRankOption = typeof LIVE_RANK_OPTIONS[number];
+
+const chartBadge = (tone: BadgeTone) => ({ children, title }: { children: React.ReactNode, title?: string }) => (
+  <Badge tone={tone} title={title} size="inherit">{children}</Badge>
+);
+const BadgeGreen = chartBadge('emerald');
+const BadgeAmber = chartBadge('amber');
+const BadgeRose = chartBadge('rose');
+const LabelSm = ({ children }: { children: React.ReactNode }) => <span className="text-tiny sm:text-xs font-bold">{children}</span>;
+const ValueSm = ({ children }: { children: React.ReactNode }) => <span className="text-xs sm:text-sm font-mono font-black">{children}</span>;
 
 const ChartAnalysis: React.FC<ChartAnalysisProps> = ({
   rankings, sortOption, isHighlights = false, eventId,
@@ -248,15 +258,6 @@ const ChartAnalysis: React.FC<ChartAnalysisProps> = ({
     return { safe, giveUp, battleSize: Math.max(0, giveUp - safe) };
   }, [isHighlights, safeRankCutoff, giveUpRankCutoff]);
 
-  const chartBadge = (tone: BadgeTone) => ({ children, title }: { children: React.ReactNode, title?: string }) => (
-    <Badge tone={tone} title={title} size="inherit">{children}</Badge>
-  );
-  const BadgeGreen = chartBadge('emerald');
-  const BadgeAmber = chartBadge('amber');
-  const BadgeRose = chartBadge('rose');
-  const LabelSm = ({ children }: { children: React.ReactNode }) => <span className="text-tiny sm:text-xs font-bold">{children}</span>;
-  const ValueSm = ({ children }: { children: React.ReactNode }) => <span className="text-xs sm:text-sm font-mono font-black">{children}</span>;
-
   const isLiveCondition = !eventId || isLiveEvent;
   const showScoreStats = sortOption === 'score' || sortOption === 'dailyAvg';
 
@@ -360,12 +361,12 @@ const ChartAnalysis: React.FC<ChartAnalysisProps> = ({
           {prevRoundScores && activeCharColor && (
             <div className="flex flex-wrap items-center gap-2 animate-fadeIn">
               {isHighlights ? (
-                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-white/20 shadow-sm"
+                <Tip as="div" className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-white/20 shadow-sm"
                   style={{ backgroundColor: `${activeCharColor}20`, borderColor: `${activeCharColor}40`, color: activeCharColor }}
-                  title="上一輪同一角色的對應名次分數">
+                  title="上一輪同一角色的對應名次分數" content="上一輪同一角色的對應名次分數" hover={false}>
                   <span className="ink text-tiny sm:text-xs font-bold whitespace-nowrap">📊 上輪 T{selectedHighlightRank}:</span>
                   <span className="ink text-xs sm:text-sm font-mono font-black">{valueFormatter(prevRoundScores[`top${selectedHighlightRank}` as keyof typeof prevRoundScores] || 0)}</span>
-                </div>
+                </Tip>
               ) : (
                 <>
                   {[{ key: 'top1', label: '📊 上輪 T1' }, { key: 'top10', label: 'T10' }, { key: 'top100', label: 'T100' }].map(({ key, label }) => (

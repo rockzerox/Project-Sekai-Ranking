@@ -1,4 +1,5 @@
 import React from 'react';
+import Tip from './Tip';
 
 const TONES = {
   slate: 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-600',
@@ -34,12 +35,14 @@ interface BadgeProps {
 }
 
 const Badge: React.FC<BadgeProps> = ({ tone = 'slate', size = 'md', pill = false, title, className = '', children }) => (
-  <span
+  <Tip
     title={title}
+    content={title}
+    hover={false}
     className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap border ${pill ? 'rounded-full' : 'rounded'} ${SIZES[size]} ${TONES[tone]} ${className}`}
   >
     {children}
-  </span>
+  </Tip>
 );
 
 export default Badge;

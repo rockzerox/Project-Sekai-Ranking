@@ -247,7 +247,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
           </div>
 
           {/* 💻 桌機 5×20 貼紙牆 (移除原生 title，支援雙 hover 狀態) */}
-          <div className="hidden lg:grid w-full aspect-[4/1] grid-rows-5 grid-flow-col gap-[2px] bg-slate-950/80 p-3 rounded-xl border border-slate-800 relative shadow-2xl overflow-hidden items-center justify-items-stretch">
+          <div data-sticker-wall className="hidden lg:grid w-full aspect-[4/1] grid-rows-5 grid-flow-col gap-[2px] bg-slate-950/80 p-3 rounded-xl border border-slate-800 relative shadow-2xl overflow-hidden items-center justify-items-stretch">
             {flatList.map((cell, k) => {
               const c = Math.floor(k / 5);
               const r = k % 5;
@@ -300,7 +300,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
                     />
                   ) : charId ? (
                     <div 
-                      className="w-[82%] h-[82%] rounded-full bg-slate-800 border-2 border-white/80 shadow-md flex items-center justify-center text-[8px] text-white"
+                      className="w-[82%] h-[82%] rounded-full bg-slate-800 border-2 border-white/80 shadow-md flex items-center justify-center text-micro text-white"
                       style={{ transform: `rotate(${rotateDeg}deg)` }}
                     >
                       ?
@@ -314,7 +314,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
           </div>
 
           {/* 📱 手機 10×10 螢光棒燈海 (純展示，無任何 touch/mouse 事件) */}
-          <div className="grid lg:hidden w-full aspect-square grid-rows-10 grid-flow-col gap-1.5 bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 relative shadow-2xl items-center justify-items-stretch">
+          <div data-sticker-wall className="grid lg:hidden w-full aspect-square grid-rows-10 grid-flow-col gap-1.5 bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 relative shadow-2xl items-center justify-items-stretch">
             {flatList.map((cell, k) => {
               const charId = cell?.charId || null;
               const charColor = cell?.color || '#475569';
@@ -352,7 +352,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
           {/* 💻 桌機固定 Top 5 (保留標題與 onMouseEnter/Leave 連動高亮，使用 flex-1 填滿) */}
           <div className="hidden lg:flex flex-col justify-between gap-2 flex-1">
             {/* 標題只在桌面端顯示 */}
-            <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">
+            <div className="text-tiny font-black text-slate-400 uppercase tracking-widest px-1">
               Top 5 人氣隊長使用率
             </div>
             <div className="flex-1 flex flex-col justify-between gap-2">
@@ -406,7 +406,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
                       <span className="text-xs font-mono font-bold text-slate-200 block leading-tight">
                         {item.count} 人
                       </span>
-                      <span className="block text-[10px] font-mono text-slate-400 leading-tight">
+                      <span className="block text-tiny font-mono text-slate-400 leading-tight">
                         {item.percentage.toFixed(0)}%
                       </span>
                     </div>
@@ -428,11 +428,11 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
                     aria-hidden="true"
                   >
                     <div className="flex items-center gap-1">
-                      <span className="text-[10px] font-black w-4 text-center">0.</span>
+                      <span className="text-tiny font-black w-4 text-center">0.</span>
                       <div className="w-8 h-8 rounded-full" />
                     </div>
                     <div className="text-right pl-1">
-                      <span className="text-[10px] font-mono font-bold leading-tight">0</span>
+                      <span className="text-tiny font-mono font-bold leading-tight">0</span>
                     </div>
                   </div>
                 );
@@ -455,7 +455,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
                   }}
                 >
                   <div className="flex items-center gap-1">
-                    <span className="text-[10px] font-black w-4 text-center">{entryRankIndex + 1}.</span>
+                    <span className="text-tiny font-black w-4 text-center">{entryRankIndex + 1}.</span>
                     <div className="relative flex-shrink-0">
                       {avatar ? (
                         <img
@@ -465,14 +465,14 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
                           className="w-8 h-8 rounded-full object-cover border border-white/30 bg-slate-800 flex-shrink-0"
                         />
                       ) : (
-                        <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-[10px] font-bold border border-white/30 flex-shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-tiny font-bold border border-white/30 flex-shrink-0">
                           ?
                         </div>
                       )}
                     </div>
                   </div>
                   <div className="text-right flex-shrink-0 pl-1">
-                    <span className="text-[10px] font-mono font-bold text-slate-200 block leading-tight">
+                    <span className="text-tiny font-mono font-bold text-slate-200 block leading-tight">
                       {item.count}
                     </span>
                   </div>

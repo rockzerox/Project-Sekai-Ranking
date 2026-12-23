@@ -8,6 +8,9 @@ html:not(.dark) .ink { filter: brightness(0.45); }
 html:not(.dark) .shade { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)); }
 body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 @media (max-width: 640px) { html { font-size: 14px; } }
+/* text-micro／text-mini／text-tiny 的值（tailwind.config.js） */
+:root { --text-micro: 11px; --text-mini: 11px; --text-tiny: 11px; }
+@media (min-width: 640px) { :root { --text-micro: 8px; --text-mini: 9px; --text-tiny: 10px; } }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .collapsible-content { max-height: 0; overflow: hidden; transition: max-height 0.5s ease-in-out; }

@@ -228,7 +228,7 @@ const ResourceEstimatorView: React.FC = () => {
                         <div className="grid grid-cols-1 gap-3">
                             <Select label={UI_TEXT.resourceEstimator.step1.selectRank} value={selectedRank} onChange={(v) => setSelectedRank(Number(v))} options={RANK_OPTIONS.map(r => ({ value: r, label: `Top ${r}` }))} />
                             {!!pastEventScore && !isFetchingScore && (
-                                <div className="p-3 bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-700 animate-fadeIn"><div className="flex justify-between items-baseline mb-1.5"><span className="text-[10px] text-slate-400 uppercase font-black">{UI_TEXT.resourceEstimator.step1.baseScore}</span><span className="text-base font-mono font-black text-cyan-600 dark:text-cyan-400">{pastEventScore.toLocaleString()} pt</span></div><div className="flex justify-between items-baseline"><span className="text-[10px] text-slate-400 uppercase font-black">{UI_TEXT.resourceEstimator.step1.duration}</span><span className="text-base font-mono font-black text-slate-600 dark:text-slate-300">{pastEventDuration?.toFixed(2)} 天</span></div></div>
+                                <div className="p-3 bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-700 animate-fadeIn"><div className="flex justify-between items-baseline mb-1.5"><span className="text-tiny text-slate-400 uppercase font-black">{UI_TEXT.resourceEstimator.step1.baseScore}</span><span className="text-base font-mono font-black text-cyan-600 dark:text-cyan-400">{pastEventScore.toLocaleString()} pt</span></div><div className="flex justify-between items-baseline"><span className="text-tiny text-slate-400 uppercase font-black">{UI_TEXT.resourceEstimator.step1.duration}</span><span className="text-base font-mono font-black text-slate-600 dark:text-slate-300">{pastEventDuration?.toFixed(2)} 天</span></div></div>
                             )}
                             {pastEventScore === 0 && !isFetchingScore && <div className="text-center text-xs text-slate-500 dark:text-slate-400 py-4">{UI_TEXT.resourceEstimator.step1.noRankData}</div>}
                             {scoreFailed && !isFetchingScore && <ErrorMessage className="" message={UI_TEXT.resourceEstimator.step1.scoreFailed} onRetry={() => setScoreAttempt(n => n + 1)} />}
@@ -251,7 +251,7 @@ const ResourceEstimatorView: React.FC = () => {
                                         <span className="font-mono font-bold text-base text-emerald-600 dark:text-emerald-400 animate-pulse">{result.remainingDuration.toFixed(2)} 天</span>
                                     </div>
                                 )}
-                                <p className="text-[10px] text-slate-400 leading-relaxed italic">{UI_TEXT.resourceEstimator.step2.note.replace('{ratio}', (result.targetDuration / result.refDuration).toFixed(2))}</p>
+                                <p className="text-tiny text-slate-400 leading-relaxed italic">{UI_TEXT.resourceEstimator.step2.note.replace('{ratio}', (result.targetDuration / result.refDuration).toFixed(2))}</p>
                             </div>
                         )}
                         {!selectedTargetId && (<div className="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-400 p-8"><svg className="w-10 h-10 mb-3 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>{UI_TEXT.resourceEstimator.step2.placeholder}</div>)}
@@ -259,7 +259,7 @@ const ResourceEstimatorView: React.FC = () => {
                 </Card>
                 <Card title={UI_TEXT.resourceEstimator.step3.title} className="flex flex-col h-full shadow-md">
                     <div className="space-y-3">
-                        <div className="space-y-2"><div className="flex items-center gap-1.5"><label className="text-sm font-black text-slate-700 dark:text-slate-300">{UI_TEXT.resourceEstimator.step3.ptLabel}</label><div className="group relative cursor-help"><div className="w-4 h-4 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-500 flex items-center justify-center text-[10px] font-black">?</div><div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 bg-slate-800 text-white text-xs rounded-lg shadow-xl border border-slate-600 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 leading-relaxed">{UI_TEXT.resourceEstimator.step3.ptHelp}<div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-800"></div></div></div></div><div className="flex gap-2"><div className="flex-1"><Input value={inputPt} onChange={setInputPt} type="number" placeholder="例: 15000" className="font-mono font-bold" /></div><div className="w-32 sm:w-28"><Select value={inputEnergyUsed} onChange={(v) => setInputEnergyUsed(Number(v))} options={ENERGY_OPTIONS.map(e => ({ value: e, label: `${e} 體遊玩` }))} /></div></div></div>
+                        <div className="space-y-2"><div className="flex items-center gap-1.5"><label className="text-sm font-black text-slate-700 dark:text-slate-300">{UI_TEXT.resourceEstimator.step3.ptLabel}</label><div className="group relative cursor-help"><div className="w-4 h-4 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-500 flex items-center justify-center text-tiny font-black">?</div><div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 bg-slate-800 text-white text-xs rounded-lg shadow-xl border border-slate-600 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 leading-relaxed">{UI_TEXT.resourceEstimator.step3.ptHelp}<div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-800"></div></div></div></div><div className="flex gap-2"><div className="flex-1"><Input value={inputPt} onChange={setInputPt} type="number" placeholder="例: 15000" className="font-mono font-bold" /></div><div className="w-32 sm:w-28"><Select value={inputEnergyUsed} onChange={(v) => setInputEnergyUsed(Number(v))} options={ENERGY_OPTIONS.map(e => ({ value: e, label: `${e} 體遊玩` }))} /></div></div></div>
                         
                         {/* 進行中活動：目前分數輸入 */}
                         {result?.isTargetLive && (
@@ -267,7 +267,7 @@ const ResourceEstimatorView: React.FC = () => {
                                 <div className="flex items-center gap-1.5">
                                     <label className="text-sm font-black text-cyan-700 dark:text-cyan-400">{UI_TEXT.resourceEstimator.step3.currentScoreLabel}</label>
                                     <div className="group relative cursor-help">
-                                        <div className="w-4 h-4 rounded-full bg-cyan-100 dark:bg-cyan-900/50 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-[10px] font-black">?</div>
+                                        <div className="w-4 h-4 rounded-full bg-cyan-100 dark:bg-cyan-900/50 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-tiny font-black">?</div>
                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 bg-slate-800 text-white text-xs rounded-lg shadow-xl border border-slate-600 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 leading-relaxed">
                                             {UI_TEXT.resourceEstimator.step3.currentScoreHelp}
                                             <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-800"></div>
@@ -279,7 +279,7 @@ const ResourceEstimatorView: React.FC = () => {
                         )}
 
                         <div className="pt-3 border-t border-slate-100 dark:border-slate-800"><Select label={UI_TEXT.resourceEstimator.step3.planEnergy} value={planEnergyPerGame} onChange={(v) => setPlanEnergyPerGame(Number(v))} options={ENERGY_OPTIONS.map(e => ({ value: e, label: `衝榜時用 ${e} 體/場` }))} />{result && !result.isReached && (<div className="mt-2 flex justify-between items-center text-[11px]"><span className="text-slate-500 font-bold uppercase tracking-tight">{UI_TEXT.resourceEstimator.step3.estSingle}</span><span className="text-cyan-600 dark:text-cyan-400 font-black">{result.estimatedPtPerGame.toLocaleString()} pt</span></div>)}</div>
-                        {result?.isWarning && !result.isReached && (<div className="p-2 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] rounded-lg border border-amber-500/20 animate-pulse font-bold">{UI_TEXT.resourceEstimator.step3.warning}</div>)}
+                        {result?.isWarning && !result.isReached && (<div className="p-2 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-tiny rounded-lg border border-amber-500/20 animate-pulse font-bold">{UI_TEXT.resourceEstimator.step3.warning}</div>)}
                     </div>
                 </Card>
             </div>
@@ -295,7 +295,7 @@ const ResourceEstimatorView: React.FC = () => {
                             <h4 className="text-slate-900 dark:text-white font-black text-xl mb-2 tracking-tight relative z-10">{UI_TEXT.resourceEstimator.result.reachedTitle}</h4>
                             <p className="text-slate-500 dark:text-slate-400 max-w-sm px-6 leading-relaxed font-bold text-sm relative z-10">{UI_TEXT.resourceEstimator.result.reachedDesc}</p>
                             <div className="mt-4 flex flex-col gap-1 relative z-10">
-                                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider">Target Score</span>
+                                <span className="text-tiny text-slate-400 font-black uppercase tracking-wider">Target Score</span>
                                 <span className="text-xl font-mono font-black text-slate-700 dark:text-slate-300">{result.adjustedTargetScore.toLocaleString()}</span>
                             </div>
                         </div>
@@ -333,7 +333,7 @@ const ResourceEstimatorView: React.FC = () => {
                                             <div className="flex justify-between items-end border-b border-slate-100 dark:border-slate-800 pb-1.5">
                                                 <span className="text-sm text-slate-500 dark:text-slate-400 font-bold">
                                                     {UI_TEXT.resourceEstimator.result.naturalRecovery} 
-                                                    {result.isTargetLive && <span className="text-[10px] ml-1 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-slate-400">(剩餘)</span>}
+                                                    {result.isTargetLive && <span className="text-tiny ml-1 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-slate-400">(剩餘)</span>}
                                                 </span>
                                                 <span className="font-mono font-black text-lg text-emerald-500 dark:text-emerald-400">-{result.naturalRecovery.toLocaleString()} ⚡</span>
                                             </div>
@@ -341,7 +341,7 @@ const ResourceEstimatorView: React.FC = () => {
                                     </div>
                                 </div>
                                 <div className="flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-inner group">
-                                    <span className="text-[10px] font-black tracking-widest text-slate-400 uppercase mb-4">{UI_TEXT.resourceEstimator.result.estResource}</span>
+                                    <span className="text-tiny font-black tracking-widest text-slate-400 uppercase mb-4">{UI_TEXT.resourceEstimator.result.estResource}</span>
                                     
                                     <div className="flex justify-center items-center gap-4 mb-2">
                                         {/* 大罐 */}
@@ -369,9 +369,9 @@ const ResourceEstimatorView: React.FC = () => {
                                     
                                     <div className="flex flex-col items-center mt-2">
                                         <span className="font-bold text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">Live Bonus 組合</span>
-                                        <span className="text-[10px] font-mono text-slate-400 mt-1">缺口: {result.finalPotions} ⚡</span>
+                                        <span className="text-tiny font-mono text-slate-400 mt-1">缺口: {result.finalPotions} ⚡</span>
                                     </div>
-                                    <p className="mt-4 text-[10px] text-slate-400 font-bold text-center leading-relaxed dark:opacity-80">{UI_TEXT.resourceEstimator.result.disclaimer}</p>
+                                    <p className="mt-4 text-tiny text-slate-400 font-bold text-center leading-relaxed dark:opacity-80">{UI_TEXT.resourceEstimator.result.disclaimer}</p>
                                 </div>
                             </div>
                         </div>

@@ -4,6 +4,14 @@ export default {
   darkMode: 'class',
   theme: {
     extend: {
+      fontSize: {
+        // 手機根字級是 14px，rem 會跟著縮小：任何文字不得小於 11px
+        xs: ['max(0.75rem, 11px)', { lineHeight: '1rem' }],
+        // 極小字三級：手機一律 11px，sm 以上為 8／9／10px（值在 index.css）
+        micro: 'var(--text-micro)',
+        mini: 'var(--text-mini)',
+        tiny: 'var(--text-tiny)',
+      },
       animation: {
         'fadeIn': 'fadeIn 0.5s ease-out forwards',
         'float': 'float 3s ease-in-out infinite',

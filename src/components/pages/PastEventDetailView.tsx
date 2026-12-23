@@ -129,7 +129,7 @@ const PastEventDetailView: React.FC<PastEventDetailViewProps> = ({ event, onBack
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                                 <span className="text-slate-400 font-mono text-xs sm:text-sm whitespace-nowrap">第{event.id}期</span>
                                 <span style={{ color: color || 'inherit' }} className="ink font-black text-lg sm:text-xl truncate">{event.name}</span>
-                                <div className={`flex items-center gap-1 px-2 py-0.5 rounded-full ${unitStyle} text-[10px] font-bold flex-shrink-0`}>
+                                <div className={`flex items-center gap-1 px-2 py-0.5 rounded-full ${unitStyle} text-tiny font-bold flex-shrink-0`}>
                                     {unitLogo && <img src={unitLogo} alt="Unit" className="h-3 w-auto" />}
                                     <span>{unitLabel}</span>
                                 </div>
@@ -140,7 +140,7 @@ const PastEventDetailView: React.FC<PastEventDetailViewProps> = ({ event, onBack
                                     </div>
                                 )}
                             </div>
-                            {dateRangeStr && <span className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">{dateRangeStr}</span>}
+                            {dateRangeStr && <span className="text-tiny sm:text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">{dateRangeStr}</span>}
                         </div>
                     </div>
                     <div className="flex-shrink-0 w-full lg:w-auto">

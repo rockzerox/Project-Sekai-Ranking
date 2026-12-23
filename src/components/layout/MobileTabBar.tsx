@@ -194,7 +194,7 @@ const MobileTabBar: React.FC<MobileTabBarProps> = ({ currentView, setCurrentView
 
                             {/* Label */}
                             <span
-                                className={`ink text-[10px] font-black tracking-tight transition-colors duration-200 ${!(isGroupActive || isOpen) ? 'text-slate-400 dark:text-slate-500' : ''}`}
+                                className={`ink text-tiny font-black tracking-tight transition-colors duration-200 ${!(isGroupActive || isOpen) ? 'text-slate-400 dark:text-slate-500' : ''}`}
                                 style={{ color: (isGroupActive || isOpen) ? group.color : undefined }}
                             >
                                 {shortLabel}

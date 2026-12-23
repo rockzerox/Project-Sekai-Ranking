@@ -255,6 +255,21 @@ export async function startHarness() {
                     .filter(el => el.checkVisibility() && parseFloat(getComputedStyle(el).fontSize) < 16)
                     .map(el => `${el.tagName.toLowerCase()} ${getComputedStyle(el).fontSize}`));
                 if (small.length) found.push({ check: 'fontsize', reason: `表單欄位小於 16px：${small.slice(0, 3).join('、')}` });
+                // 圖表 SVG 軸標籤與貼紙牆圖樣除外
+                const tiny = await page.evaluate(() => {
+                    const found: string[] = [];
+                    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+                    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                        const el = node.parentElement;
+                        const text = node.textContent?.trim();
+                        if (!text || !el || el.closest('script, style, option, svg, [data-sticker-wall]')) continue;
+                        if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+                        const size = parseFloat(getComputedStyle(el).fontSize);
+                        if (size < 11) found.push(`「${text.slice(0, 12)}」${size}px`);
+                    }
+                    return found;
+                });
+                if (tiny.length) found.push({ check: 'fontsize', reason: `${tiny.length} 處文字小於 11px：${tiny.slice(0, 3).join('、')}` });
             }
             return found;
         }

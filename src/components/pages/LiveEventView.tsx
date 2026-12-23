@@ -152,13 +152,13 @@ const LiveEventView: React.FC = () => {
                                     <EventHeaderCountdown
                                         targetDate={countdownTarget}
                                         bare
-                                        className="text-[10px]"
+                                        className="text-tiny"
                                     />
                                 )}
                                 {countdownTarget && lastUpdated && (
-                                    <span className="text-slate-300 dark:text-slate-600 text-[10px]">·</span>
+                                    <span className="text-slate-300 dark:text-slate-600 text-tiny">·</span>
                                 )}
-                                <span className="text-[10px] text-slate-400 font-mono">
+                                <span className="text-tiny text-slate-400 font-mono">
                                     更新 {lastUpdated ? lastUpdated.toLocaleTimeString() : '載入中...'}
                                 </span>
                                 <RefreshButton onClick={refresh} busy={isLoading || isRefreshing} failed={refreshFailed} className="-my-2" />

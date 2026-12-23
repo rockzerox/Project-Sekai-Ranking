@@ -75,7 +75,7 @@ const Sidebar: React.FC<SidebarProps> = ({
            {!isCollapsed && (
              <div className="flex flex-col min-w-0">
                <h1 className="font-black text-lg text-slate-900 dark:text-white tracking-tighter truncate">{UI_TEXT.common.siteName}</h1>
-               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none">{UI_TEXT.common.subTitle}</span>
+               <span className="text-tiny font-bold text-slate-400 uppercase tracking-widest leading-none">{UI_TEXT.common.subTitle}</span>
              </div>
            )}
         </div>
@@ -96,7 +96,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                   >
                     <div className="flex items-center gap-2">
                       <div className="w-1 h-3 rounded-full" style={{ backgroundColor: group.color }}></div>
-                      <span className={`text-[10px] font-black uppercase tracking-[0.1em] transition-colors ${isGroupActive ? 'text-slate-900 dark:text-white' : 'text-slate-400 group-hover/header:text-slate-600 dark:group-hover/header:text-slate-300'}`}>
+                      <span className={`text-tiny font-black uppercase tracking-[0.1em] transition-colors ${isGroupActive ? 'text-slate-900 dark:text-white' : 'text-slate-400 group-hover/header:text-slate-600 dark:group-hover/header:text-slate-300'}`}>
                         {group.category}
                       </span>
                     </div>
@@ -153,7 +153,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                   ? <svg className="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg> 
                   : <svg className="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
                 }
-                {!isCollapsed && <span className="text-[10px] font-black uppercase tracking-wider">{UI_TEXT.sidebar.actions.toggleTheme}</span>}
+                {!isCollapsed && <span className="text-tiny font-black uppercase tracking-wider">{UI_TEXT.sidebar.actions.toggleTheme}</span>}
             </button>
             
             <button 
@@ -163,12 +163,12 @@ const Sidebar: React.FC<SidebarProps> = ({
                 <svg className={`w-5 h-5 transform transition-transform duration-300 ${isCollapsed ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
                 </svg>
-                {!isCollapsed && <span className="text-[10px] font-black uppercase tracking-wider">{UI_TEXT.sidebar.actions.collapseMenu}</span>}
+                {!isCollapsed && <span className="text-tiny font-black uppercase tracking-wider">{UI_TEXT.sidebar.actions.collapseMenu}</span>}
             </button>
         </div>
 
         {!isCollapsed && (
-            <div className="px-4 py-3 bg-slate-50 dark:bg-slate-900/30 text-[8px] text-center text-slate-400 font-bold border-t border-slate-200 dark:border-slate-700">
+            <div className="px-4 py-3 bg-slate-50 dark:bg-slate-900/30 text-micro text-center text-slate-400 font-bold border-t border-slate-200 dark:border-slate-700">
                 {UI_TEXT.common.unofficialLabel}<br/>
                 {UI_TEXT.common.dataBy} <a href="https://hisekai.org" target="_blank" rel="noopener noreferrer" className="text-cyan-500 hover:underline">Hi Sekai API</a>
             </div>

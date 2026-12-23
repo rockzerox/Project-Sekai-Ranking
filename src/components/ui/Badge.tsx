@@ -16,9 +16,9 @@ const TONES = {
 const SIZES = {
   /** 字級與粗細由內容決定 */
   inherit: 'px-2 py-0.5',
-  xs: 'px-1 py-px text-[9px] font-bold',
-  sm: 'px-1.5 py-0.5 text-[9px] font-bold',
-  md: 'px-1.5 py-0.5 text-[10px] font-bold',
+  xs: 'px-1 py-px text-mini font-bold',
+  sm: 'px-1.5 py-0.5 text-mini font-bold',
+  md: 'px-1.5 py-0.5 text-tiny font-bold',
   lg: 'px-2 py-0.5 text-xs font-bold',
 };
 

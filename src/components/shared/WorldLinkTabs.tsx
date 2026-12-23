@@ -75,7 +75,7 @@ const WorldLinkTabs: React.FC<WorldLinkTabsProps> = ({
                                 />
                             )}
                             {ct.chapterOrder !== undefined && (
-                                <span className={`text-[10px] font-mono tracking-tighter -mr-0.5 ${isDisabled ? 'dark:opacity-90' : 'opacity-90'}`}>
+                                <span className={`text-tiny font-mono tracking-tighter -mr-0.5 ${isDisabled ? 'dark:opacity-90' : 'opacity-90'}`}>
                                     Ch.{ct.chapterOrder}
                                 </span>
                             )}
@@ -84,7 +84,7 @@ const WorldLinkTabs: React.FC<WorldLinkTabsProps> = ({
 
                         {tooltip && (
                             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
-                                bg-slate-900/95 text-white text-[10px] px-2 py-1 rounded whitespace-nowrap
+                                bg-slate-900/95 text-white text-tiny px-2 py-1 rounded whitespace-nowrap
                                 pointer-events-none opacity-0 group-hover/tab:opacity-100 transition-opacity z-50">
                                 {tooltip}
                             </div>

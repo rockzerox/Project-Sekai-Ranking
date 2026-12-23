@@ -176,7 +176,7 @@ const RankAnalysisView: React.FC = () => {
         let rankClass = "text-slate-400 dark:text-slate-500";
 
         if (isLiveRow) {
-            rankDisplay = <span className="flex items-center justify-center w-full"><span className="relative flex h-2.5 w-2.5 mr-1"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span><span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-500"></span></span><span className="text-[10px] font-black tracking-wider">NOW</span></span>;
+            rankDisplay = <span className="flex items-center justify-center w-full"><span className="relative flex h-2.5 w-2.5 mr-1"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span><span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-500"></span></span><span className="text-tiny font-black tracking-wider">NOW</span></span>;
             rankClass = "text-cyan-600 dark:text-cyan-400";
         } else {
             if (historicalRank === 1) rankClass = "text-yellow-500 dark:text-yellow-400 text-lg";
@@ -195,11 +195,11 @@ const RankAnalysisView: React.FC = () => {
                         <span className="font-mono font-bold text-slate-400">第 {stat.eventId} 期</span>
                         <span className="w-0.5 h-2.5 bg-slate-300 dark:bg-slate-600 rounded-full"></span>
                         {stat.isLive ? (
-                            <span className="text-cyan-600 dark:text-cyan-400 font-bold bg-cyan-100 dark:bg-cyan-900/30 px-1.5 py-0.5 rounded text-[10px]">剩 {stat.remainingDays?.toFixed(1)} 天</span>
+                            <span className="text-cyan-600 dark:text-cyan-400 font-bold bg-cyan-100 dark:bg-cyan-900/30 px-1.5 py-0.5 rounded text-tiny">剩 {stat.remainingDays?.toFixed(1)} 天</span>
                         ) : (
                             <span className="flex items-center gap-1">
                                 {Math.round(stat.duration)} 天 
-                                <span className="text-[10px] text-slate-400 font-bold">({stat.startYear})</span>
+                                <span className="text-tiny text-slate-400 font-bold">({stat.startYear})</span>
                             </span>
                         )}
                     </div>

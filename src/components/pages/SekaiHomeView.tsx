@@ -411,7 +411,7 @@ const SekaiHomeView: React.FC<SekaiHomeViewProps> = ({
 
             {/* 5. 底部非官方免責聲明 (常駐顯示在正中間下方，適配深淺色模式) */}
             <div className="w-full text-center py-4 z-30 select-text">
-                <p className="text-[10px] text-slate-500 dark:text-slate-500 font-bold leading-normal">
+                <p className="text-tiny text-slate-500 dark:text-slate-500 font-bold leading-normal">
                     {UI_TEXT.common.unofficialLabel} • {UI_TEXT.common.dataBy} <a href="https://hisekai.org" target="_blank" rel="noopener noreferrer" className="text-cyan-600 hover:text-cyan-800 dark:text-cyan-500 dark:hover:text-cyan-400 transition-colors underline decoration-dotted">Hi Sekai API</a>
                 </p>
             </div>

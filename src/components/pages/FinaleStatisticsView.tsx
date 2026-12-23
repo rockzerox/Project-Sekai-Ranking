@@ -313,7 +313,7 @@ export const FinaleStatisticsView: React.FC = () => {
                 {list.map(([e, r]) => (
                   <span
                     key={e}
-                    className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
+                    className="text-tiny px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
                   >
                     第{e}期 ·{' '}
                     <b className={r <= 10 ? 'text-amber-600 dark:text-amber-400' : ''}>第{r}名</b>
@@ -337,7 +337,7 @@ export const FinaleStatisticsView: React.FC = () => {
           <div className="text-[11px] font-black text-slate-500 dark:text-slate-400 mb-1">WL 章節 T100 名次</div>
           <table className="w-full">
             <thead>
-              <tr className="text-[10px] text-slate-400 font-bold border-b border-slate-100 dark:border-slate-700/60">
+              <tr className="text-tiny text-slate-400 font-bold border-b border-slate-100 dark:border-slate-700/60">
                 <th className="text-left pl-2 py-1">角色</th>
                 <th className="py-1 text-center">WL1 · 第{w1}期</th>
                 <th className="py-1 text-center">WL2 · 第{w2}期</th>
@@ -454,18 +454,18 @@ export const FinaleStatisticsView: React.FC = () => {
           {/* 3 Summary Cards */}
           <div className="grid grid-cols-3 gap-2 mb-1.5">
             <div className="rounded-xl bg-slate-100 dark:bg-slate-900/70 px-2.5 py-1">
-              <div className="text-[10px] font-bold dark:opacity-70">取得角色</div>
+              <div className="text-tiny font-bold dark:opacity-70">取得角色</div>
               <div className="text-lg font-black leading-tight text-slate-800 dark:text-slate-100">
                 {gotCharsCount}
                 <span className="text-xs font-bold dark:opacity-60"> / 26</span>
               </div>
             </div>
             <div className="rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 px-2.5 py-1">
-              <div className="text-[10px] font-bold dark:opacity-70">獨佔框</div>
+              <div className="text-tiny font-bold dark:opacity-70">獨佔框</div>
               <div className="text-lg font-black leading-tight">{uniqueCount}</div>
             </div>
             <div className="rounded-xl bg-slate-200/70 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 px-2.5 py-1">
-              <div className="text-[10px] font-bold dark:opacity-70">絕版框</div>
+              <div className="text-tiny font-bold dark:opacity-70">絕版框</div>
               <div className="text-lg font-black leading-tight">{extinctCount}</div>
             </div>
           </div>
@@ -681,7 +681,7 @@ export const FinaleStatisticsView: React.FC = () => {
               >
                 {selectedPlayers.length}
               </div>
-              <div className="text-[10px] font-bold text-slate-400 mt-0.5">取得人數</div>
+              <div className="text-tiny font-bold text-slate-400 mt-0.5">取得人數</div>
             </div>
           </div>
 

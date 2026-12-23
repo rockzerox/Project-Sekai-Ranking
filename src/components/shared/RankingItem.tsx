@@ -130,15 +130,15 @@ const StatDisplay: React.FC<{ entry: RankEntry, sortOption: SortOption, hideStat
              return (
                  <div className="flex flex-col items-end">
                      {giveUpLine !== null && safeLine !== null ? (
-                         <div className="flex items-center gap-2">
+                         <div className="flex items-center gap-2 max-sm:gap-1 max-sm:-mx-1.5">
                              <div className="text-right">
                                  <p className="text-base font-bold text-cyan-600 dark:text-cyan-400 leading-none">
                                      {Math.round(entry.score).toLocaleString()}
                                  </p>
-                                 <p className="text-[10px] text-slate-500">總分</p>
+                                 <p className="text-tiny text-slate-500">總分</p>
                              </div>
                              
-                             <div className="flex flex-col gap-0.5 text-[9px] font-mono leading-tight bg-slate-100 dark:bg-slate-800 p-1 rounded border border-slate-200 dark:border-slate-700">
+                             <div className="flex flex-col gap-0.5 text-mini font-mono leading-tight bg-slate-100 dark:bg-slate-800 p-1 max-sm:px-0.5 max-sm:tracking-tighter rounded border border-slate-200 dark:border-slate-700">
                                  <span className="text-emerald-600 dark:text-emerald-400 font-bold" title="安全線: 超過此分數理論上必定能守住名次">
                                      安: {safeLine.toLocaleString()}
                                  </span>
@@ -262,7 +262,7 @@ const RankingItem: React.FC<RankingItemProps> = ({ entry, sortOption, hideStats 
                 />
             ) : (
                 <div className={`${MOBILE_CLASSES.avatar.md} rounded-full border border-slate-200 dark:border-slate-600 bg-slate-100 dark:bg-slate-700 flex items-center justify-center`}>
-                    <span className="text-[10px] text-slate-400">No Img</span>
+                    <span className="text-tiny text-slate-400">No Img</span>
                 </div>
             )}
             {/* 🟢 Online Dot */}

@@ -27,9 +27,9 @@ export const MOBILE_CLASSES = {
     /** 統計主數值（分數/日均），以品牌色呈現 */
     valueLg: 'text-base sm:text-lg',
     /** 說明文字 / 副標籤，如「總分」「日均」 */
-    caption: 'text-[10px] sm:text-xs',
+    caption: 'text-tiny sm:text-xs',
     /** 極小標註，如離線時間 "2h" */
-    micro: 'text-[8px] sm:text-[9px]',
+    micro: 'text-micro sm:text-mini',
   },
 
   /**
@@ -93,7 +93,7 @@ export const MOBILE_CLASSES = {
    */
   filter: {
     /** Modal 內 label 說明文字 */
-    label: 'text-[10px] sm:text-xs',
+    label: 'text-tiny sm:text-xs',
     /** 篩選器觸發按鈕文字 */
     button: 'text-xs sm:text-sm',
   },

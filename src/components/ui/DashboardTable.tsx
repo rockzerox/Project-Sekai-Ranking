@@ -49,7 +49,7 @@ const DashboardTable = <T,>({
                 <div className="flex flex-col">
                     <h3 className={`font-bold ${textColorClass} truncate mr-2`}>{title}</h3>
                     {subtitle && (
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">
+                        <span className="text-tiny text-slate-500 dark:text-slate-400 font-normal">
                             {subtitle}
                         </span>
                     )}

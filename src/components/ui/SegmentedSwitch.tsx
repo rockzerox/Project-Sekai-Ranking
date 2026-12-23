@@ -12,7 +12,7 @@ export interface SegmentOption<T extends string | number> {
 
 /** 所有分段鈕的尺寸都在這裡定義 */
 const SIZES = {
-  xs: 'px-2.5 py-0.5 text-[10px]',
+  xs: 'px-2.5 py-0.5 text-tiny',
   sm: 'px-2.5 py-0.5 text-xs',
   md: 'px-3 py-1 text-xs',
   lg: 'px-4 py-1.5 text-xs',

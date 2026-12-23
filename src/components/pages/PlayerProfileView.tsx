@@ -210,7 +210,7 @@ const PlayerProfileView: React.FC = () => {
 
     const PowerBreakdownItem: React.FC<{ label: string, value: number }> = ({ label, value }) => (
         <div className="flex flex-col bg-slate-50 dark:bg-slate-900/50 p-2 rounded-xl border border-slate-100 dark:border-slate-800 shadow-sm transition-all hover:bg-white dark:hover:bg-slate-800">
-            <span className="text-[10px] text-slate-400 dark:text-slate-500 mb-1 font-black uppercase tracking-tighter">{label}</span>
+            <span className="text-tiny text-slate-400 dark:text-slate-500 mb-1 font-black uppercase tracking-tighter">{label}</span>
             <span className="font-mono font-black text-sm text-slate-800 dark:text-slate-200">{value.toLocaleString()}</span>
         </div>
     );
@@ -253,16 +253,16 @@ const PlayerProfileView: React.FC = () => {
                                 >
                                     {displayData.user.name}
                                 </h3>
-                                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded font-mono text-[10px] font-black text-slate-500 uppercase tracking-tighter">ID: {displayData.user.userId}</div>
+                                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded font-mono text-tiny font-black text-slate-500 uppercase tracking-tighter">ID: {displayData.user.userId}</div>
                             </div>
                             <div className="flex items-center gap-4 flex-shrink-0">
                                 <div className="text-right">
-                                    <span className="block text-[9px] text-slate-400 uppercase font-black tracking-widest">Rank</span>
+                                    <span className="block text-mini text-slate-400 uppercase font-black tracking-widest">Rank</span>
                                     <span className="text-2xl font-black text-slate-800 dark:text-white font-mono">{displayData.user.rank}</span>
                                 </div>
                                 <div className="w-px h-8 bg-slate-200 dark:bg-slate-700"></div>
                                 <div className="text-right">
-                                    <span className="block text-[9px] text-slate-400 uppercase font-black tracking-widest">Power</span>
+                                    <span className="block text-mini text-slate-400 uppercase font-black tracking-widest">Power</span>
                                     <span className="text-2xl font-black text-emerald-500 dark:text-emerald-400 font-mono">{displayData.totalPower.totalPower.toLocaleString()}</span>
                                 </div>
                             </div>
@@ -299,7 +299,7 @@ const PlayerProfileView: React.FC = () => {
                         </div>
                     } className="shadow-md">
                         {!profileData ? (
-                            <div className="py-6 text-center px-4 border-2 border-dashed border-slate-100 dark:border-slate-800 rounded-2xl"><p className="text-slate-400 text-[10px] font-black italic uppercase tracking-widest leading-relaxed">{UI_TEXT.playerProfile.gloryPlaceholder}</p></div>
+                            <div className="py-6 text-center px-4 border-2 border-dashed border-slate-100 dark:border-slate-800 rounded-2xl"><p className="text-slate-400 text-tiny font-black italic uppercase tracking-widest leading-relaxed">{UI_TEXT.playerProfile.gloryPlaceholder}</p></div>
                         ) : !hasScanned && !isScanning ? (
                             <div className="py-4 flex flex-col items-center justify-center">
                                 <Button onClick={startHonorScan} variant="primary" className="px-8 py-2 text-xs">{UI_TEXT.playerProfile.btnScan}</Button>
@@ -345,7 +345,7 @@ const PlayerProfileView: React.FC = () => {
                                                     <tr key={`${record.eventId}-${record.chapterCharId}`} className="hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
                                                         <td className="px-3 py-3 w-16 md:w-20">
                                                             <div className="flex flex-col justify-center">
-                                                                <span className="ink font-mono font-black text-[10px] md:text-slate-400 whitespace-nowrap" style={{ color: window.innerWidth < 768 ? bannerColor : undefined }}>
+                                                                <span className="ink font-mono font-black text-tiny md:text-slate-400 whitespace-nowrap" style={{ color: window.innerWidth < 768 ? bannerColor : undefined }}>
                                                                     第 {record.eventId} 期
                                                                 </span>
                                                                 {/* 手機版 WL 章節小徽章 */}
@@ -359,7 +359,7 @@ const PlayerProfileView: React.FC = () => {
                                                                                 className="w-3.5 h-3.5 rounded-full border border-slate-200 dark:border-slate-700"
                                                                             />
                                                                         )}
-                                                                        <span className="font-mono text-[9px] font-black text-slate-500">
+                                                                        <span className="font-mono text-mini font-black text-slate-500">
                                                                             Ch.{wlDetails[record.eventId]?.chorder ? wlDetails[record.eventId].chorder.indexOf(String(record.chapterCharId)) + 1 : ''}
                                                                         </span>
                                                                     </div>
@@ -405,7 +405,7 @@ const PlayerProfileView: React.FC = () => {
                                                                             : undefined;
                                                                         return char ? (
                                                                             <div 
-                                                                                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-black text-white w-fit shadow-sm border border-white/10"
+                                                                                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-tiny font-black text-white w-fit shadow-sm border border-white/10"
                                                                                 style={{ backgroundColor: char.color }}
                                                                             >
                                                                                 {getAssetUrl(charIdStr, 'character') && (
@@ -438,7 +438,7 @@ const PlayerProfileView: React.FC = () => {
                                                             </span>
                                                         </td>
                                                         <td className="px-3 py-3 text-right w-24 md:w-28">
-                                                            <span className="font-mono font-black text-[10px] md:text-[12px] text-slate-500 dark:text-slate-400">
+                                                            <span className="font-mono font-black text-tiny md:text-[12px] text-slate-500 dark:text-slate-400">
                                                                 {record.score.toLocaleString()}
                                                             </span>
                                                         </td>
@@ -451,7 +451,7 @@ const PlayerProfileView: React.FC = () => {
                                 {totalHonorPages > 1 && (
                                     <div className="flex justify-center items-center gap-4 py-0.5">
                                         <button disabled={honorPage === 1} onClick={() => setHonorPage(p => p - 1)} className="p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 disabled:opacity-20"><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M15 19l-7-7 7-7" /></svg></button>
-                                        <span className="text-[10px] font-black text-slate-500 font-mono">{honorPage} / {totalHonorPages}</span>
+                                        <span className="text-tiny font-black text-slate-500 font-mono">{honorPage} / {totalHonorPages}</span>
                                         <button disabled={honorPage === totalHonorPages} onClick={() => setHonorPage(p => p + 1)} className="p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 disabled:opacity-20"><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" /></svg></button>
                                     </div>
                                 )}
@@ -492,7 +492,7 @@ const PlayerProfileView: React.FC = () => {
                                     <div key={unitId} className="flex flex-col bg-slate-50/50 dark:bg-slate-900/30 p-2 rounded-2xl border border-slate-100 dark:border-slate-800/50">
                                         <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-1.5 mb-2 px-1">
                                             {getAssetUrl(unitId, 'unit') && <img {...LAZY_IMG} {...UNIT_LOGO_SIZE} src={getAssetUrl(unitId, 'unit')} alt="u" className="h-4 w-auto" />}
-                                            <span className="ink text-[10px] font-black uppercase tracking-[0.1em]" style={{ color: unitInfo.color }}>{unitInfo.name}</span>
+                                            <span className="ink text-tiny font-black uppercase tracking-[0.1em]" style={{ color: unitInfo.color }}>{unitInfo.name}</span>
                                         </div>
                                         <div className="grid grid-cols-2 gap-2">
                                             {unitChars.map((char) => {
@@ -542,11 +542,11 @@ const PlayerProfileView: React.FC = () => {
                                 const stat = displayData.userMusicDifficultyClearCount?.find(s => s.musicDifficultyType.toLowerCase() === diff);
                                 return (
                                     <div key={diff} className="bg-slate-50 dark:bg-slate-900/50 rounded-xl px-3 py-2 border border-slate-100 dark:border-slate-800 flex items-center justify-between shadow-sm">
-                                        <div className={`font-black uppercase text-[10px] w-12 tracking-tighter ${difficultyStyles[diff] || 'text-slate-400'}`}>{diff}</div>
+                                        <div className={`font-black uppercase text-tiny w-12 tracking-tighter ${difficultyStyles[diff] || 'text-slate-400'}`}>{diff}</div>
                                         <div className="flex-1 flex justify-end gap-3 font-mono">
-                                            <div className="flex flex-col items-end"><span className="text-[8px] text-slate-400 font-black leading-none mb-0.5">CLR</span><span className="text-[11px] font-black text-slate-700 dark:text-white leading-none">{stat?.liveClear || 0}</span></div>
-                                            <div className="flex flex-col items-end"><span className="text-[8px] text-pink-500 font-black leading-none mb-0.5">FC</span><span className="text-[11px] font-black text-pink-600 dark:text-pink-400 leading-none">{stat?.fullCombo || 0}</span></div>
-                                            <div className="flex flex-col items-end"><span className="text-[8px] text-yellow-500 font-black leading-none mb-0.5">AP</span><span className="text-[11px] font-black text-yellow-600 dark:text-yellow-400 leading-none">{stat?.allPerfect || 0}</span></div>
+                                            <div className="flex flex-col items-end"><span className="text-micro text-slate-400 font-black leading-none mb-0.5">CLR</span><span className="text-[11px] font-black text-slate-700 dark:text-white leading-none">{stat?.liveClear || 0}</span></div>
+                                            <div className="flex flex-col items-end"><span className="text-micro text-pink-500 font-black leading-none mb-0.5">FC</span><span className="text-[11px] font-black text-pink-600 dark:text-pink-400 leading-none">{stat?.fullCombo || 0}</span></div>
+                                            <div className="flex flex-col items-end"><span className="text-micro text-yellow-500 font-black leading-none mb-0.5">AP</span><span className="text-[11px] font-black text-yellow-600 dark:text-yellow-400 leading-none">{stat?.allPerfect || 0}</span></div>
                                         </div>
                                     </div>
                                 );

@@ -24,7 +24,7 @@ const RefreshButton: React.FC<RefreshButtonProps> = ({ onClick, busy, failed, cl
                 <RefreshCw className={`w-4 h-4 ${busy ? 'animate-spin' : ''}`} aria-hidden="true" />
             </button>
             {failed && (
-                <span role="alert" className="text-[10px] sm:text-xs text-rose-500 dark:text-rose-400">
+                <span role="alert" className="text-tiny sm:text-xs text-rose-500 dark:text-rose-400">
                     {UI_TEXT.liveRefresh.failed}
                 </span>
             )}

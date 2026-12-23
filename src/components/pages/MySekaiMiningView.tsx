@@ -40,17 +40,17 @@ const EnergyBreakdown: React.FC<{ flames: number }> = ({ flames }) => {
 
     return (
         <div className="flex flex-wrap items-center gap-2 mt-2 p-2.5 bg-white/50 dark:bg-black/20 rounded-lg border border-slate-100 dark:border-white/5">
-            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold whitespace-nowrap mr-1">相當於:</span>
+            <span className="text-tiny text-slate-500 dark:text-slate-400 font-bold whitespace-nowrap mr-1">相當於:</span>
             {big > 0 && (
                 <div className="flex items-center gap-1 bg-white/60 dark:bg-black/40 px-2 py-1 rounded border border-slate-200 dark:border-slate-700" title="Live Bonus (大)">
-                    <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">LiveBonus(大)</span>
+                    <span className="text-tiny font-bold text-slate-600 dark:text-slate-300">LiveBonus(大)</span>
                     <img src={getAssetUrl('LiveBonus-big.png', 'item')} alt="Big" className="w-5 h-5 object-contain drop-shadow-sm" />
                     <span className="font-mono font-black text-xs text-slate-800 dark:text-white">x{big}</span>
                 </div>
             )}
             {small > 0 && (
                 <div className="flex items-center gap-1 bg-white/60 dark:bg-black/40 px-2 py-1 rounded border border-slate-200 dark:border-slate-700" title="Live Bonus (小)">
-                    <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">LiveBonus(小)</span>
+                    <span className="text-tiny font-bold text-slate-600 dark:text-slate-300">LiveBonus(小)</span>
                     <img src={getAssetUrl('LiveBonus-small.png', 'item')} alt="Small" className="w-4 h-4 object-contain drop-shadow-sm" />
                     <span className="font-mono font-black text-xs text-slate-800 dark:text-white">x{small}</span>
                 </div>
@@ -336,11 +336,11 @@ const MySekaiMiningView: React.FC = () => {
                     {/* Real-time Base Pt Display */}
                     <div className="lg:col-span-2 flex gap-4">
                         <div className="flex-1 bg-slate-50 dark:bg-black/20 rounded-xl p-3 border border-slate-200 dark:border-white/10 flex flex-col items-center justify-center">
-                            <span className="text-[10px] text-slate-400 font-black uppercase">{UI_TEXT.mySekaiMining.globalSettings.basePt}</span>
+                            <span className="text-tiny text-slate-400 font-black uppercase">{UI_TEXT.mySekaiMining.globalSettings.basePt}</span>
                             <span className="text-2xl font-mono font-black text-cyan-400">{base}</span>
                         </div>
                         <div className="flex-1 bg-slate-50 dark:bg-black/20 rounded-xl p-3 border border-slate-200 dark:border-white/10 flex flex-col items-center justify-center">
-                            <span className="text-[10px] text-slate-400 font-black uppercase">{UI_TEXT.mySekaiMining.globalSettings.tier}</span>
+                            <span className="text-tiny text-slate-400 font-black uppercase">{UI_TEXT.mySekaiMining.globalSettings.tier}</span>
                             <span className="text-2xl font-mono font-black text-emerald-400">Tier {tier}</span>
                         </div>
                     </div>
@@ -356,9 +356,9 @@ const MySekaiMiningView: React.FC = () => {
                         
                         {/* Table Header */}
                         <div className="grid grid-cols-[1.5fr_1fr_1fr] gap-3 px-2 border-b border-slate-200 dark:border-slate-700/50 pb-2">
-                            <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider">{UI_TEXT.mySekaiMining.forward.headers.item}</span>
-                            <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider text-center">{UI_TEXT.mySekaiMining.forward.headers.qty}</span>
-                            <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider text-right">{UI_TEXT.mySekaiMining.forward.headers.score}</span>
+                            <span className="text-tiny text-slate-400 font-black uppercase tracking-wider">{UI_TEXT.mySekaiMining.forward.headers.item}</span>
+                            <span className="text-tiny text-slate-400 font-black uppercase tracking-wider text-center">{UI_TEXT.mySekaiMining.forward.headers.qty}</span>
+                            <span className="text-tiny text-slate-400 font-black uppercase tracking-wider text-right">{UI_TEXT.mySekaiMining.forward.headers.score}</span>
                         </div>
 
                         {/* Items List */}
@@ -367,7 +367,7 @@ const MySekaiMiningView: React.FC = () => {
                             <div className="grid grid-cols-[1.5fr_1fr_1fr] gap-3 items-center">
                                 <div className="flex flex-col">
                                     <span className="text-xs sm:text-sm font-bold text-rose-500 dark:text-rose-400">{UI_TEXT.mySekaiMining.forward.items.flower.name}</span>
-                                    <span className="text-[9px] text-slate-400 font-mono font-bold">{UI_TEXT.mySekaiMining.forward.items.flower.costLabel} 🔥</span>
+                                    <span className="text-mini text-slate-400 font-mono font-bold">{UI_TEXT.mySekaiMining.forward.items.flower.costLabel} 🔥</span>
                                 </div>
                                 <Input 
                                     value={qtyFlower} 
@@ -385,7 +385,7 @@ const MySekaiMiningView: React.FC = () => {
                             <div className="grid grid-cols-[1.5fr_1fr_1fr] gap-3 items-center">
                                 <div className="flex flex-col">
                                     <span className="text-xs sm:text-sm font-bold text-amber-500 dark:text-amber-400">{UI_TEXT.mySekaiMining.forward.items.sparkle.name}</span>
-                                    <span className="text-[9px] text-slate-400 font-mono font-bold">{UI_TEXT.mySekaiMining.forward.items.sparkle.costLabel} 🔥</span>
+                                    <span className="text-mini text-slate-400 font-mono font-bold">{UI_TEXT.mySekaiMining.forward.items.sparkle.costLabel} 🔥</span>
                                 </div>
                                 <Input 
                                     value={qtySparkle} 
@@ -407,13 +407,13 @@ const MySekaiMiningView: React.FC = () => {
                                             <span className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400">{UI_TEXT.mySekaiMining.forward.items.tree.name}</span>
                                             <button 
                                                 onClick={() => setIsTreeSimExpanded(!isTreeSimExpanded)}
-                                                className={`text-[9px] px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors flex items-center gap-1 ${isTreeSimExpanded ? 'bg-slate-100 dark:bg-slate-800' : ''}`}
+                                                className={`text-mini px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors flex items-center gap-1 ${isTreeSimExpanded ? 'bg-slate-100 dark:bg-slate-800' : ''}`}
                                             >
                                                 <span>Adv. Sim</span>
                                                 <svg className={`w-3 h-3 transform transition-transform ${isTreeSimExpanded ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
                                             </button>
                                         </div>
-                                        <span className="text-[9px] text-slate-400 font-mono font-bold">{UI_TEXT.mySekaiMining.forward.items.tree.costLabel} 🔥</span>
+                                        <span className="text-mini text-slate-400 font-mono font-bold">{UI_TEXT.mySekaiMining.forward.items.tree.costLabel} 🔥</span>
                                     </div>
                                     <Input 
                                         value={qtyTree} 
@@ -431,8 +431,8 @@ const MySekaiMiningView: React.FC = () => {
                                 {isTreeSimExpanded && (
                                     <div className="bg-slate-100 dark:bg-slate-800/80 rounded-lg p-3 border border-slate-200 dark:border-slate-700 animate-fadeIn text-xs">
                                         <div className="flex justify-between items-center mb-2">
-                                            <span className="font-black text-slate-500 uppercase tracking-wider text-[10px]">Tree Mining Sim (20 HP)</span>
-                                            <span className="text-[9px] text-slate-400 font-mono">1 HP ≈ {treeSimulation.unitPt.toFixed(1)} pt</span>
+                                            <span className="font-black text-slate-500 uppercase tracking-wider text-tiny">Tree Mining Sim (20 HP)</span>
+                                            <span className="text-mini text-slate-400 font-mono">1 HP ≈ {treeSimulation.unitPt.toFixed(1)} pt</span>
                                         </div>
 
                                         {/* Visual HP Bar (20 Grid) */}
@@ -455,7 +455,7 @@ const MySekaiMiningView: React.FC = () => {
                                             <span className={`font-black font-mono ${treeSimulation.remainingHP > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
                                                 {treeSimulation.remainingHP > 0 ? `Remaining: ${treeSimulation.remainingHP} HP` : 'COMPLETED'}
                                             </span>
-                                            <div className="flex gap-3 text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300">
+                                            <div className="flex gap-3 text-tiny font-mono font-bold text-slate-600 dark:text-slate-300">
                                                 <span>{treeSimulation.totalSimEnergy.toFixed(2)} 🔥</span>
                                                 <span>{treeSimulation.totalSimPt.toLocaleString()} pt</span>
                                             </div>
@@ -472,8 +472,8 @@ const MySekaiMiningView: React.FC = () => {
                                                         className={`py-2 rounded font-bold text-white shadow-sm active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed leading-tight flex flex-col items-center justify-center relative overflow-hidden group gap-1 min-h-[60px] ${tool.color}`}
                                                     >
                                                         {/* Text Stacked Vertically */}
-                                                        <span className="text-[10px] relative z-10 drop-shadow-sm">{tool.label.split('(')[0]}</span>
-                                                        <span className="text-[9px] opacity-90 font-mono relative z-10 drop-shadow-sm">Dmg: {tool.dmg}</span>
+                                                        <span className="text-tiny relative z-10 drop-shadow-sm">{tool.label.split('(')[0]}</span>
+                                                        <span className="text-mini opacity-90 font-mono relative z-10 drop-shadow-sm">Dmg: {tool.dmg}</span>
                                                         
                                                         {/* Images Row */}
                                                         <div className="flex gap-1 items-center justify-center mt-0.5">
@@ -488,11 +488,11 @@ const MySekaiMiningView: React.FC = () => {
                                                 <button onClick={handleUndo} disabled={treeSimQueue.length === 0} className="bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded py-1.5 font-bold hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors disabled:opacity-30">Undo</button>
                                                 <button onClick={handleReset} disabled={treeSimQueue.length === 0} className="bg-slate-200 dark:bg-slate-700 text-rose-500 rounded py-1.5 font-bold hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors disabled:opacity-30">Reset</button>
                                             </div>
-                                            <p className="text-[9px] text-slate-400 text-center italic">* 斧頭/十字鎬 通用此邏輯</p>
+                                            <p className="text-mini text-slate-400 text-center italic">* 斧頭/十字鎬 通用此邏輯</p>
                                         </div>
 
                                         {/* Steps Summary */}
-                                        <div className="bg-white/50 dark:bg-black/20 p-2 rounded text-[10px] font-mono text-slate-500 break-all leading-tight min-h-[1.5em]">
+                                        <div className="bg-white/50 dark:bg-black/20 p-2 rounded text-tiny font-mono text-slate-500 break-all leading-tight min-h-[1.5em]">
                                             {treeSimulation.steps.length > 0 ? (
                                                 treeSimulation.steps.map((s, i) => (
                                                     <span key={i}>
@@ -521,7 +521,7 @@ const MySekaiMiningView: React.FC = () => {
                                 </span>
                             </div>
                             <div className="flex justify-between items-center">
-                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{UI_TEXT.mySekaiMining.forward.summary.totalEnergy}</span>
+                                <span className="text-tiny font-black text-slate-400 uppercase tracking-widest">{UI_TEXT.mySekaiMining.forward.summary.totalEnergy}</span>
                                 <span className="text-sm font-black font-mono text-slate-600 dark:text-slate-300">
                                     {totals.energy.toFixed(1)} 🔥
                                 </span>
@@ -573,7 +573,7 @@ const MySekaiMiningView: React.FC = () => {
                                         <EnergyBreakdown flames={strategyResult.totalFlames} />
                                     </div>
                                     <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
-                                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-1">{UI_TEXT.mySekaiMining.reverse.resultCombo}</span>
+                                        <span className="text-tiny font-black text-slate-400 uppercase tracking-widest block mb-1">{UI_TEXT.mySekaiMining.reverse.resultCombo}</span>
                                         <div className="text-sm font-bold text-slate-700 dark:text-slate-200">
                                             {UI_TEXT.mySekaiMining.reverse.comboTemplate
                                                 .replace('{tree}', strategyResult.tree.toString())
@@ -589,7 +589,7 @@ const MySekaiMiningView: React.FC = () => {
                                     <div className="bg-pink-50 dark:bg-pink-900/10 p-3 rounded-xl border border-pink-100 dark:border-pink-900/30">
                                         <div className="flex justify-between items-center mb-1">
                                             <div className="flex items-center gap-2">
-                                                <span className="text-[10px] font-black text-pink-500 uppercase tracking-tight">[Pass] 電鋸/電鑽</span>
+                                                <span className="text-tiny font-black text-pink-500 uppercase tracking-tight">[Pass] 電鋸/電鑽</span>
                                                 <img {...LAZY_IMG} src={getAssetUrl('chainsaw.png', 'item')} alt="chainsaw" className="w-5 h-5 object-contain" />
                                             </div>
                                             <span className="text-xs font-mono font-bold text-slate-500">{strategyResult.chainsaw.energy.toFixed(1)} 🔥</span>
@@ -597,7 +597,7 @@ const MySekaiMiningView: React.FC = () => {
                                         <div className="text-sm font-bold text-slate-700 dark:text-slate-200">
                                             需對 <span className="font-black text-lg">{strategyResult.chainsaw.count}</span> 棵樹分段採集
                                         </div>
-                                        <div className="text-[10px] text-slate-400 mt-0.5">
+                                        <div className="text-tiny text-slate-400 mt-0.5">
                                             (每棵樹 2 下，共 {strategyResult.chainsaw.count * 2} 次動作)
                                         </div>
                                         <EnergyBreakdown flames={strategyResult.chainsaw.energy} />
@@ -605,7 +605,7 @@ const MySekaiMiningView: React.FC = () => {
                                     <div className="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
                                         <div className="flex justify-between items-center mb-1">
                                             <div className="flex items-center gap-2">
-                                                <span className="text-[10px] font-black text-blue-500 uppercase tracking-tight">[F2P] 最強的</span>
+                                                <span className="text-tiny font-black text-blue-500 uppercase tracking-tight">[F2P] 最強的</span>
                                                 <img {...LAZY_IMG} src={getAssetUrl('best-axe.png', 'item')} alt="axe" className="w-5 h-5 object-contain" />
                                             </div>
                                             <span className="text-xs font-mono font-bold text-slate-500">{strategyResult.bestAxe.energy.toFixed(1)} 🔥</span>
@@ -613,7 +613,7 @@ const MySekaiMiningView: React.FC = () => {
                                         <div className="text-sm font-bold text-slate-700 dark:text-slate-200">
                                             需對 <span className="font-black text-lg">{strategyResult.bestAxe.count}</span> 棵樹分段採集
                                         </div>
-                                        <div className="text-[10px] text-slate-400 mt-0.5">
+                                        <div className="text-tiny text-slate-400 mt-0.5">
                                             (每棵樹 2 下，共 {strategyResult.bestAxe.count * 2} 次動作)
                                         </div>
                                         <EnergyBreakdown flames={strategyResult.bestAxe.energy} />
@@ -635,22 +635,22 @@ const MySekaiMiningView: React.FC = () => {
                                     <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
                                         <div className="flex justify-between items-center text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">
                                             <div className="flex flex-col gap-1">
-                                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">動作數預估</span>
+                                                <span className="text-tiny font-black text-slate-400 uppercase tracking-widest">動作數預估</span>
                                                 <div className="flex items-center gap-1.5">
                                                     <div className="flex items-center gap-1 bg-white/50 dark:bg-black/20 p-1 rounded">
-                                                        <span className="text-[10px] text-slate-500">電鋸</span>
+                                                        <span className="text-tiny text-slate-500">電鋸</span>
                                                         <img {...LAZY_IMG} src={getAssetUrl('chainsaw.png', 'item')} alt="" className="w-4 h-4 object-contain" />
                                                     </div>
                                                     <span className="text-slate-300">/</span>
                                                     <div className="flex items-center gap-1 bg-white/50 dark:bg-black/20 p-1 rounded">
-                                                        <span className="text-[10px] text-slate-500">電鑽</span>
+                                                        <span className="text-tiny text-slate-500">電鑽</span>
                                                         <img {...LAZY_IMG} src={getAssetUrl('drill.png', 'item')} alt="" className="w-4 h-4 object-contain" />
                                                     </div>
                                                 </div>
                                             </div>
                                             <span className="font-mono text-lg text-purple-600 dark:text-purple-400">約 {strategyResult.actions} 下</span>
                                         </div>
-                                        <div className="text-[10px] text-slate-400 italic text-right border-t border-slate-200 dark:border-slate-700 pt-2">
+                                        <div className="text-tiny text-slate-400 italic text-right border-t border-slate-200 dark:border-slate-700 pt-2">
                                             * 電鋸/最強工具皆需約 {strategyResult.treeCount * 4} 次動作 (含尾刀)
                                         </div>
                                     </div>

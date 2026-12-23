@@ -201,17 +201,17 @@ const LineChart: React.FC<LineChartProps> = ({
   return (
     <div className="bg-white dark:bg-slate-900/70 p-4 pb-12 rounded-lg w-full border border-slate-200 dark:border-slate-800">
       <div className={`${containerHeightClass} w-full relative transition-all duration-300`}>
-            <div className="absolute -top-3 left-12 md:left-16 text-[10px] md:text-sm text-cyan-700 dark:text-cyan-400 font-bold uppercase tracking-wider">
+            <div className="absolute -top-3 left-[4.5rem] sm:left-12 md:left-16 text-tiny md:text-sm text-cyan-700 dark:text-cyan-400 font-bold uppercase tracking-wider">
                 {yAxisLabel}
             </div>
 
-            <div className="absolute left-0 top-0 bottom-0 w-12 md:w-16 flex flex-col justify-between text-[10px] md:text-xs text-slate-600 dark:text-slate-500 font-mono py-2 pointer-events-none">
+            <div className="absolute left-0 top-0 bottom-0 w-[4.5rem] sm:w-12 md:w-16 flex flex-col justify-between text-tiny md:text-xs text-slate-600 dark:text-slate-500 font-mono py-2 pointer-events-none">
                  {yGridLines.slice().reverse().map((grid, i) => (
-                     <span key={i} className="truncate text-right pr-2 -mt-2">{grid.label}</span>
+                     <span key={i} className="truncate text-right pr-1 sm:pr-2 -mt-2">{grid.label}</span>
                  ))}
             </div>
 
-            <div className="absolute left-12 md:left-16 right-4 top-0 bottom-6">
+            <div className="absolute left-[4.5rem] sm:left-12 md:left-16 right-4 top-0 bottom-6">
                 <svg viewBox="0 0 100 100" className="w-full h-full overflow-visible" preserveAspectRatio="none">
                     {/* 安全區渲染 */}
                     {isSafeLineVisible && safeThreshold !== undefined && safeRankCutoff !== undefined && (
@@ -278,7 +278,7 @@ const LineChart: React.FC<LineChartProps> = ({
                     const renderTooltipContent = () => (
                         <div className={`flex flex-col gap-1 ${isMobile ? 'w-[180px]' : 'w-56'}`}>
                             <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-700/50 pb-1 mb-0.5">
-                                <span className="text-[10px] font-mono text-cyan-700 dark:text-cyan-400 font-black">
+                                <span className="text-tiny font-mono text-cyan-700 dark:text-cyan-400 font-black">
                                     {isTrend ? `第 ${point.rank} 期` : `Rank ${point.rank}`}
                                 </span>
                             </div>
@@ -301,7 +301,7 @@ const LineChart: React.FC<LineChartProps> = ({
                             </div>
                             
                             <div className="flex justify-between items-center bg-slate-100 dark:bg-black/30 px-2 py-1 rounded border border-slate-200 dark:border-white/5">
-                                <span className="text-[9px] text-slate-600 dark:text-slate-400 font-bold uppercase">分數</span>
+                                <span className="text-mini text-slate-600 dark:text-slate-400 font-bold uppercase">分數</span>
                                 <span className="text-xs font-mono font-black text-slate-900 dark:text-white">
                                     {valueFormatter(point.value)}
                                 </span>
@@ -328,25 +328,25 @@ const LineChart: React.FC<LineChartProps> = ({
                 })}
             </div>
 
-            <div className="absolute left-12 md:left-16 right-4 bottom-0 h-6 overflow-visible">
+            <div className="absolute left-[4.5rem] sm:left-12 md:left-16 right-4 bottom-0 h-6 overflow-visible">
                  {xGridRanks.map((rank, i) => {
                      const x = getXPercent(rank);
                      if (isMobile && isHighlights && ![100, 1000, 10000].includes(rank)) return null;
                      return (
-                        <div key={`xl-${i}`} className="absolute top-1 transform -translate-x-1/2 text-[10px] md:text-xs text-slate-600 dark:text-slate-500 font-mono" style={{ left: `${x}%` }}>
+                        <div key={`xl-${i}`} className="absolute top-1 transform -translate-x-1/2 text-tiny md:text-xs text-slate-600 dark:text-slate-500 font-mono" style={{ left: `${x}%` }}>
                             {rank >= 1000 ? `${rank/1000}k` : rank}
                         </div>
                      );
                  })}
                  
                  {isTrend && yearTicks.map((tick, i) => (
-                     <div key={`year-${i}`} className="absolute top-5 transform -translate-x-1/2 text-[10px] md:text-xs text-slate-600 dark:text-slate-400 font-bold border-l border-slate-300 dark:border-slate-700 pl-1" style={{ left: `${tick.x}%` }}>
+                     <div key={`year-${i}`} className="absolute top-5 transform -translate-x-1/2 text-tiny md:text-xs text-slate-600 dark:text-slate-400 font-bold border-l border-slate-300 dark:border-slate-700 pl-1" style={{ left: `${tick.x}%` }}>
                          {tick.year}
                      </div>
                  ))}
             </div>
 
-             <div className="absolute bottom-0 right-4 text-[10px] md:text-sm text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider transform translate-y-full mt-1">
+             <div className="absolute bottom-0 right-4 text-tiny md:text-sm text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider transform translate-y-full mt-1">
                 {xAxisLabel}
             </div>
       </div>

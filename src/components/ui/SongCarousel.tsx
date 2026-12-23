@@ -143,7 +143,7 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
                             onError={(e) => e.currentTarget.style.display = 'none'}
                         />
                     </div>
-                    <span className="text-[10px] text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider">PREV</span>
+                    <span className="text-tiny text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider">PREV</span>
                 </div>
 
                 {/* Next Preview */}
@@ -160,7 +160,7 @@ const SongCarousel: React.FC<SongCarouselProps> = ({ songs }) => {
                             onError={(e) => e.currentTarget.style.display = 'none'}
                         />
                     </div>
-                    <span className="text-[10px] text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider">NEXT</span>
+                    <span className="text-tiny text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider">NEXT</span>
                 </div>
             </div>
 

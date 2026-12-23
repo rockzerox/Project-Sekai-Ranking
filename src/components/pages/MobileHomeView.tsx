@@ -147,11 +147,11 @@ const MobileHomeView: React.FC = () => {
                     <h3 className="text-lg font-bold text-slate-800 dark:text-white mb-1">活動結算中請稍後...</h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">正在統計最終排名數據，請耐心等待結果公佈。</p>
                     <div className="bg-white dark:bg-slate-800 rounded-xl p-3 border border-slate-200 dark:border-slate-700">
-                        <p className="text-[10px] text-slate-400 uppercase tracking-widest mb-1">距離結果公佈</p>
+                        <p className="text-tiny text-slate-400 uppercase tracking-widest mb-1">距離結果公佈</p>
                         <CountdownTimer targetDate={liveEventTiming.rankingAnnounceAt} />
                     </div>
                     <div className="mt-3 flex items-center justify-center gap-1 flex-wrap">
-                        <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                        <p className="text-tiny text-slate-500 dark:text-slate-400 font-mono">
                             更新: {lastUpdated?.toLocaleTimeString()}
                         </p>
                         <RefreshButton onClick={refresh} busy={isRefreshing} failed={refreshFailed} />
@@ -201,7 +201,7 @@ const MobileHomeView: React.FC = () => {
                         )}
                         <div className="flex items-center justify-center gap-1 flex-wrap">
                             {lastUpdated && (
-                                <p className="text-[10px] text-slate-400 font-mono">
+                                <p className="text-tiny text-slate-400 font-mono">
                                     更新: {lastUpdated.toLocaleTimeString()}
                                 </p>
                             )}
@@ -289,7 +289,7 @@ const MobileHomeView: React.FC = () => {
                                     {prevRoundScores && activeCharColor && prevRoundScores[`top${rank}` as keyof typeof prevRoundScores] !== undefined && (
                                         <div className="flex flex-col items-end justify-center border-l border-slate-100 dark:border-slate-700 pl-3 w-[90px] flex-shrink-0">
                                             <span 
-                                                className="ink text-[9px] font-black uppercase tracking-widest opacity-80 mb-0.5"
+                                                className="ink text-mini font-black uppercase tracking-widest opacity-80 mb-0.5"
                                                 style={{ color: activeCharColor }}
                                             >
                                                 上輪 {label}
@@ -339,7 +339,7 @@ const MobileHomeView: React.FC = () => {
                                             />
                                         ) : (
                                             <div 
-                                                className="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-[10px] font-bold border-2 text-slate-700 dark:text-white"
+                                                className="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-tiny font-bold border-2 text-slate-700 dark:text-white"
                                                 style={{ borderColor: item.color }}
                                             >
                                                 ?
@@ -359,7 +359,7 @@ const MobileHomeView: React.FC = () => {
                                         <span className="text-sm font-mono font-bold dark:text-slate-200 block leading-tight">
                                             {item.count} 人
                                         </span>
-                                        <span className="text-[10px] font-mono text-slate-400">
+                                        <span className="text-tiny font-mono text-slate-400">
                                             {item.percentage.toFixed(0)}%
                                         </span>
                                     </div>

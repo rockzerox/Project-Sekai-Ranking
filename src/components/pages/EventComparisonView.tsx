@@ -344,9 +344,9 @@ const EventComparisonView: React.FC<EventComparisonViewProps> = ({ linkedIds, on
                     <div className="text-xs whitespace-nowrap">
                         <div className="font-bold text-center border-b border-slate-200 dark:border-slate-600 pb-1 mb-1 text-slate-600 dark:text-slate-300">Rank {bestRank}</div>
                         <div className="grid grid-cols-[auto_auto] gap-x-3 gap-y-1 items-center">
-                            <div className="flex items-center gap-1.5 max-w-[120px]"><div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: comparisonData.event1?.color || '#06b6d4' }}></div><span className="text-slate-600 dark:text-slate-300 truncate text-[10px]">{comparisonData.event1?.name}</span></div>
+                            <div className="flex items-center gap-1.5 max-w-[120px]"><div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: comparisonData.event1?.color || '#06b6d4' }}></div><span className="text-slate-600 dark:text-slate-300 truncate text-tiny">{comparisonData.event1?.name}</span></div>
                             <span className="font-mono font-bold text-right">{tooltipValues.s1 ? formatScoreForChart(tooltipValues.s1) : '—'}</span>
-                            <div className="flex items-center gap-1.5 max-w-[120px]"><div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: comparisonData.event2?.color || '#ec4899' }}></div><span className="text-slate-600 dark:text-slate-300 truncate text-[10px]">{comparisonData.event2?.name}</span></div>
+                            <div className="flex items-center gap-1.5 max-w-[120px]"><div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: comparisonData.event2?.color || '#ec4899' }}></div><span className="text-slate-600 dark:text-slate-300 truncate text-tiny">{comparisonData.event2?.name}</span></div>
                             <span className="font-mono font-bold text-right">{tooltipValues.s2 ? formatScoreForChart(tooltipValues.s2) : '—'}</span>
                         </div>
                     </div>
@@ -459,7 +459,7 @@ const EventComparisonView: React.FC<EventComparisonViewProps> = ({ linkedIds, on
                     disabled={isComparing || !canCompare} 
                     onClick={handleCompare} 
                     isLoading={isComparing}
-                    className="px-8 py-2"
+                    className="px-8 py-2 whitespace-nowrap"
                 >
                     {isComparing ? UI_TEXT.eventComparison.btnAnalyzing : UI_TEXT.eventComparison.btnCompare}
                 </Button>
@@ -564,20 +564,20 @@ const EventComparisonView: React.FC<EventComparisonViewProps> = ({ linkedIds, on
                 <div className="flex flex-col gap-4">
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white dark:bg-slate-800/50 p-2 rounded-lg border border-slate-200 dark:border-slate-700 gap-2">
                         <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 px-2">
-                            <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: ChartDisplay.color1 }}></div><div className="flex items-baseline gap-2 overflow-hidden"><span className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate max-w-[150px]">{comparisonData.event1?.name}</span><span className="text-[10px] text-slate-500 font-mono whitespace-nowrap">({comparisonData.event1?.duration.toFixed(1)} 天)</span></div></div>
-                            <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: ChartDisplay.color2 }}></div><div className="flex items-baseline gap-2 overflow-hidden"><span className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate max-w-[150px]">{comparisonData.event2?.name}</span><span className="text-[10px] text-slate-500 font-mono whitespace-nowrap">({comparisonData.event2?.duration.toFixed(1)} 天)</span></div></div>
+                            <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: ChartDisplay.color1 }}></div><div className="flex items-baseline gap-2 overflow-hidden"><span className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate max-w-[150px]">{comparisonData.event1?.name}</span><span className="text-tiny text-slate-500 font-mono whitespace-nowrap">({comparisonData.event1?.duration.toFixed(1)} 天)</span></div></div>
+                            <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: ChartDisplay.color2 }}></div><div className="flex items-baseline gap-2 overflow-hidden"><span className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate max-w-[150px]">{comparisonData.event2?.name}</span><span className="text-tiny text-slate-500 font-mono whitespace-nowrap">({comparisonData.event2?.duration.toFixed(1)} 天)</span></div></div>
                         </div>
                         <div className="flex items-center gap-2"><SegmentedSwitch label="分數模式" variant="raised" value={displayMode} onChange={setDisplayMode} options={[{ value: 'total', label: '總分' }, { value: 'daily', label: '日均', tone: 'pink' }]} /></div>
                     </div>
                     <div className="relative bg-white dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-6 sm:p-10 select-none h-[400px] sm:h-[500px] flex">
                         <div className="w-12 md:w-16 flex-shrink-0 relative h-full border-r border-slate-200 dark:border-slate-700 mr-2">
                             {ChartDisplay.yTicks.map((tick, i) => (
-                                <div key={`y-${i}`} className="absolute right-2 transform translate-y-1/2 text-[10px] md:text-xs text-slate-400 font-mono text-right w-full font-medium" style={{ bottom: `${tick.yPercent}%` }}>{tick.label}</div>
+                                <div key={`y-${i}`} className="absolute right-2 transform translate-y-1/2 text-tiny md:text-xs text-slate-400 font-mono text-right w-full font-medium" style={{ bottom: `${tick.yPercent}%` }}>{tick.label}</div>
                             ))}
                         </div>
                         <div className="flex-1 relative h-full flex flex-col mx-4">
                             <div ref={plotAreaRef} className="relative flex-1 border border-slate-300 dark:border-slate-600 bg-slate-50/50 dark:bg-slate-900/20 overflow-visible cursor-crosshair mb-10" onMouseMove={ChartDisplay.handleMouseMove} onMouseLeave={() => { setHoveredRank(null); setCursorPercent(null); tooltipRef.current?.hide(); }}>
-                                <div className="absolute top-0 bottom-0 border-l border-slate-300 dark:border-slate-600 border-dashed" style={{ left: `${ChartDisplay.splitLineX}%` }}><div className="absolute top-1 left-1 text-[9px] text-slate-400 font-mono whitespace-nowrap bg-slate-100/80 dark:bg-slate-800/80 px-1 rounded pointer-events-none">Scale Change</div></div>
+                                <div className="absolute top-0 bottom-0 border-l border-slate-300 dark:border-slate-600 border-dashed" style={{ left: `${ChartDisplay.splitLineX}%` }}><div className="absolute top-1 left-1 text-mini text-slate-400 font-mono whitespace-nowrap bg-slate-100/80 dark:bg-slate-800/80 px-1 rounded pointer-events-none">Scale Change</div></div>
                                 {ChartDisplay.yTicks.map((tick, i) => ( <div key={`yg-${i}`} className="absolute w-full border-b border-slate-200 dark:border-slate-700/50" style={{ bottom: `${tick.yPercent}%` }} /> ))}
                                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full pointer-events-none overflow-visible">
                                     <path d={ChartDisplay.path1} fill="none" stroke={ChartDisplay.color1} strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
@@ -588,7 +588,7 @@ const EventComparisonView: React.FC<EventComparisonViewProps> = ({ linkedIds, on
                                 {cursorPercent !== null && ( <div className="absolute top-0 bottom-0 border-l border-slate-500 border-dashed pointer-events-none" style={{ left: `${cursorPercent}%` }} /> )}
                             </div>
                             <div className="absolute bottom-0 left-0 right-0 h-10">
-                                {ChartDisplay.xTicks.map((tick, i) => ( <div key={`x-${i}`} className="absolute transform -translate-x-1/2 text-[10px] md:text-xs font-bold text-slate-500 font-mono text-center top-3" style={{ left: `${tick.xPercent}%` }}>#{tick.label}</div> ))}
+                                {ChartDisplay.xTicks.map((tick, i) => ( <div key={`x-${i}`} className="absolute transform -translate-x-1/2 text-tiny md:text-xs font-bold text-slate-500 font-mono text-center top-3" style={{ left: `${tick.xPercent}%` }}>#{tick.label}</div> ))}
                             </div>
                             {hoveredRank !== null && cursorPercent !== null && ChartDisplay.tooltipValues && (
                                 <div className="absolute top-0 bottom-0 border-l border-slate-500 border-dashed pointer-events-none" style={{ left: `${cursorPercent}%` }} />

@@ -214,7 +214,7 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
                                 </div>
                                 <div className="text-right">
                                     <div className="text-xs text-slate-500">{new Date(event.start_at).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' })} {' - '} {new Date(event.aggregate_at).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' })}</div>
-                                    <div className="text-[10px] text-slate-400 font-medium mt-0.5">{duration} 日</div>
+                                    <div className="text-tiny text-slate-400 font-medium mt-0.5">{duration} 日</div>
                                 </div>
                             </div>
                             
@@ -247,7 +247,7 @@ const PastEventsView: React.FC<PastEventsViewProps> = ({ onSelectEvent }) => {
                         {/* 底部：團體置左，四星置右 */}
                         <div className="mt-auto pt-3 border-t border-slate-200 dark:border-slate-700/50 flex items-center justify-between gap-2">
                             {/* 團體標籤 (置左) */}
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${unitInfo?.style || "bg-slate-500 text-white"} flex items-center gap-1 flex-shrink-0`}>
+                            <span className={`text-tiny font-bold px-2 py-0.5 rounded-full ${unitInfo?.style || "bg-slate-500 text-white"} flex items-center gap-1 flex-shrink-0`}>
                                 {details.unit !== '99' && getAssetUrl(details.unit, 'unit') && <img {...LAZY_IMG} src={getAssetUrl(details.unit, 'unit')} alt={unitLabel} className="w-3 h-3 object-contain" />}
                                 {unitLabel}
                             </span>

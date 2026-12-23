@@ -31,7 +31,7 @@ const MobileHeader: React.FC<MobileHeaderProps> = ({ theme, toggleTheme, setCurr
                             {/* Music note decorations */}
                             <span className="text-cyan-500 dark:text-cyan-400 text-xs leading-none select-none">♪</span>
                         </div>
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium leading-snug truncate max-w-[220px]">
+                        <span className="text-tiny text-slate-400 dark:text-slate-500 font-medium leading-snug truncate max-w-[220px]">
                             {UI_TEXT.home.description}
                         </span>
                     </div>

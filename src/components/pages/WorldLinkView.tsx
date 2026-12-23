@@ -50,7 +50,7 @@ const HorizontalBarChart: React.FC<{
     const imgSz  = isMobile ? 'w-5 h-5' : 'w-8 h-8';
     const gap    = isMobile ? 'gap-1' : 'gap-2';
     const pr     = isMobile ? 'pr-8'  : 'pr-12';
-    const valSz  = isMobile ? 'text-[9px]' : 'text-xs';
+    const valSz  = isMobile ? 'text-mini' : 'text-xs';
     return (
         <div className={`flex flex-col ${gap} ${pr}`}>
             {sortedData.map((char) => {
@@ -106,12 +106,12 @@ const GlobalScoreChart: React.FC<{
     const imgSz  = isMobile ? 'w-5 h-5' : 'w-8 h-8';
     const gap    = isMobile ? 'gap-1' : 'gap-3';
     const pr     = isMobile ? 'pr-8'  : 'pr-12';
-    const valSz  = isMobile ? 'text-[8px]' : 'text-[10px]';
+    const valSz  = isMobile ? 'text-micro' : 'text-tiny';
     return (
         <div className={`flex flex-col ${gap} ${pr}`}>
             <div className="flex flex-wrap justify-end items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-300 mb-1 px-2">
-                <div className="flex items-center gap-1"><div className="w-6 h-3 bg-slate-300/50 dark:bg-slate-500/30 border border-slate-400 dark:border-slate-500 rounded-sm"></div><span className={isMobile ? 'text-[10px]' : ''}>{globalBase} Range</span></div>
-                {scatterRanks.map(rank => (<div key={rank} className="flex items-center gap-0.5" title={`Rank ${rank}`}><RankShape rank={rank} color="#71717a" /><span className={`font-mono ${isMobile ? 'text-[9px]' : ''}`}>T{rank}</span></div>))}
+                <div className="flex items-center gap-1"><div className="w-6 h-3 bg-slate-300/50 dark:bg-slate-500/30 border border-slate-400 dark:border-slate-500 rounded-sm"></div><span className={isMobile ? 'text-tiny' : ''}>{globalBase} Range</span></div>
+                {scatterRanks.map(rank => (<div key={rank} className="flex items-center gap-0.5" title={`Rank ${rank}`}><RankShape rank={rank} color="#71717a" /><span className={`font-mono ${isMobile ? 'text-mini' : ''}`}>T{rank}</span></div>))}
             </div>
             {sortedData.map((char) => {
                 const val = getBaseValue(char);
@@ -229,7 +229,7 @@ const WorldLinkView: React.FC = () => {
     const renderRow = (stat: AggregatedCharStat, idx: number, value: number) => (
         <tr key={`${stat.eventId}-${stat.charId}`} className="border-b border-slate-100 dark:border-slate-700/50 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
             <td className={`px-3 py-2 font-bold ${idx < 3 ? 'text-yellow-500 dark:text-yellow-400' : 'text-slate-400 dark:text-slate-500'}`}>{idx + 1}</td>
-            <td className="px-3 py-2"><div className="flex items-center gap-2"><div className="w-2 h-8 rounded-sm flex-shrink-0" style={{ backgroundColor: stat.color }}></div><div className="min-w-0"><div className="ink font-bold truncate" title={stat.charName} style={{ color: stat.color }}>{stat.charName}</div><div className="text-[10px] text-slate-500 font-mono flex items-center gap-1"><span>Event #{stat.eventId}</span><span className="bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1 rounded text-[9px] font-bold">Ch.{stat.chapterOrder}</span></div></div></div></td>
+            <td className="px-3 py-2"><div className="flex items-center gap-2"><div className="w-2 h-8 rounded-sm flex-shrink-0" style={{ backgroundColor: stat.color }}></div><div className="min-w-0"><div className="ink font-bold truncate" title={stat.charName} style={{ color: stat.color }}>{stat.charName}</div><div className="text-tiny text-slate-500 font-mono flex items-center gap-1"><span>Event #{stat.eventId}</span><span className="bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1 rounded text-mini font-bold">Ch.{stat.chapterOrder}</span></div></div></div></td>
             <td className="px-3 py-2 text-right font-mono text-slate-700 dark:text-white font-medium">{value.toLocaleString()}</td>
         </tr>
     );
@@ -258,7 +258,7 @@ const WorldLinkView: React.FC = () => {
                         />
                         
                         <div className="flex flex-col w-full sm:w-auto">
-                            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1 ml-1">分數模式</span>
+                            <span className="text-tiny font-bold text-slate-500 dark:text-slate-400 mb-1 ml-1">分數模式</span>
                             <SegmentedSwitch
                                 label="分數模式"
                                 size="lg"

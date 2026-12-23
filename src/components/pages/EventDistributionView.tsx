@@ -245,7 +245,7 @@ const EventDistributionView: React.FC = () => {
                     <p className="text-slate-500 dark:text-slate-400 text-sm font-bold">{UI_TEXT.eventDistribution.description}</p>
                 </div>
                 <div className="flex flex-col items-start md:items-end">
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{UI_TEXT.eventDistribution.filterType}</span>
+                    <span className="text-tiny font-black text-slate-400 uppercase tracking-widest mb-1">{UI_TEXT.eventDistribution.filterType}</span>
                     <div className="flex gap-1.5">
                         {[{ id: 'all', label: UI_TEXT.eventDistribution.types.all }, { id: 'unit_event', label: UI_TEXT.eventDistribution.types.unit }, { id: 'mixed_event', label: UI_TEXT.eventDistribution.types.mixed }, { id: 'world_link', label: UI_TEXT.eventDistribution.types.wl }].map(t => (
                             <button key={t.id} onClick={() => setFilter(p => ({ ...p, storyType: t.id as StoryType }))} className={`px-4 py-1.5 rounded-full text-[11px] font-black border transition-all ${filter.storyType === t.id ? 'bg-cyan-700 text-white dark:bg-cyan-500 border-transparent shadow-lg scale-105' : 'bg-transparent text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-slate-400'}`}>{t.label}</button>
@@ -296,9 +296,9 @@ const EventDistributionView: React.FC = () => {
 
             <div className="flex flex-col gap-1 mb-2 select-none">
                 <div className="flex flex-wrap items-center gap-2 justify-end px-1 mb-2">
-                    <span className="text-[10px] font-black text-slate-400 mr-1 uppercase">{UI_TEXT.eventDistribution.labels.jumpTo}</span>
+                    <span className="text-tiny font-black text-slate-400 mr-1 uppercase">{UI_TEXT.eventDistribution.labels.jumpTo}</span>
                     {availableYears.map(year => (
-                        <button key={year} onClick={() => jumpToYear(year)} className="px-3 py-1 bg-slate-200 dark:bg-slate-700 hover:bg-cyan-700 hover:text-white dark:hover:bg-cyan-500 text-slate-700 dark:text-white text-[10px] font-black rounded-lg transition-all shadow-sm">{year}</button>
+                        <button key={year} onClick={() => jumpToYear(year)} className="px-3 py-1 bg-slate-200 dark:bg-slate-700 hover:bg-cyan-700 hover:text-white dark:hover:bg-cyan-500 text-slate-700 dark:text-white text-tiny font-black rounded-lg transition-all shadow-sm">{year}</button>
                     ))}
                 </div>
 
@@ -306,10 +306,10 @@ const EventDistributionView: React.FC = () => {
                     <div className="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl overflow-hidden flex flex-col" onWheel={handleWheel}>
                         <div className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
                             <div className="grid grid-cols-[50px_1fr] sm:grid-cols-[90px_1fr] gap-0 py-2">
-                                <div className="text-[10px] font-black text-slate-900 dark:text-white text-right pr-4 uppercase">{UI_TEXT.eventDistribution.labels.date}</div>
+                                <div className="text-tiny font-black text-slate-900 dark:text-white text-right pr-4 uppercase">{UI_TEXT.eventDistribution.labels.date}</div>
                                 <div className="relative h-4 flex items-center">
                                     {Array.from({ length: 31 }, (_, i) => i + 1).map(day => (
-                                        <div key={day} className="absolute text-[10px] text-center text-slate-900 dark:text-white font-mono font-black -translate-x-1/2" style={{ left: `${((day - 0.5) / 31) * 100}%` }}>
+                                        <div key={day} className="absolute text-tiny text-center text-slate-900 dark:text-white font-mono font-black -translate-x-1/2" style={{ left: `${((day - 0.5) / 31) * 100}%` }}>
                                             {day % 5 === 0 || day === 1 || day === 31 ? String(day).padStart(2, '0') : ''}
                                         </div>
                                     ))}
@@ -374,9 +374,9 @@ const EventDistributionView: React.FC = () => {
                                                                     <div className="flex flex-col gap-1 mt-1">
                                                                         <div className="flex items-center gap-2">
                                                                             <div className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: seg.event.unitColor }}></div>
-                                                                            <span className="text-[10px] text-slate-600 dark:text-slate-400">{seg.event.unitName} • {seg.event.bannerCharName}</span>
+                                                                            <span className="text-tiny text-slate-600 dark:text-slate-400">{seg.event.unitName} • {seg.event.bannerCharName}</span>
                                                                         </div>
-                                                                        <span className="text-[10px] font-mono text-cyan-700 dark:text-cyan-500/80 bg-slate-100 dark:bg-slate-800/50 px-2 py-1 rounded border border-slate-200 dark:border-slate-700/50">
+                                                                        <span className="text-tiny font-mono text-cyan-700 dark:text-cyan-500/80 bg-slate-100 dark:bg-slate-800/50 px-2 py-1 rounded border border-slate-200 dark:border-slate-700/50">
                                                                             {seg.event.startDate.toLocaleDateString(undefined, {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'})} - {seg.event.endDate.toLocaleDateString(undefined, {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'})}
                                                                         </span>
                                                                     </div>
@@ -401,9 +401,9 @@ const EventDistributionView: React.FC = () => {
                                                                     <div className="flex flex-col gap-1 mt-1">
                                                                         <div className="flex items-center gap-2">
                                                                             <div className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: seg.event.unitColor }}></div>
-                                                                            <span className="text-[10px] text-slate-600 dark:text-slate-400">{seg.event.unitName} • {seg.event.bannerCharName}</span>
+                                                                            <span className="text-tiny text-slate-600 dark:text-slate-400">{seg.event.unitName} • {seg.event.bannerCharName}</span>
                                                                         </div>
-                                                                        <span className="text-[10px] font-mono text-cyan-700 dark:text-cyan-500/80 bg-slate-100 dark:bg-slate-800/50 px-2 py-1 rounded border border-slate-200 dark:border-slate-700/50">
+                                                                        <span className="text-tiny font-mono text-cyan-700 dark:text-cyan-500/80 bg-slate-100 dark:bg-slate-800/50 px-2 py-1 rounded border border-slate-200 dark:border-slate-700/50">
                                                                             {seg.event.startDate.toLocaleDateString(undefined, {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'})} - {seg.event.endDate.toLocaleDateString(undefined, {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'})}
                                                                         </span>
                                                                     </div>
@@ -438,15 +438,15 @@ const EventDistributionView: React.FC = () => {
                         </div>
                         <div className="flex gap-10 text-sm">
                             <div className="flex flex-col items-center">
-                                <span className="text-[10px] text-cyan-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.unit}</span>
+                                <span className="text-tiny text-cyan-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.unit}</span>
                                 <span className="font-mono font-black text-3xl text-slate-900 dark:text-white">{stats.unitCount}</span>
                             </div>
                             <div className="flex flex-col items-center">
-                                <span className="text-[10px] text-pink-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.mixed}</span>
+                                <span className="text-tiny text-pink-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.mixed}</span>
                                 <span className="font-mono font-black text-3xl text-slate-900 dark:text-white">{stats.mixedCount}</span>
                             </div>
                             <div className="flex flex-col items-center">
-                                <span className="text-[10px] text-emerald-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.wl}</span>
+                                <span className="text-tiny text-emerald-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.wl}</span>
                                 <span className="font-mono font-black text-3xl text-slate-900 dark:text-white">{stats.wlCount}</span>
                             </div>
                         </div>
@@ -485,28 +485,28 @@ const EventDistributionView: React.FC = () => {
                         </div>
                         <div className="flex-1 flex flex-col sm:flex-row gap-8 sm:gap-6 items-center w-full px-4">
                             <div className="flex gap-8 text-sm">
-                                <div className="flex flex-col"><span className="text-[10px] text-slate-400 font-black uppercase mb-1">{UI_TEXT.eventDistribution.labels.total}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.totalCount}</span></div>
+                                <div className="flex flex-col"><span className="text-tiny text-slate-400 font-black uppercase mb-1">{UI_TEXT.eventDistribution.labels.total}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.totalCount}</span></div>
                                 <div className="w-px h-12 bg-slate-200 dark:bg-slate-700"></div>
                                 {filter.type === 'unit' ? (
-                                    <><div className="flex flex-col"><span className="text-[10px] text-cyan-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.unit}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.unitCount}</span></div>{stats.mixedCount > 0 && <div className="flex flex-col"><span className="text-[10px] text-pink-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.mixed}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.mixedCount}</span></div>}<div className="flex flex-col"><span className="text-[10px] text-emerald-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.wl}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.wlCount}</span></div></>
+                                    <><div className="flex flex-col"><span className="text-tiny text-cyan-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.unit}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.unitCount}</span></div>{stats.mixedCount > 0 && <div className="flex flex-col"><span className="text-tiny text-pink-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.mixed}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.mixedCount}</span></div>}<div className="flex flex-col"><span className="text-tiny text-emerald-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.wl}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.wlCount}</span></div></>
                                 ) : (
-                                    <><div className="flex flex-col"><span className="text-[10px] text-cyan-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.charUnit}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.charUnitCount}</span></div><div className="flex flex-col"><span className="text-[10px] text-pink-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.charMixed}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.charMixedCount}</span></div></>
+                                    <><div className="flex flex-col"><span className="text-tiny text-cyan-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.charUnit}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.charUnitCount}</span></div><div className="flex flex-col"><span className="text-tiny text-pink-500 font-black uppercase mb-1">{UI_TEXT.eventDistribution.viewMode.charMixed}</span><span className="font-mono font-black text-3xl dark:text-white">{stats.charMixedCount}</span></div></>
                                 )}
                             </div>
                             {filter.type === 'character' && (
                                 <div className="flex-1 w-full grid grid-cols-2 gap-3">
                                     <div className="bg-slate-50 dark:bg-slate-900/50 rounded-2xl p-3 border border-slate-100 dark:border-slate-700 flex flex-col items-center justify-center shadow-inner">
-                                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">{UI_TEXT.eventDistribution.intervals.unit}</span>
+                                        <span className="text-mini font-black text-slate-400 uppercase tracking-widest mb-1">{UI_TEXT.eventDistribution.intervals.unit}</span>
                                         <div className="flex gap-4">
-                                            <div className="flex items-baseline gap-1"><span className="text-[9px] text-emerald-500 font-black">MIN</span><span className="font-mono font-black text-xl dark:text-white">{stats.unitMinInterval}</span><span className="text-[8px] text-slate-400">D</span></div>
-                                            <div className="flex items-baseline gap-1"><span className="text-[9px] text-rose-500 font-black">MAX</span><span className="font-mono font-black text-xl dark:text-white">{stats.unitMaxInterval}</span><span className="text-[8px] text-slate-400">D</span></div>
+                                            <div className="flex items-baseline gap-1"><span className="text-mini text-emerald-500 font-black">MIN</span><span className="font-mono font-black text-xl dark:text-white">{stats.unitMinInterval}</span><span className="text-micro text-slate-400">D</span></div>
+                                            <div className="flex items-baseline gap-1"><span className="text-mini text-rose-500 font-black">MAX</span><span className="font-mono font-black text-xl dark:text-white">{stats.unitMaxInterval}</span><span className="text-micro text-slate-400">D</span></div>
                                         </div>
                                     </div>
                                     <div className="bg-slate-50 dark:bg-slate-900/50 rounded-2xl p-3 border border-slate-100 dark:border-slate-700 flex flex-col items-center justify-center shadow-inner">
-                                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">{UI_TEXT.eventDistribution.intervals.mixed}</span>
+                                        <span className="text-mini font-black text-slate-400 uppercase tracking-widest mb-1">{UI_TEXT.eventDistribution.intervals.mixed}</span>
                                         <div className="flex gap-4">
-                                            <div className="flex items-baseline gap-1"><span className="text-[9px] text-emerald-500 font-black">MIN</span><span className="font-mono font-black text-xl dark:text-white">{stats.mixedMinInterval}</span><span className="text-[8px] text-slate-400">D</span></div>
-                                            <div className="flex items-baseline gap-1"><span className="text-[9px] text-rose-500 font-black">MAX</span><span className="font-mono font-black text-xl dark:text-white">{stats.mixedMaxInterval}</span><span className="text-[8px] text-slate-400">D</span></div>
+                                            <div className="flex items-baseline gap-1"><span className="text-mini text-emerald-500 font-black">MIN</span><span className="font-mono font-black text-xl dark:text-white">{stats.mixedMinInterval}</span><span className="text-micro text-slate-400">D</span></div>
+                                            <div className="flex items-baseline gap-1"><span className="text-mini text-rose-500 font-black">MAX</span><span className="font-mono font-black text-xl dark:text-white">{stats.mixedMaxInterval}</span><span className="text-micro text-slate-400">D</span></div>
                                         </div>
                                     </div>
                                 </div>

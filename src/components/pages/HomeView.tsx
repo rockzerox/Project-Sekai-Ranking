@@ -5,6 +5,7 @@ import { HIDDEN_VIEWS } from '../../config/navConfig';
 import { UI_TEXT } from '../../config/uiText';
 import { ViewType } from '../../types';
 import SekaiHomeView from './SekaiHomeView';
+import { HomeStyle, readHomeStyle, saveHomeStyle } from '../../utils/homeStyle';
 
 interface HomeViewProps {
     setCurrentView: (view: ViewType) => void;
@@ -26,7 +27,11 @@ interface FeatureSection {
 }
 
 const HomeView: React.FC<HomeViewProps> = ({ setCurrentView }) => {
-    const [viewStyle, setViewStyle] = useState<'sekai' | 'classic'>('sekai');
+    const [viewStyle, setStyle] = useState<HomeStyle>(readHomeStyle);
+    const setViewStyle = (style: HomeStyle) => {
+        setStyle(style);
+        saveHomeStyle(style);
+    };
 
     const sections: FeatureSection[] = [
         {
@@ -92,7 +97,7 @@ const HomeView: React.FC<HomeViewProps> = ({ setCurrentView }) => {
     }
 
     return (
-        <div className="w-full animate-fadeIn py-6 px-4 max-w-[1800px] mx-auto relative select-none">
+        <div className="w-full animate-fadeIn motion-reduce:animate-none py-6 px-4 max-w-[1800px] mx-auto relative select-none">
             {/* 右上角切回世界互動版 */}
             <div className="absolute top-2 right-4 z-40">
                 <button
@@ -107,7 +112,7 @@ const HomeView: React.FC<HomeViewProps> = ({ setCurrentView }) => {
             <div className="text-center mb-10">
                 {/* 標題列：[ICON][站名][ICON] 佈局 */}
                 <div className="flex items-center justify-center gap-4 mb-4">
-                    <div className="p-2.5 bg-cyan-500/10 rounded-full ring-2 ring-cyan-500/10 transition-transform hover:rotate-12 duration-500">
+                    <div className="p-2.5 bg-cyan-500/10 rounded-full ring-2 ring-cyan-500/10 transition-transform motion-safe:hover:rotate-12 duration-500">
                         <TrophyIcon className="w-8 h-8 text-cyan-600 dark:text-cyan-400" />
                     </div>
                     
@@ -115,7 +120,7 @@ const HomeView: React.FC<HomeViewProps> = ({ setCurrentView }) => {
                         {UI_TEXT.home.title}
                     </h1>
                     
-                    <div className="p-2.5 bg-cyan-500/10 rounded-full ring-2 ring-cyan-500/10 transition-transform hover:-rotate-12 duration-500">
+                    <div className="p-2.5 bg-cyan-500/10 rounded-full ring-2 ring-cyan-500/10 transition-transform motion-safe:hover:-rotate-12 duration-500">
                         <TrophyIcon className="w-8 h-8 text-cyan-600 dark:text-cyan-400" />
                     </div>
                 </div>
@@ -131,7 +136,7 @@ const HomeView: React.FC<HomeViewProps> = ({ setCurrentView }) => {
                         <div className="px-4 py-3 rounded-2xl border-2 font-black text-xl uppercase tracking-[0.1em] text-center shadow-lg transition-all" style={{ backgroundColor: `${section.color}15`, color: section.color, borderColor: `${section.color}50` }}><span className="ink">{section.category}</span></div>
                         <div className="space-y-3">
                             {section.features.map((feature) => (
-                                <button key={feature.id} onClick={() => setCurrentView(feature.id as ViewType)} className="w-full text-left bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 transition-all duration-300 shadow-sm flex flex-col group hover:shadow-2xl hover:-translate-y-1.5 active:scale-95 min-h-[110px]" onMouseEnter={(e) => e.currentTarget.style.borderColor = `${feature.charColor}80`} onMouseLeave={(e) => e.currentTarget.style.borderColor = ''}>
+                                <button key={feature.id} onClick={() => setCurrentView(feature.id as ViewType)} className="w-full text-left bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 transition-all duration-300 shadow-sm flex flex-col group hover:shadow-2xl motion-safe:hover:-translate-y-1.5 motion-safe:active:scale-95 min-h-[110px]" onMouseEnter={(e) => e.currentTarget.style.borderColor = `${feature.charColor}80`} onMouseLeave={(e) => e.currentTarget.style.borderColor = ''}>
                                     <div className="flex items-center gap-3 mb-2">
                                         <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800 group-hover:bg-white dark:group-hover:bg-slate-700 transition-colors flex-shrink-0" style={{ color: feature.charColor }}><span className="ink block">{feature.icon}</span></div>
                                         <h3 className="ink text-lg font-black text-slate-800 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-400 leading-tight" style={{ color: feature.charColor }}>{feature.title}</h3>

@@ -287,8 +287,8 @@ async function ingestEventRankings(ev: any) {
 
 async function recomputeStats() {
   // 委派給 statsService.ts 的新版五大維度引擎
-  const { recomputeAllPlayerStats } = await import('../../api/_lib/statsService.ts');
-  await recomputeAllPlayerStats();
+  const { recomputeAllPlayerStats } = await import('../../api/_lib/statsService');
+  await recomputeAllPlayerStats(supabase);
 }
 
 async function main() {

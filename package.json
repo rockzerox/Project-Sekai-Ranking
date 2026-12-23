@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx watch server.ts",
     "build": "npm run typecheck && vite build",
-    "typecheck": "tsc && tsc --noEmit -p api/tsconfig.json",
+    "typecheck": "tsc && tsc --noEmit -p api/tsconfig.json && tsc -p scripts/tsconfig.json",
     "preview": "vite preview",
     "lint": "eslint .",
     "backfill:rankings": "tsx scripts/maintenance/backfill-rankings.ts",

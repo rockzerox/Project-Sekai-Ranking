@@ -17,7 +17,7 @@ export const LIVE_PAGE: PageName = UI_TEXT.sidebar.items.live;
 export const PAST_PAGE: PageName = UI_TEXT.sidebar.items.past;
 
 export interface Problem {
-    check: 'content' | 'pageerror' | 'api' | 'database' | 'styles' | 'overflow' | 'navigation' | 'bundle';
+    check: 'content' | 'pageerror' | 'api' | 'database' | 'styles' | 'overflow' | 'fontsize' | 'navigation' | 'bundle';
     reason: string;
 }
 
@@ -248,6 +248,13 @@ export async function startHarness() {
             }
             if (mobile && info.scrollWidth > WIDTHS.mobile + 1) {
                 found.push({ check: 'overflow', reason: `頁面水平溢出（寬 ${info.scrollWidth}px）` });
+            }
+            if (mobile) {
+                // 手機上 iOS 點入 16px 以下的欄位會自動放大頁面
+                const small = await page.evaluate(() => Array.from(document.querySelectorAll('input, select, textarea'))
+                    .filter(el => el.checkVisibility() && parseFloat(getComputedStyle(el).fontSize) < 16)
+                    .map(el => `${el.tagName.toLowerCase()} ${getComputedStyle(el).fontSize}`));
+                if (small.length) found.push({ check: 'fontsize', reason: `表單欄位小於 16px：${small.slice(0, 3).join('、')}` });
             }
             return found;
         }

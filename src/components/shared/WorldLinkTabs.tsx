@@ -21,9 +21,9 @@ const WorldLinkTabs: React.FC<WorldLinkTabsProps> = ({
     activeChapter,
     onChapterChange
 }) => {
-    // 捲動容器會裁掉超出的可點範圍：手機上下各留 10px，再用負外距抵銷
+    // 捲動容器會裁掉超出的可點範圍：手機上下各留 11px，再用負外距抵銷
     return (
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-sm:py-[10px] max-sm:-my-[10px]">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-sm:py-[11px] max-sm:-my-[11px]">
             {/* 總榜 tab */}
             <button
                 onClick={(e) => { e.stopPropagation(); onChapterChange('all'); }}

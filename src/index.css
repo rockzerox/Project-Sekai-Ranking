@@ -69,5 +69,6 @@ html:not(.dark) .caption-backing { padding-top: 1rem; background-image: linear-g
 /* 半透明色條上有文字：改疊白色，讓文字維持不透明 */
 html:not(.dark) .tint { opacity: 1 !important; background-image: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.6)); }
 
-/* 手機上表單文字至少 16px（iOS 才不會在點入時放大頁面）。要蓋過元件上的字級 class */
-@media (max-width: 639px) { input, select, textarea { font-size: 16px !important; } }
+/* 手機上表單文字至少 16px（iOS 才不會在點入時放大頁面）。要蓋過元件上的字級 class；
+   text-xs 等 class 帶的 14px 行高會裁掉下拉選單的 p、g、y，行高一併改掉 */
+@media (max-width: 639px) { input, select, textarea { font-size: 16px !important; line-height: 1.375 !important; } }

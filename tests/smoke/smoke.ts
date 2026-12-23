@@ -10,6 +10,9 @@ import { PLAYER_PREFIX, type LiveState } from '../fixtures/live';
 // 尚未開放：導覽列不得出現，維護畫面改由網址檢查
 const HIDDEN_PAGES = ['unitAnalysis', 'characterAnalysis', 'playerStructure'] as const;
 
+// 手機現時頁首次渲染的節點數上限（只先列 20 名、詳細統計展開才渲染）
+const MAX_PHONE_LIVE_NODES = 2500;
+
 const CONCURRENCY = 4; // 每個寬度同時開的頁數
 const MIN_PAGES = 10; // 導覽列的頁面數下限，防止找不到頁面卻通過
 
@@ -149,6 +152,10 @@ async function main() {
                 if (job.name === LIVE_PAGE && job.state === 'worldLink') {
                     const sets = await opened.page.locator('main button', { hasText: /^總榜/ }).count();
                     if (sets !== 1) problems.push({ check: 'content', reason: `章節頁籤應有 1 組，實際 ${sets} 組` });
+                }
+                if (job.name === LIVE_PAGE && width === 'mobile') {
+                    const nodes = await opened.page.locator('*').count();
+                    if (nodes > MAX_PHONE_LIVE_NODES) problems.push({ check: 'content', reason: `DOM 節點 ${nodes}，上限 ${MAX_PHONE_LIVE_NODES}` });
                 }
                 if (job.name === 'home') problems.push(...await checkHomeBudget(opened, width));
                 for (const problem of problems) report(width, job, problem);

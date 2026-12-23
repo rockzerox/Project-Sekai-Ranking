@@ -268,6 +268,7 @@ const LiveEventView: React.FC = () => {
                                         rankings={chartRankings}
                                         cardsMap={cards || undefined}
                                         eventName={eventName}
+                                        isShown={view.isChartsOpen}
                                     />
                                 )}
                             </CollapsibleSection>

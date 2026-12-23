@@ -8,6 +8,8 @@ interface LeaderStickerPanelProps {
   rankings: RankEntry[];
   cardsMap?: CardsMap;
   eventName?: string;
+  /** 所在區塊是否展開；收合時停止燈光動畫 */
+  isShown?: boolean;
 }
 
 export interface HoveredPlayerInfo {
@@ -32,13 +34,45 @@ export interface LeaderStatItem {
   percentage: number;
 }
 
-const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cardsMap, eventName }) => {
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+
+/** 分頁可見且元素在畫面上才算看得到；另回報是否要求減少動態 */
+const useAnimationState = (element: Element | null) => {
+  const [onScreen, setOnScreen] = useState(false);
+  const [tabVisible, setTabVisible] = useState(() => !document.hidden);
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia(REDUCED_MOTION).matches);
+
+  useEffect(() => {
+    if (!element) return;
+    const observer = new IntersectionObserver(entries => setOnScreen(entries[entries.length - 1].isIntersecting));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element]);
+
+  useEffect(() => {
+    const query = window.matchMedia(REDUCED_MOTION);
+    const onVisibility = () => setTabVisible(!document.hidden);
+    const onMotion = () => setReducedMotion(query.matches);
+    document.addEventListener('visibilitychange', onVisibility);
+    query.addEventListener('change', onMotion);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      query.removeEventListener('change', onMotion);
+    };
+  }, []);
+
+  return { isVisible: onScreen && tabVisible, reducedMotion };
+};
+
+const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cardsMap, eventName, isShown = true }) => {
   const [hoveredCharId, setHoveredCharId] = useState<string | null>(null);
   const [hoveredPlayer, setHoveredPlayer] = useState<HoveredPlayerInfo | null>(null);
   const [currentBeat, setCurrentBeat] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
   const isMobile = useMobile(1024);
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+  const { isVisible, reducedMotion } = useAnimationState(panel);
 
   // 1. 取得 Top 100 資料並進行隊長統計（綁定真實玩家）
   const { top5Stats, activeCharStats, flatList, totalPlayers } = useMemo(() => {
@@ -139,13 +173,16 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
     setCurrentBeat(0);
   }, [activeCharStats]);
 
+  // 減少動態時固定在全亮拍（靜止畫面）
+  const beat = reducedMotion ? activeCharStats.length : currentBeat;
+
   // 全亮拍判定
-  const isFullLightBeat = currentBeat >= activeCharStats.length;
-  const currentActiveChar = (!isFullLightBeat && activeCharStats[currentBeat]) ? activeCharStats[currentBeat] : null;
+  const isFullLightBeat = beat >= activeCharStats.length;
+  const currentActiveChar = (!isFullLightBeat && activeCharStats[beat]) ? activeCharStats[beat] : null;
 
   // 燈光秀定時器（僅在手機模式下執行）
   useEffect(() => {
-    if (!isMobile || isPaused || activeCharStats.length === 0) return;
+    if (!isMobile || isPaused || !isShown || !isVisible || reducedMotion || activeCharStats.length === 0) return;
     const isFullLight = currentBeat >= activeCharStats.length;
     const duration = isFullLight ? 2000 : 1000;
 
@@ -154,7 +191,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
     }, duration);
 
     return () => clearTimeout(timer);
-  }, [isMobile, currentBeat, isPaused, activeCharStats.length]);
+  }, [isMobile, currentBeat, isPaused, isShown, isVisible, reducedMotion, activeCharStats.length]);
 
   // 手機點擊暫停／繼續切換
   const handleContainerClick = () => {
@@ -164,7 +201,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
   };
 
   // 手機右側 5 格分頁與鏡像佔位資料切片
-  const currentPageIndex = isFullLightBeat ? 0 : Math.floor(currentBeat / 5);
+  const currentPageIndex = isFullLightBeat ? 0 : Math.floor(beat / 5);
   const pageItems = useMemo(() => {
     const start = currentPageIndex * 5;
     const items: (LeaderStatItem | null)[] = activeCharStats.slice(start, start + 5);
@@ -215,6 +252,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
 
   return (
     <div 
+      ref={setPanel}
       className="on-dark text-slate-200 flex flex-col p-2 lg:p-4 bg-slate-900 dark:bg-slate-950/20 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-inner"
       onClick={handleContainerClick}
     >
@@ -439,7 +477,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
               }
 
               const entryRankIndex = currentPageIndex * 5 + slotIndex;
-              const isItemHighlighted = isFullLightBeat || entryRankIndex === currentBeat;
+              const isItemHighlighted = isFullLightBeat || entryRankIndex === beat;
               const avatar = item.charId !== 'unknown' ? getAssetUrl(item.charId, 'character') : undefined;
 
               return (

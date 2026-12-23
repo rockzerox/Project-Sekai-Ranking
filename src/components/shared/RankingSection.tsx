@@ -49,6 +49,15 @@ const RankingSection: React.FC<RankingSectionProps> = ({ view, scoreOnly, ...lis
                 hideStats={scoreOnly}
                 eventDuration={view.eventDuration}
             />
+            {isMobile && !isHighlights && view.phoneListTotal > ITEMS_PER_PAGE && (
+                <button
+                    type="button"
+                    onClick={view.toggleShowAll}
+                    className="mt-4 w-full min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm font-bold text-cyan-700 dark:text-cyan-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                >
+                    {view.showAllOnPhone ? `收合為前 ${ITEMS_PER_PAGE} 名` : `顯示全部 ${view.phoneListTotal} 名`}
+                </button>
+            )}
         </CollapsibleSection>
     );
 };

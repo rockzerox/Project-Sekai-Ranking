@@ -183,6 +183,8 @@ const DetailStatCard: React.FC<{ title: string, stat: { count: number, score: nu
 
 const RankingItem: React.FC<RankingItemProps> = ({ entry, sortOption, hideStats = false, aggregateAt, eventDuration, cardsMap, isLiveEvent, scoreTime, dataTime }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  // 詳細統計第一次展開才渲染（省下大量節點），之後保留，收合動畫照常
+  const [hasOpened, setHasOpened] = useState(false);
   const { rank, user, stats } = entry;
   const styles = getRankStyles(rank);
 
@@ -190,13 +192,15 @@ const RankingItem: React.FC<RankingItemProps> = ({ entry, sortOption, hideStats 
   const isClickable = !hideStats;
 
   const handleToggle = () => {
-      if (isClickable) setIsExpanded(!isExpanded);
+      if (!isClickable) return;
+      setIsExpanded(!isExpanded);
+      setHasOpened(true);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
       if (isClickable && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
-          setIsExpanded(!isExpanded);
+          handleToggle();
       }
   };
 
@@ -319,7 +323,7 @@ const RankingItem: React.FC<RankingItemProps> = ({ entry, sortOption, hideStats 
       {isClickable && (
           <div id={`details-${user.id}`} className={`collapsible-content ${isExpanded ? 'open' : ''}`}>
             <div className="p-3 sm:p-4 pt-2 border-t border-slate-200 dark:border-slate-700/50 bg-slate-50 dark:bg-black/20">
-              {!hideStats && (
+              {!hideStats && hasOpened && (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
                     <DetailStatCard title="過去 1 小時" stat={stats.last1h} />
                     <DetailStatCard title="過去 3 小時" stat={stats.last3h} />

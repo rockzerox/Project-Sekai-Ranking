@@ -11,7 +11,7 @@ import { liveResponses, profileResponse, type LiveState } from '../fixtures/live
 export const WIDTHS = { desktop: 1280, mobile: 375 } as const;
 export type Width = keyof typeof WIDTHS;
 
-/** 'home'、'pastDetail'，或導覽列上的頁面名稱 */
+/** 'home'、'pastDetail'、導覽列上的頁面名稱，或 '#/…' 網址（不在導覽列的頁面） */
 export type PageName = string;
 export const LIVE_PAGE: PageName = UI_TEXT.sidebar.items.live;
 export const PAST_PAGE: PageName = UI_TEXT.sidebar.items.past;
@@ -336,9 +336,9 @@ export async function startHarness() {
         const opened = await newPage(width, state);
         const { page, settle, problems } = opened;
         try {
-            await page.goto(server.baseURL);
+            await page.goto(name.startsWith('#') ? `${server.baseURL}/${name}` : server.baseURL);
             await settle();
-            if (name !== 'home') {
+            if (name !== 'home' && !name.startsWith('#')) {
                 const target = name === 'pastDetail' ? PAST_PAGE : name;
                 await goTo(opened, width, target);
             }

@@ -16,7 +16,10 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-export const NAV_GROUPS: NavGroup[] = [
+// 尚未開放的頁面：不列在任何導覽與首頁，網址仍可開到維護畫面。要重新開放就從這裡移除
+export const HIDDEN_VIEWS: ReadonlySet<ViewType> = new Set<ViewType>(['unitAnalysis', 'characterAnalysis', 'playerStructure']);
+
+const ALL_NAV_GROUPS: NavGroup[] = [
   {
     category: UI_TEXT.sidebar.categories.ranking,
     color: "#4455DD",
@@ -64,3 +67,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ]
   }
 ];
+
+export const NAV_GROUPS: NavGroup[] = ALL_NAV_GROUPS
+  .map(group => ({ ...group, items: group.items.filter(item => !HIDDEN_VIEWS.has(item.id)) }))
+  .filter(group => group.items.length > 0);

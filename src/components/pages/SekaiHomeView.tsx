@@ -70,6 +70,8 @@ const SekaiHomeView: React.FC<SekaiHomeViewProps> = ({
 
     // 5 個大世界球的類別定義與其對應的配色
     const activeSection = sections[activeIndex];
+    // 兩側按鈕：三個功能時左二右一，只有兩個時左右各一
+    const leftCount = activeSection.features.length > 2 ? 2 : 1;
 
     // 3D 橢圓軌道參數
     const A = 680; // 橫向半徑 (X 軸) - 大幅拉寬以填滿左右空白，對齊 1080p+ 寬屏
@@ -256,7 +258,7 @@ const SekaiHomeView: React.FC<SekaiHomeViewProps> = ({
                         
                         {/* 修改為垂直排列 flex-col gap-4，右邊距縮小為 mr-2 */}
                         <div className="flex flex-col gap-4 relative z-10 mr-2 items-end justify-center h-full">
-                            {activeSection.features.slice(0, 2).map((feat) => {
+                            {activeSection.features.slice(0, leftCount).map((feat) => {
                                 const isHovered = hoveredFeature === feat.id;
                                 return (
                                     <div 
@@ -333,7 +335,7 @@ const SekaiHomeView: React.FC<SekaiHomeViewProps> = ({
 
                         {/* 修改為垂直排列 flex-col gap-4，左邊距縮小為 ml-2 */}
                         <div className="flex flex-col gap-4 relative z-10 ml-2 items-start justify-center h-full">
-                            {activeSection.features.slice(2, 3).map((feat) => {
+                            {activeSection.features.slice(leftCount, 3).map((feat) => {
                                 const isHovered = hoveredFeature === feat.id;
                                 return (
                                     <div 

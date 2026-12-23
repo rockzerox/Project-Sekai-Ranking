@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import TrophyIcon from '../../components/icons/TrophyIcon';
 import { CHARACTERS } from '../../config/constants';
+import { HIDDEN_VIEWS } from '../../config/navConfig';
 import { UI_TEXT } from '../../config/uiText';
 import { ViewType } from '../../types';
 import SekaiHomeView from './SekaiHomeView';
@@ -76,11 +77,15 @@ const HomeView: React.FC<HomeViewProps> = ({ setCurrentView }) => {
         }
     ];
 
+    const visibleSections = sections
+        .map(section => ({ ...section, features: section.features.filter(f => !HIDDEN_VIEWS.has(f.id as ViewType)) }))
+        .filter(section => section.features.length > 0);
+
     if (viewStyle === 'sekai') {
         return (
             <SekaiHomeView
                 setCurrentView={setCurrentView}
-                sections={sections}
+                sections={visibleSections}
                 setViewStyle={setViewStyle}
             />
         );
@@ -121,7 +126,7 @@ const HomeView: React.FC<HomeViewProps> = ({ setCurrentView }) => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-6 xl:gap-8">
-                {sections.map((section, sIdx) => (
+                {visibleSections.map((section, sIdx) => (
                     <div key={sIdx} className="space-y-5">
                         <div className="px-4 py-3 rounded-2xl border-2 font-black text-xl uppercase tracking-[0.1em] text-center shadow-lg transition-all" style={{ backgroundColor: `${section.color}15`, color: section.color, borderColor: `${section.color}50` }}><span className="ink">{section.category}</span></div>
                         <div className="space-y-3">

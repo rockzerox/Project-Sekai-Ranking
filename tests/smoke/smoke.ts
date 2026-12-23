@@ -7,6 +7,9 @@ import { LIVE_PAGE, startHarness, WIDTHS, type OpenedPage, type PageName, type P
 import { KNOWN_ISSUES } from './known-issues';
 import { PLAYER_PREFIX, type LiveState } from '../fixtures/live';
 
+// 尚未開放：導覽列不得出現，維護畫面改由網址檢查
+const HIDDEN_PAGES = ['unitAnalysis', 'characterAnalysis', 'playerStructure'] as const;
+
 const CONCURRENCY = 4; // 每個寬度同時開的頁數
 const MIN_PAGES = 10; // 導覽列的頁面數下限，防止找不到頁面卻通過
 
@@ -164,6 +167,10 @@ async function main() {
             if (pages.length < MIN_PAGES) {
                 failures.push(`[${width}] navigation: 導覽列只找到 ${pages.length} 頁（至少要 ${MIN_PAGES}）`);
             }
+            for (const view of HIDDEN_PAGES) {
+                const label = UI_TEXT.sidebar.items[view];
+                if (pages.includes(label)) failures.push(`[${width}] navigation: 導覽列不該有「${label}」`);
+            }
             if (!pages.includes(LIVE_PAGE)) failures.push(`[${width}] navigation: 導覽列找不到「${LIVE_PAGE}」`);
 
             const jobs: Job[] = [
@@ -172,6 +179,7 @@ async function main() {
                 { name: RANK_PAGE, state: 'worldLink', reject: 'NOW' },
                 ...Object.entries(LIVE_STATES).map(([state, expect]) => ({ name: LIVE_PAGE, state: state as LiveState, expect })),
                 { name: 'pastDetail', state: 'normal' },
+                { name: `#/${HIDDEN_PAGES[0]}`, state: 'normal', expect: UI_TEXT.maintenance.title },
             ];
             const queue = [...jobs];
             await Promise.all(Array.from({ length: CONCURRENCY }, async () => {

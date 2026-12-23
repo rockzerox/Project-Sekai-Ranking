@@ -4,6 +4,8 @@ html { color-scheme: light; }
 html.dark { color-scheme: dark; }
 /* 角色色、團體色的文字：淺色底上壓暗才看得清楚 */
 html:not(.dark) .ink { filter: brightness(0.45); }
+/* 深色提示框上的角色名：偏暗的角色色（藍、紫紅）混一點白。不支援 color-mix 的瀏覽器沿用原色 */
+html.dark .ink-tip { color: color-mix(in srgb, var(--tip) 75%, white) !important; }
 /* 角色色底配白字：淺色下把底色壓暗 */
 html:not(.dark) .shade { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)); }
 body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }

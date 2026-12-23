@@ -33,6 +33,11 @@ interface AggregatedCharStat {
 
 type MetricType = 'top1' | 'top10' | 'top100' | number; 
 
+/** 提示框裡的角色名：深色下把角色色調亮（index.css 的 .ink-tip），淺色下由 .ink 壓暗 */
+const NameTip: React.FC<{ name: string; color: string }> = ({ name, color }) => (
+    <span className="ink ink-tip text-xs font-bold" style={{ color, '--tip': color } as React.CSSProperties}>{name}</span>
+);
+
 const HorizontalBarChart: React.FC<{
     data: AggregatedCharStat[];
     dataKey: MetricType;
@@ -60,7 +65,7 @@ const HorizontalBarChart: React.FC<{
                 const charImg = getAssetUrl(char.charId, 'character');
                 return (
                     <Tip as="div" key={`${char.eventId}-${char.charId}`} className="flex items-center text-xs sm:text-sm relative" alignStart
-                        content={<span className="ink text-xs font-bold" style={{ color: char.color }}>{char.charName}</span>}>
+                        content={<NameTip name={char.charName} color={char.color} />}>
                         <div className="ink hidden sm:block w-24 flex-shrink-0 text-right pr-3 truncate font-bold" style={{ color: char.color }}>{char.charName}</div>
                         <div className={`flex-1 ${barH} bg-slate-200 dark:bg-slate-700/50 rounded-r relative flex items-center overflow-visible`}>
                             <div className={`tint h-full rounded-r transition-all duration-500 ease-out flex items-center justify-end px-1`} style={{ width: `${percentage}%`, backgroundColor: char.color, opacity: 0.85 }}></div>
@@ -120,7 +125,7 @@ const GlobalScoreChart: React.FC<{
                 const charImg = getAssetUrl(char.charId, 'character');
                 return (
                     <Tip as="div" key={`${char.eventId}-${char.charId}`} className="flex items-center text-xs sm:text-sm relative" alignStart
-                        content={<span className="ink text-xs font-bold" style={{ color: char.color }}>{char.charName}</span>}>
+                        content={<NameTip name={char.charName} color={char.color} />}>
                         <div className="ink hidden sm:block w-24 flex-shrink-0 text-right pr-3 truncate font-bold" style={{ color: char.color }}>{char.charName}</div>
                         <div className={`flex-1 ${barH} bg-slate-100 dark:bg-slate-800/30 rounded-r relative border-l border-slate-300 dark:border-slate-700 overflow-visible`}>
                             <div className="tint absolute top-0 left-0 h-full rounded-r transition-all duration-500 ease-out flex items-center justify-end px-1" style={{ width: `${barWidth}%`, backgroundColor: char.color, opacity: 0.4 }}>

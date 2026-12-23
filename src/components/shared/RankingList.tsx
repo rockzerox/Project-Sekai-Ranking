@@ -25,13 +25,17 @@ const RankingList: React.FC<RankingListProps> = ({ rankings, sortOption, hideSta
     );
   }
 
+  // key 跟著玩家走，展開中的列在重新整理或換排序後仍是同一人。
+  // 現時榜單沒有 userId，用名片上的玩家 ID；缺值或重複時才併用名次（只當 key，不顯示也不寫進 DOM）
+  const usedKeys = new Set<string>();
+
   return (
     <div className="space-y-3">
       {rankings.map((entry, index) => {
-        // More robust key generation
-        const uniqueKey = entry.user.id && entry.user.id !== 'undefined' 
-            ? entry.user.id 
-            : `rank-${entry.rank}-${index}`;
+        const playerId = entry.user.id || entry.last_player_info?.profile?.id;
+        let uniqueKey = playerId ? `player-${playerId}` : `rank-${entry.rank}-${index}`;
+        if (usedKeys.has(uniqueKey)) uniqueKey = `${uniqueKey}-${index}`;
+        usedKeys.add(uniqueKey);
 
         return (
             <RankingItem 

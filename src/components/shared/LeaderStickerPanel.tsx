@@ -34,13 +34,10 @@ export interface LeaderStatItem {
   percentage: number;
 }
 
-const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
-
-/** 分頁可見且元素在畫面上才算看得到；另回報是否要求減少動態 */
-const useAnimationState = (element: Element | null) => {
+/** 分頁可見且元素在畫面上才算看得到 */
+const useIsVisible = (element: Element | null) => {
   const [onScreen, setOnScreen] = useState(false);
   const [tabVisible, setTabVisible] = useState(() => !document.hidden);
-  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia(REDUCED_MOTION).matches);
 
   useEffect(() => {
     if (!element) return;
@@ -50,18 +47,12 @@ const useAnimationState = (element: Element | null) => {
   }, [element]);
 
   useEffect(() => {
-    const query = window.matchMedia(REDUCED_MOTION);
     const onVisibility = () => setTabVisible(!document.hidden);
-    const onMotion = () => setReducedMotion(query.matches);
     document.addEventListener('visibilitychange', onVisibility);
-    query.addEventListener('change', onMotion);
-    return () => {
-      document.removeEventListener('visibilitychange', onVisibility);
-      query.removeEventListener('change', onMotion);
-    };
+    return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
 
-  return { isVisible: onScreen && tabVisible, reducedMotion };
+  return onScreen && tabVisible;
 };
 
 const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cardsMap, eventName, isShown = true }) => {
@@ -72,7 +63,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
 
   const isMobile = useMobile(1024);
   const [panel, setPanel] = useState<HTMLDivElement | null>(null);
-  const { isVisible, reducedMotion } = useAnimationState(panel);
+  const isVisible = useIsVisible(panel);
 
   // 1. 取得 Top 100 資料並進行隊長統計（綁定真實玩家）
   const { top5Stats, activeCharStats, flatList, totalPlayers } = useMemo(() => {
@@ -173,16 +164,13 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
     setCurrentBeat(0);
   }, [activeCharStats]);
 
-  // 減少動態時固定在全亮拍（靜止畫面）
-  const beat = reducedMotion ? activeCharStats.length : currentBeat;
-
   // 全亮拍判定
-  const isFullLightBeat = beat >= activeCharStats.length;
-  const currentActiveChar = (!isFullLightBeat && activeCharStats[beat]) ? activeCharStats[beat] : null;
+  const isFullLightBeat = currentBeat >= activeCharStats.length;
+  const currentActiveChar = (!isFullLightBeat && activeCharStats[currentBeat]) ? activeCharStats[currentBeat] : null;
 
   // 燈光秀定時器（僅在手機模式下執行）
   useEffect(() => {
-    if (!isMobile || isPaused || !isShown || !isVisible || reducedMotion || activeCharStats.length === 0) return;
+    if (!isMobile || isPaused || !isShown || !isVisible || activeCharStats.length === 0) return;
     const isFullLight = currentBeat >= activeCharStats.length;
     const duration = isFullLight ? 2000 : 1000;
 
@@ -191,7 +179,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
     }, duration);
 
     return () => clearTimeout(timer);
-  }, [isMobile, currentBeat, isPaused, isShown, isVisible, reducedMotion, activeCharStats.length]);
+  }, [isMobile, currentBeat, isPaused, isShown, isVisible, activeCharStats.length]);
 
   // 手機點擊暫停／繼續切換
   const handleContainerClick = () => {
@@ -201,7 +189,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
   };
 
   // 手機右側 5 格分頁與鏡像佔位資料切片
-  const currentPageIndex = isFullLightBeat ? 0 : Math.floor(beat / 5);
+  const currentPageIndex = isFullLightBeat ? 0 : Math.floor(currentBeat / 5);
   const pageItems = useMemo(() => {
     const start = currentPageIndex * 5;
     const items: (LeaderStatItem | null)[] = activeCharStats.slice(start, start + 5);
@@ -253,15 +241,15 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
   return (
     <div 
       ref={setPanel}
-      className="on-dark text-slate-200 flex flex-col p-2 lg:p-4 bg-slate-900 dark:bg-slate-950/20 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-inner"
+      className="text-slate-700 dark:text-slate-200 flex flex-col p-2 lg:p-4 bg-white dark:bg-slate-950/20 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-inner"
       onClick={handleContainerClick}
     >
       {/* 📱 1. 手機端橫跨整寬頂部資訊列 (block lg:hidden) */}
       <div className="block lg:hidden w-full mb-2 px-1 text-center font-bold text-xs truncate h-5 leading-5 select-none">
         {isFullLightBeat ? (
-          <span className="text-slate-300">{eventName || '前百人氣隊長分佈'}</span>
+          <span className="text-slate-600 dark:text-slate-300">{eventName || '前百人氣隊長分佈'}</span>
         ) : currentActiveChar ? (
-          <span style={{ color: currentActiveChar.color }}>
+          <span className="ink" style={{ color: currentActiveChar.color }}>
             {currentActiveChar.name}　{currentActiveChar.count} 人
           </span>
         ) : null}
@@ -274,9 +262,9 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
         <div className="flex-1 flex flex-col justify-center max-w-[220px] lg:max-w-none select-none">
           
           {/* 💻 桌機專屬資訊橫列 (28~32px，與貼紙牆等寬對齊) */}
-          <div className="hidden lg:flex items-center h-8 mb-1.5 px-3 rounded-lg bg-slate-950/40 border border-slate-800/80 text-xs font-medium text-slate-300">
+          <div className="hidden lg:flex items-center h-8 mb-1.5 px-3 rounded-lg bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-300">
             {hoveredPlayer ? (
-              <span className="font-bold text-white tracking-wide">
+              <span className="font-bold text-slate-900 dark:text-white tracking-wide">
                 Rank {hoveredPlayer.rank}&nbsp;&nbsp;&nbsp;&nbsp;{hoveredPlayer.playerName}
               </span>
             ) : (
@@ -285,7 +273,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
           </div>
 
           {/* 💻 桌機 5×20 貼紙牆 (移除原生 title，支援雙 hover 狀態) */}
-          <div data-sticker-wall className="hidden lg:grid w-full aspect-[4/1] grid-rows-5 grid-flow-col gap-[2px] bg-slate-950/80 p-3 rounded-xl border border-slate-800 relative shadow-2xl overflow-hidden items-center justify-items-stretch">
+          <div data-sticker-wall className="hidden lg:grid w-full aspect-[4/1] grid-rows-5 grid-flow-col gap-[2px] bg-slate-100 dark:bg-slate-950/80 p-3 rounded-xl border border-slate-300 dark:border-slate-800 relative shadow-md dark:shadow-2xl overflow-hidden items-center justify-items-stretch">
             {flatList.map((cell, k) => {
               const c = Math.floor(k / 5);
               const r = k % 5;
@@ -302,8 +290,9 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
               return (
                 <div
                   key={k}
-                  className="relative w-full h-full flex items-center justify-center transition-all duration-300"
+                  className={`relative w-full h-full flex items-center justify-center transition-all duration-300 ${charId ? 'edge' : ''}`}
                   style={{
+                    ...({ '--c': charColor } as React.CSSProperties),
                     borderColor: charId ? charColor : 'transparent',
                     borderStyle: 'solid',
                     ...((borderStyle.includes('border-t') ? { borderTopWidth: '3px' } : { borderTopWidth: '0px' })),
@@ -331,20 +320,20 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
                       {...LAZY_IMG}
                       src={avatar}
                       alt={charName}
-                      className="w-[82%] h-[82%] rounded-full object-cover border-2 border-white/80 shadow-md transition-transform duration-200 hover:scale-110"
+                      className="w-[82%] h-[82%] rounded-full object-cover border-2 border-white/80 ring-1 ring-slate-400 dark:ring-0 shadow-md transition-transform duration-200 hover:scale-110"
                       style={{
                         transform: `rotate(${rotateDeg}deg)`
                       }}
                     />
                   ) : charId ? (
                     <div 
-                      className="w-[82%] h-[82%] rounded-full bg-slate-800 border-2 border-white/80 shadow-md flex items-center justify-center text-micro text-white"
+                      className="w-[82%] h-[82%] rounded-full bg-slate-200 dark:bg-slate-800 border-2 border-white/80 ring-1 ring-slate-400 dark:ring-0 shadow-md flex items-center justify-center text-micro text-slate-700 dark:text-white"
                       style={{ transform: `rotate(${rotateDeg}deg)` }}
                     >
                       ?
                     </div>
                   ) : (
-                    <div className="w-[82%] h-[82%] rounded-full border border-dashed border-gray-200" />
+                    <div className="w-[82%] h-[82%] rounded-full border border-dashed border-slate-400 dark:border-gray-200" />
                   )}
                 </div>
               );
@@ -352,7 +341,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
           </div>
 
           {/* 📱 手機 10×10 螢光棒燈海 (純展示，無任何 touch/mouse 事件) */}
-          <div data-sticker-wall className="grid lg:hidden w-full aspect-square grid-rows-10 grid-flow-col gap-1.5 bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 relative shadow-2xl items-center justify-items-stretch">
+          <div data-sticker-wall className="grid lg:hidden w-full aspect-square grid-rows-10 grid-flow-col gap-1.5 bg-slate-100 dark:bg-slate-950/80 p-2.5 rounded-xl border border-slate-300 dark:border-slate-800 relative shadow-md dark:shadow-2xl items-center justify-items-stretch [--edge:rgba(0,0,0,0.45)] dark:[--edge:transparent]">
             {flatList.map((cell, k) => {
               const charId = cell?.charId || null;
               const charColor = cell?.color || '#475569';
@@ -365,17 +354,16 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
                 >
                   {charId ? (
                     <div
-                      className="w-[50%] h-[50%] rounded-full transition-all duration-300"
+                      className={`w-[50%] h-[50%] rounded-full transition-all duration-300 ${isHighlighted ? 'dark:brightness-[1.15]' : 'opacity-[0.35] dark:opacity-[0.15]'}`}
                       style={{
                         backgroundColor: charColor,
-                        boxShadow: isHighlighted ? `0 0 5px ${charColor}` : 'none',
-                        transform: isHighlighted ? 'scale(1.2)' : 'scale(1)',
-                        filter: isHighlighted ? 'brightness(1.15)' : 'none',
-                        opacity: isHighlighted ? 1 : 0.15
+                        // 淺色下每顆燈加一圈較深的邊，淺色系的燈才看得見
+                        boxShadow: `inset 0 0 0 1px var(--edge)${isHighlighted ? `, 0 0 5px ${charColor}` : ''}`,
+                        transform: isHighlighted ? 'scale(1.2)' : 'scale(1)'
                       }}
                     />
                   ) : (
-                    <div className="w-[35%] h-[35%] rounded-full bg-slate-900 border border-dashed border-gray-200" />
+                    <div className="w-[35%] h-[35%] rounded-full bg-slate-200 dark:bg-slate-900 border border-dashed border-slate-400 dark:border-gray-200" />
                   )}
                 </div>
               );
@@ -407,8 +395,8 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
                     key={item.charId}
                     className={`flex items-center justify-between p-2.5 rounded-xl border transition-all duration-300 ${
                       isHovered 
-                        ? 'bg-slate-800 border-slate-700 shadow-md scale-[1.02]' 
-                        : 'bg-slate-900/20 border-slate-800/80'
+                        ? 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 shadow-md scale-[1.02]' 
+                        : 'bg-white dark:bg-slate-900/20 border-slate-200 dark:border-slate-800/80'
                     }`}
                     style={{
                       opacity: isAnyHovered && !isHovered ? 0.4 : 1,
@@ -425,23 +413,23 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
                             {...LAZY_IMG}
                             src={avatar}
                             alt={item.name}
-                            className="w-9 h-9 rounded-full object-cover border border-white/30 bg-slate-800 flex-shrink-0"
+                            className="w-9 h-9 rounded-full object-cover border border-slate-300 dark:border-white/30 bg-slate-100 dark:bg-slate-800 flex-shrink-0"
                           />
                         ) : (
-                          <div className="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold border border-white/30 flex-shrink-0">
+                          <div className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs font-bold border border-slate-300 dark:border-white/30 flex-shrink-0">
                             ?
                           </div>
                         )}
                       </div>
                       <span 
-                        className="text-sm font-bold truncate"
+                        className="ink text-sm font-bold truncate"
                         style={{ color: item.color }}
                       >
                         {item.name}
                       </span>
                     </div>
                     <div className="text-right flex-shrink-0 pl-1">
-                      <span className="text-xs font-mono font-bold text-slate-200 block leading-tight">
+                      <span className="text-xs font-mono font-bold text-slate-700 dark:text-slate-200 block leading-tight">
                         {item.count} 人
                       </span>
                       <span className="block text-tiny font-mono text-slate-400 leading-tight">
@@ -477,7 +465,7 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
               }
 
               const entryRankIndex = currentPageIndex * 5 + slotIndex;
-              const isItemHighlighted = isFullLightBeat || entryRankIndex === beat;
+              const isItemHighlighted = isFullLightBeat || entryRankIndex === currentBeat;
               const avatar = item.charId !== 'unknown' ? getAssetUrl(item.charId, 'character') : undefined;
 
               return (
@@ -485,8 +473,8 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
                   key={item.charId}
                   className={`flex items-center justify-between p-1 rounded-lg border transition-all duration-300 ${
                     isItemHighlighted
-                      ? 'bg-slate-800 border-slate-700 shadow-md scale-[1.02]'
-                      : 'bg-slate-900/20 border-slate-800/65 opacity-40'
+                      ? 'bg-slate-200 dark:bg-slate-800 border-slate-400 dark:border-slate-700 shadow-md scale-[1.02]'
+                      : 'bg-white dark:bg-slate-900/20 border-slate-200 dark:border-slate-800/65 dark:opacity-40'
                   }`}
                   style={{
                     boxShadow: isItemHighlighted ? `0 0 10px ${item.color}20` : 'none'
@@ -494,23 +482,24 @@ const LeaderStickerPanel: React.FC<LeaderStickerPanelProps> = ({ rankings, cards
                 >
                   <div className="flex items-center gap-1">
                     <span className="text-tiny font-black w-4 text-center">{entryRankIndex + 1}.</span>
-                    <div className="relative flex-shrink-0">
+                    {/* 未亮的格子：深色整格壓暗；淺色只壓暗頭像，數字保持清楚 */}
+                    <div className={`relative flex-shrink-0 ${isItemHighlighted ? '' : 'opacity-40 dark:opacity-100'}`}>
                       {avatar ? (
                         <img
                           {...LAZY_IMG}
                           src={avatar}
                           alt={item.name}
-                          className="w-8 h-8 rounded-full object-cover border border-white/30 bg-slate-800 flex-shrink-0"
+                          className="w-8 h-8 rounded-full object-cover border border-slate-300 dark:border-white/30 bg-slate-100 dark:bg-slate-800 flex-shrink-0"
                         />
                       ) : (
-                        <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-tiny font-bold border border-white/30 flex-shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-tiny font-bold border border-slate-300 dark:border-white/30 flex-shrink-0">
                           ?
                         </div>
                       )}
                     </div>
                   </div>
                   <div className="text-right flex-shrink-0 pl-1">
-                    <span className="text-tiny font-mono font-bold text-slate-200 block leading-tight">
+                    <span className="text-tiny font-mono font-bold text-slate-700 dark:text-slate-200 block leading-tight">
                       {item.count}
                     </span>
                   </div>

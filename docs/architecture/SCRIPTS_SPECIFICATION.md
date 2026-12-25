@@ -42,7 +42,7 @@
 | `30 20 * * *` | 次日 04:30 |
 | `30 13 * * *` | 21:30 |
 
-也可在 GitHub Actions 頁面手動執行（`workflow_dispatch`），勾選 `force` 時帶入 `FORCE_RELOAD=true`。本機執行 `npm run cron:run`（或加 `--force`）會直接寫入 `.env` 指向的資料庫。
+也可在 GitHub Actions 頁面手動執行（`workflow_dispatch`），勾選 `force` 時帶入 `FORCE_RELOAD=true`。本機執行 `npm run cron:run`（強制重跑為 `npm run cron:run -- --force`，中間的 `--` 不可省略）會直接寫入 `.env` 指向的資料庫。
 
 GitHub 會停用 60 天沒有任何活動的公開 repo 的排程。
 

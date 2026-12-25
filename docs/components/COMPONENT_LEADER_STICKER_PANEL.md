@@ -36,7 +36,7 @@
     *   **單點聚焦時序**: 每一拍（1 秒）僅點亮當前名次的角色光點，非聚焦角色的光點變淡：深色模式為 15%、淺色模式為 35% 不透明度。淺色模式下每顆光點另加一圈較深的邊。
 *   **右側 5 格分頁輪播與結構鏡像佔位 (Ghost Carousel)**:
     *   以 5 個條目為一頁進行自動輪播（第 1 頁顯示 1~5 名，第 2 頁顯示 6~10 名），名次標籤隨頁面變更為真實名次（`6. 7. 8...`）。
-    *   輪播時僅當前聚焦名次之條目維持高亮，同頁其餘條目保持暗態（`opacity: 0.4`）。
+    *   輪播時僅當前聚焦名次之條目維持高亮，同頁其餘條目變暗：深色模式為整格 40% 不透明度；淺色模式只有頭像為 40%，名次與人數保持清楚。
     *   **結構鏡像佔位（Invisible Ghost）**: 若最後一頁未滿 5 格，佔位格完全鏡像真實條目的 DOM 盒子模型並施加 `invisible`，達到 100% 像素級等高，**徹底消除最後一頁換頁時的抽動現象**。
 *   **全亮收斂拍 (Full Light Beat)**:
     *   播完所有有出場的已知角色後，進入持續 2 秒的全亮拍。
@@ -58,7 +58,7 @@
 ## 2. 介面定義 (Props Interface)
 
 ```typescript
-export interface LeaderStickerPanelProps {
+interface LeaderStickerPanelProps {
   rankings: RankEntry[];   // 當前排行數據列表 (組件內部過濾出 Rank 1 ~ 100)
   cardsMap?: CardsMap;     // 卡片 ID 對照表，解析 player card id 到角色 characterId
   eventName?: string;      // 當期活動名稱 (由 LiveEventView 傳入，供橫列與資訊列顯示)

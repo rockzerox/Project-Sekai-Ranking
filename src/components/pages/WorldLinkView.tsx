@@ -33,6 +33,12 @@ interface AggregatedCharStat {
 
 type MetricType = 'top1' | 'top10' | 'top100' | number; 
 
+/** 圖表分數：以萬為單位取一位小數；不足 0.1 萬時顯示原數字 */
+const formatWan = (score: number) => score < 500 ? score.toLocaleString() : `${(score / 10000).toFixed(1)}萬`;
+
+/** 圖表每列最右側的分數欄：固定寬度，容得下七個半形字元加「萬」（如 16222.9萬） */
+const SCORE_CLASS = 'w-[calc(7ch+1.25em)] flex-shrink-0 text-right whitespace-nowrap font-mono tabular-nums text-xs font-bold text-slate-700 dark:text-slate-200';
+
 /** 提示框裡的角色名：深色下把角色色調亮（index.css 的 .ink-tip），淺色下由 .ink 壓暗 */
 const NameTip: React.FC<{ name: string; color: string }> = ({ name, color }) => (
     <span className="ink ink-tip text-xs font-bold" style={{ color, '--tip': color } as React.CSSProperties}>{name}</span>
@@ -55,10 +61,10 @@ const HorizontalBarChart: React.FC<{
     const barH   = isMobile ? 'h-5' : 'h-8';
     const imgSz  = isMobile ? 'w-5 h-5' : 'w-8 h-8';
     const gap    = isMobile ? 'gap-1' : 'gap-2';
-    const pr     = isMobile ? 'pr-8'  : 'pr-12';
-    const valSz  = isMobile ? 'text-mini' : 'text-xs';
+    // 長條右側留給頭像的空間
+    const mr     = isMobile ? 'mr-7'  : 'mr-11';
     return (
-        <div className={`flex flex-col ${gap} ${pr}`}>
+        <div className={`flex flex-col ${gap}`}>
             {sortedData.map((char) => {
                 const val = getValue(char);
                 const percentage = maxVal > 0 ? (val / maxVal) * 100 : 0;
@@ -67,16 +73,25 @@ const HorizontalBarChart: React.FC<{
                     <Tip as="div" key={`${char.eventId}-${char.charId}`} className="flex items-center text-xs sm:text-sm relative" alignStart
                         content={isMobile ? <NameTip name={char.charName} color={char.color} /> : undefined}>
                         <div className="ink hidden sm:block w-24 flex-shrink-0 text-right pr-3 truncate font-bold" style={{ color: char.color }}>{char.charName}</div>
-                        <div className={`flex-1 ${barH} bg-slate-200 dark:bg-slate-700/50 rounded-r relative flex items-center overflow-visible`}>
+                        <div className={`flex-1 ${mr} ${barH} rounded-r relative flex items-center overflow-visible`}>
                             <div className={`tint h-full rounded-r transition-all duration-500 ease-out flex items-center justify-end px-1`} style={{ width: `${percentage}%`, backgroundColor: char.color, opacity: 0.85 }}></div>
-                            <span className={`absolute left-1.5 text-slate-700 dark:text-white font-mono drop-shadow-md font-bold z-10 pointer-events-none ${valSz}`}>{val.toLocaleString()}</span>
                             {charImg && <img {...LAZY_IMG} src={charImg} alt="" className={`absolute ${imgSz} rounded-full border border-slate-200 dark:border-slate-600 object-cover z-20 transition-all duration-500 ease-out`} style={{ left: `${percentage}%`, marginLeft: '0.35rem' }} />}
                         </div>
+                        <div className={SCORE_CLASS}>{formatWan(val)}</div>
                     </Tip>
                 );
             })}
         </div>
     );
+};
+
+/** 圖表卡片實際呈現的底色：墊在長條與頭像下，讓後方的格線不透出來 */
+const CARD_BG = 'bg-white dark:bg-[#10182a]';
+
+/** 刻度間距：取最接近 raw 的整齊數 */
+const niceStep = (raw: number) => {
+    const magnitude = 10 ** Math.floor(Math.log10(raw));
+    return [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map(m => m * magnitude).reduce((a, b) => Math.abs(b - raw) < Math.abs(a - raw) ? b : a);
 };
 
 const RankShape: React.FC<{ rank: number; color: string }> = ({ rank, color }) => {
@@ -91,7 +106,6 @@ const RankShape: React.FC<{ rank: number; color: string }> = ({ rank, color }) =
         case 2000: return <svg viewBox="0 0 10 10" className={classes}><path d="M2.5 1 L7.5 1 L10 5 L7.5 9 L2.5 9 L0 5 Z" fill={color} stroke={stroke} strokeWidth="1" /></svg>;
         case 5000: return <svg viewBox="0 0 10 10" className={classes}><polygon points="1,1 9,1 5,9" fill={color} stroke={stroke} strokeWidth="1" /></svg>;
         case 10000: return <svg viewBox="0 0 10 10" className={classes}><path d="M2 2 L8 8 M8 2 L2 8" stroke={color} strokeWidth="2.5" /></svg>;
-        case 50000: return <svg viewBox="0 0 10 10" className={classes}><rect x="2.5" y="2.5" width="5" height="5" transform="rotate(45 5 5)" fill={color} stroke={stroke} strokeWidth="1" /></svg>;
         default: return <div className="w-2 h-2 rounded-full bg-white" />;
     }
 };
@@ -105,20 +119,50 @@ const GlobalScoreChart: React.FC<{
     const getVal = (char: AggregatedCharStat, raw: number) => displayMode === 'daily' ? Math.ceil(raw / char.duration) : raw;
     const getBaseValue = (char: AggregatedCharStat) => globalBase === 'T100' ? getVal(char, char.top100) : getVal(char, char.borders[500] || 0);
     const sortedData = [...data].sort((a, b) => getBaseValue(b) - getBaseValue(a));
-    const globalMax = Math.max(...data.map(d => getBaseValue(d))) * 1.05;
-    const scatterRanks = globalBase === 'T100' ? [200, 300, 400, 500, 1000] : [1000, 2000, 5000, 10000, 50000];
+    const highest = Math.max(...data.map(d => getBaseValue(d)));
+    const globalMax = highest * 1.05;
+    // X 軸刻度：0 起到最高分為止，約分四段
+    const step = niceStep(highest / 4);
+    const ticks = highest > 0 ? Array.from({ length: Math.floor(highest / step) + 1 }, (_, i) => i * step) : [];
+    const scatterRanks = globalBase === 'T100' ? [200, 300, 400, 500, 1000] : [1000, 2000, 5000, 10000];
     // Compact sizes for mobile
     const barH   = isMobile ? 'h-5' : 'h-8';
     const imgSz  = isMobile ? 'w-5 h-5' : 'w-8 h-8';
     const gap    = isMobile ? 'gap-1' : 'gap-3';
-    const pr     = isMobile ? 'pr-8'  : 'pr-12';
-    const valSz  = isMobile ? 'text-micro' : 'text-tiny';
+    // 長條右側留給頭像的空間
+    const mr     = isMobile ? 'mr-7'  : 'mr-11';
     return (
-        <div className={`flex flex-col ${gap} ${pr}`}>
-            <div className="flex flex-wrap justify-end items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-300 mb-1 px-2">
-                <div className="flex items-center gap-1"><div className="w-6 h-3 bg-slate-300/50 dark:bg-slate-500/30 border border-slate-400 dark:border-slate-500 rounded-sm"></div><span className={isMobile ? 'text-tiny' : ''}>{globalBase} Range</span></div>
+        <div className={`flex flex-col ${gap}`}>
+            <div className="flex flex-wrap justify-end items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-300 mb-1 pl-2">
+                <div className="flex items-center gap-1"><div className="w-6 h-3 bg-slate-300/50 dark:bg-slate-500/30 border border-slate-400 dark:border-slate-500 rounded-sm"></div><span className={isMobile ? 'text-tiny' : ''}>{globalBase}</span></div>
                 {scatterRanks.map(rank => (<div key={rank} className="flex items-center gap-0.5" title={`Rank ${rank}`}><RankShape rank={rank} color="#71717a" /><span className={`font-mono ${isMobile ? 'text-mini' : ''}`}>T{rank}</span></div>))}
             </div>
+            <div className={`relative isolate flex flex-col ${gap} ${ticks.length ? 'py-6' : ''}`}>
+            {/* 刻度與格線墊在資料後面；欄位配置和資料列相同，位置才會和分數一致 */}
+            {ticks.length > 0 && (
+                <div aria-hidden="true" className="absolute inset-0 -z-10 flex pointer-events-none">
+                    <div className="hidden sm:block w-24 flex-shrink-0"></div>
+                    <div className={`flex-1 ${mr} relative border-l border-transparent`}>
+                        {ticks.map(tick => {
+                            const label = tick === 0 ? '0' : `${tick / 10000}萬`;
+                            const text = 'absolute -translate-x-1/2 whitespace-nowrap font-mono text-tiny leading-4 text-slate-600 dark:text-slate-300';
+                            const mark = 'absolute h-1 w-px bg-slate-400 dark:bg-slate-500';
+                            // 0 的線與長條左側的零線重合
+                            const edge = tick === 0 ? '-ml-px' : '';
+                            return (
+                                <div key={tick} data-tick={tick} className="absolute inset-y-0" style={{ left: `${(tick / globalMax) * 100}%` }}>
+                                    <span className={`${text} top-0`}>{label}</span>
+                                    <div className={`${mark} ${edge} top-4`}></div>
+                                    <div className={`absolute top-5 bottom-5 w-px bg-slate-200 dark:bg-slate-700/70 ${edge}`}></div>
+                                    <div className={`${mark} ${edge} bottom-4`}></div>
+                                    <span className={`${text} bottom-0`}>{label}</span>
+                                </div>
+                            );
+                        })}
+                    </div>
+                    <div className={SCORE_CLASS}></div>
+                </div>
+            )}
             {sortedData.map((char) => {
                 const val = getBaseValue(char);
                 const barWidth = (val / globalMax) * 100;
@@ -127,10 +171,9 @@ const GlobalScoreChart: React.FC<{
                     <Tip as="div" key={`${char.eventId}-${char.charId}`} className="flex items-center text-xs sm:text-sm relative" alignStart
                         content={isMobile ? <NameTip name={char.charName} color={char.color} /> : undefined}>
                         <div className="ink hidden sm:block w-24 flex-shrink-0 text-right pr-3 truncate font-bold" style={{ color: char.color }}>{char.charName}</div>
-                        <div className={`flex-1 ${barH} bg-slate-100 dark:bg-slate-800/30 rounded-r relative border-l border-slate-300 dark:border-slate-700 overflow-visible`}>
-                            <div className="tint absolute top-0 left-0 h-full rounded-r transition-all duration-500 ease-out flex items-center justify-end px-1" style={{ width: `${barWidth}%`, backgroundColor: char.color, opacity: 0.4 }}>
-                                <div className={`${valSz} text-slate-700 dark:text-white font-mono font-bold whitespace-nowrap drop-shadow-sm pointer-events-none`}>{displayMode === 'daily' ? val.toLocaleString() : `${(val / 10000).toFixed(1)}萬`}</div>
-                            </div>
+                        <div className={`flex-1 ${mr} ${barH} rounded-r relative border-l border-slate-300 dark:border-slate-700 overflow-visible`}>
+                            <div className={`absolute top-0 left-0 h-full rounded-r transition-all duration-500 ease-out ${CARD_BG}`} style={{ width: `${barWidth}%` }}></div>
+                            <div className="tint absolute top-0 left-0 h-full rounded-r transition-all duration-500 ease-out" style={{ width: `${barWidth}%`, backgroundColor: char.color, opacity: 0.4 }}></div>
                             {scatterRanks.map(rank => {
                                 const rawScore = char.borders[rank] || 0;
                                 if (rawScore === 0) return null;
@@ -138,11 +181,13 @@ const GlobalScoreChart: React.FC<{
                                 const pos = (score / globalMax) * 100;
                                 return (<div key={rank} className="absolute top-1/2 -translate-y-1/2 transform -translate-x-1/2 z-10" style={{ left: `${pos}%` }} title={`Top ${rank}: ${score.toLocaleString()}`}><RankShape rank={rank} color={char.color} /></div>);
                             })}
-                            {charImg && <img {...LAZY_IMG} src={charImg} alt="" className={`absolute top-0 ${imgSz} rounded-full border border-slate-200 dark:border-slate-600 object-cover z-20 transition-all duration-500 ease-out`} style={{ left: `${barWidth}%`, marginLeft: '0.35rem' }} />}
+                            {charImg && <img {...LAZY_IMG} src={charImg} alt="" className={`absolute top-0 ${imgSz} ${CARD_BG} rounded-full border border-slate-200 dark:border-slate-600 object-cover z-20 transition-all duration-500 ease-out`} style={{ left: `${barWidth}%`, marginLeft: '0.35rem' }} />}
                         </div>
+                        <div className={SCORE_CLASS}>{formatWan(val)}</div>
                     </Tip>
                 );
             })}
+            </div>
         </div>
     );
 };
@@ -336,8 +381,8 @@ const WorldLinkView: React.FC = () => {
                                         value={globalBase}
                                         onChange={setGlobalBase}
                                         options={[
-                                            { value: 'T100', label: 'T100 Base', tone: 'purple' },
-                                            { value: 'T500', label: 'T500 Base', tone: 'purple' },
+                                            { value: 'T100', label: 'T100 起', tone: 'purple' },
+                                            { value: 'T500', label: 'T500 起', tone: 'purple' },
                                         ]}
                                     />
                                 )}

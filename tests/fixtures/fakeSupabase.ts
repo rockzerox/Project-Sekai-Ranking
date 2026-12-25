@@ -34,6 +34,8 @@ export class FakeSupabase {
     calls: Call[] = [];
     /** 回傳 true 的那次呼叫會失敗，且不改任何資料 */
     failWhen: (call: Call, index: number) => boolean = () => false;
+    /** 這些欄位的數字在查詢時以字串回傳（如同資料庫的 numeric、bigint） */
+    textColumns = new Set<string>();
     private nextId = 1;
 
     constructor(seed: Record<string, Row[]> = {}) {
@@ -112,8 +114,11 @@ export class FakeSupabase {
             const count = wantCount ? rows.length : null;
             if (head) return { data: null, count, error: null };
             const names = columns.split(',').map(c => c.trim());
+            const asReturned = ([name, value]: [string, any]) =>
+                [name, typeof value === 'number' && this.textColumns.has(name) ? String(value) : value];
             const data = rows.slice(from, Math.min(to + 1, from + PAGE_LIMIT)).map(row =>
-                structuredClone(columns === '*' ? row : Object.fromEntries(names.map(n => [n, row[n]]))));
+                structuredClone(Object.fromEntries((columns === '*' ? Object.keys(row) : names)
+                    .map(n => asReturned([n, row[n]])))));
             return { data, count, error: null };
         };
 

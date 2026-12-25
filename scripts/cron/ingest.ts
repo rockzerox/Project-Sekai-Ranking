@@ -9,11 +9,16 @@ function check(error: { message: string } | null, action: string): void {
   if (error) throw new Error(`[Supabase] ${action}失敗: ${error.message}`);
 }
 
-/**
- * 歸檔一期活動。順序：抓取與檢查 → players → 撤銷完成記號 → 寫入排名 → 刪除本次沒寫到的排名
- * → 章節統計（寫入後刪除多餘章節）→ 活動統計（完成記號，最後寫）。任一步失敗就停止
- */
-export async function ingestEventRankings(client: SupabaseClient, ev: any, { fetch, now, delay }: JobDeps) {
+/** 一期活動三張表應有的列（統計列的 computed_at 於寫入時才加上），以及要更新的玩家 */
+export interface EventRows {
+  players: { user_id: string, user_name: string, last_seen_at: string }[];
+  rankings: any[];
+  chapterStats: Record<string, any>[];
+  borderStats: Record<string, any>;
+}
+
+/** 抓取一期活動的 top100 與 border 並解析檢查，不碰資料庫 */
+export async function fetchEventRows(ev: any, { fetch, now, delay }: JobDeps): Promise<EventRows> {
   const eventId = ev.id;
   console.log(`⏳ 開始抓取活動 ${eventId} 的排行榜資料...`);
 
@@ -95,53 +100,8 @@ export async function ingestEventRankings(client: SupabaseClient, ev: any, { fet
   // 雙層斷路器：防護解析失效時破壞性清空與寫入
   assertIngestSafety(allRankings, ev, eventId);
 
-  // 先寫入 Players 表，避免外鍵衝突 (event_rankings_user_id_fkey)
-  console.log(`🧑‍🤝‍🧑 更新 ${allPlayersMap.size} 位玩家資訊到 players 表...`);
-  const playersChunk = Array.from(allPlayersMap.values());
-  for (let i = 0; i < playersChunk.length; i += 500) {
-    const chunk = playersChunk.slice(i, i + 500);
-    const { error: pErr } = await client.from('players').upsert(chunk, { onConflict: 'user_id' });
-    check(pErr, '寫入 players ');
-  }
-
-  // event_border_stats.computed_at 是「這期已完整歸檔」的記號：改資料前先撤銷，中途失敗下次才會重灌
-  const { error: unmarkErr } = await client
-    .from('event_border_stats')
-    .update({ computed_at: new Date(0).toISOString() })
-    .eq('event_id', eventId);
-  check(unmarkErr, '撤銷完成記號');
-
-  console.log(`💾 寫入 ${allRankings.length} 筆 rankings 資料...`);
-  for (let i = 0; i < allRankings.length; i += 500) {
-    const chunk = allRankings.slice(i, i + 500);
-    const { error } = await client
-      .from('event_rankings')
-      .upsert(chunk, { onConflict: 'event_id, chapter_char_id, rank' });
-    check(error, '寫入 event_rankings ');
-  }
-
-  const written = new Set(allRankings.map(r => `${r.chapter_char_id}:${r.rank}`));
-  const existing = await readAll((from, to) => client
-    .from('event_rankings')
-    .select('id, chapter_char_id, rank')
-    .eq('event_id', eventId)
-    .order('chapter_char_id')
-    .order('rank')
-    .range(from, to)
-  );
-  const staleIds = existing.filter(r => !written.has(`${r.chapter_char_id}:${r.rank}`)).map(r => r.id);
-  if (staleIds.length > 0) console.log(`🧹 刪除 ${staleIds.length} 筆本次沒有的舊排名...`);
-  for (let i = 0; i < staleIds.length; i += DELETE_BATCH) {
-    const { error } = await client.from('event_rankings').delete().in('id', staleIds.slice(i, i + DELETE_BATCH));
-    check(error, '刪除舊排名');
-  }
-
-  // 處理 World Link 章節 Border Stats (如有)
+  // World Link 章節統計
   const wlRankings = allRankings.filter(r => r.chapter_char_id !== -1);
-  const writtenChapters = new Set<number>();
-  if (wlRankings.length > 0) {
-    console.log(`💾 計算並寫入 wl_chapter_border_stats...`);
-  }
   const getS = (rankList: any[], rank: number) => rankList.find((r: any) => r.rank === rank)?.score || 0;
   const chapterMap: Record<number, any[]> = {};
   wlRankings.forEach(r => {
@@ -149,7 +109,7 @@ export async function ingestEventRankings(client: SupabaseClient, ev: any, { fet
     chapterMap[r.chapter_char_id].push(r);
   });
 
-  const wlUpsertData: any[] = [];
+  const chapterStats: any[] = [];
   for (const charIdStr in chapterMap) {
     const charId = parseInt(charIdStr);
     const list = chapterMap[charId];
@@ -161,7 +121,7 @@ export async function ingestEventRankings(client: SupabaseClient, ev: any, { fet
       duration = parseFloat(Math.max(0.1, (chEnd - chStart) / (1000 * 60 * 60 * 24)).toFixed(2));
     }
 
-    wlUpsertData.push({
+    chapterStats.push({
       event_id: eventId,
       chapter_char_id: charId,
       duration_days: duration,
@@ -176,34 +136,9 @@ export async function ingestEventRankings(client: SupabaseClient, ev: any, { fet
       border_1000: getS(list, 1000),
       border_2000: getS(list, 2000),
       border_5000: getS(list, 5000),
-      border_10000: getS(list, 10000),
-      computed_at: now().toISOString()
+      border_10000: getS(list, 10000)
     });
   }
-  wlUpsertData.forEach(row => writtenChapters.add(row.chapter_char_id));
-  if (wlUpsertData.length > 0) {
-    const { error } = await client
-      .from('wl_chapter_border_stats')
-      .upsert(wlUpsertData, { onConflict: 'event_id, chapter_char_id' });
-    check(error, '寫入 wl_chapter_border_stats ');
-  }
-
-  const { data: chapterRows, error: chapterErr } = await client
-    .from('wl_chapter_border_stats')
-    .select('chapter_char_id')
-    .eq('event_id', eventId);
-  check(chapterErr, '讀取 wl_chapter_border_stats ');
-  const staleChapters = (chapterRows ?? []).map(r => r.chapter_char_id).filter(id => !writtenChapters.has(id));
-  if (staleChapters.length > 0) {
-    const { error } = await client
-      .from('wl_chapter_border_stats')
-      .delete()
-      .eq('event_id', eventId)
-      .in('chapter_char_id', staleChapters);
-    check(error, '刪除舊章節統計');
-  }
-
-  console.log(`💾 計算並寫入 event_border_stats...`);
   let duration_days = 0;
   const endTimestamp = ev.aggregate_at || ev.closed_at;
   if (ev.start_at && endTimestamp) {
@@ -225,13 +160,90 @@ export async function ingestEventRankings(client: SupabaseClient, ev: any, { fet
     border_1000: getS(rawBorder, 1000),
     border_2000: getS(rawBorder, 2000),
     border_5000: getS(rawBorder, 5000),
-    border_10000: getS(rawBorder, 10000),
-    computed_at: now().toISOString()
+    border_10000: getS(rawBorder, 10000)
   };
 
+  return { players: Array.from(allPlayersMap.values()), rankings: allRankings, chapterStats, borderStats };
+}
+
+/**
+ * 寫入一期活動。順序：players → 撤銷完成記號 → 寫入排名 → 刪除本次沒寫到的排名
+ * → 章節統計（寫入後刪除多餘章節）→ 活動統計（完成記號，最後寫）。任一步失敗就停止
+ */
+export async function writeEventRows(client: SupabaseClient, eventId: number, rows: EventRows, now: JobDeps['now']) {
+  const { players, rankings, chapterStats, borderStats } = rows;
+
+  // 先寫入 Players 表，避免外鍵衝突 (event_rankings_user_id_fkey)
+  console.log(`🧑‍🤝‍🧑 更新 ${players.length} 位玩家資訊到 players 表...`);
+  for (let i = 0; i < players.length; i += 500) {
+    const chunk = players.slice(i, i + 500);
+    const { error: pErr } = await client.from('players').upsert(chunk, { onConflict: 'user_id' });
+    check(pErr, '寫入 players ');
+  }
+
+  // event_border_stats.computed_at 是「這期已完整歸檔」的記號：改資料前先撤銷，中途失敗下次才會重灌
+  const { error: unmarkErr } = await client
+    .from('event_border_stats')
+    .update({ computed_at: new Date(0).toISOString() })
+    .eq('event_id', eventId);
+  check(unmarkErr, '撤銷完成記號');
+
+  console.log(`💾 寫入 ${rankings.length} 筆 rankings 資料...`);
+  for (let i = 0; i < rankings.length; i += 500) {
+    const chunk = rankings.slice(i, i + 500);
+    const { error } = await client
+      .from('event_rankings')
+      .upsert(chunk, { onConflict: 'event_id, chapter_char_id, rank' });
+    check(error, '寫入 event_rankings ');
+  }
+
+  const written = new Set(rankings.map(r => `${r.chapter_char_id}:${r.rank}`));
+  const existing = await readAll((from, to) => client
+    .from('event_rankings')
+    .select('id, chapter_char_id, rank')
+    .eq('event_id', eventId)
+    .order('chapter_char_id')
+    .order('rank')
+    .range(from, to)
+  );
+  const staleIds = existing.filter(r => !written.has(`${r.chapter_char_id}:${r.rank}`)).map(r => r.id);
+  if (staleIds.length > 0) console.log(`🧹 刪除 ${staleIds.length} 筆本次沒有的舊排名...`);
+  for (let i = 0; i < staleIds.length; i += DELETE_BATCH) {
+    const { error } = await client.from('event_rankings').delete().in('id', staleIds.slice(i, i + DELETE_BATCH));
+    check(error, '刪除舊排名');
+  }
+
+  if (chapterStats.length > 0) {
+    console.log(`💾 寫入 wl_chapter_border_stats...`);
+    const { error } = await client
+      .from('wl_chapter_border_stats')
+      .upsert(
+        chapterStats.map(row => ({ ...row, computed_at: now().toISOString() })),
+        { onConflict: 'event_id, chapter_char_id' }
+      );
+    check(error, '寫入 wl_chapter_border_stats ');
+  }
+
+  const { data: chapterRows, error: chapterErr } = await client
+    .from('wl_chapter_border_stats')
+    .select('chapter_char_id')
+    .eq('event_id', eventId);
+  check(chapterErr, '讀取 wl_chapter_border_stats ');
+  const writtenChapters = new Set(chapterStats.map(row => row.chapter_char_id));
+  const staleChapters = (chapterRows ?? []).map(r => r.chapter_char_id).filter(id => !writtenChapters.has(id));
+  if (staleChapters.length > 0) {
+    const { error } = await client
+      .from('wl_chapter_border_stats')
+      .delete()
+      .eq('event_id', eventId)
+      .in('chapter_char_id', staleChapters);
+    check(error, '刪除舊章節統計');
+  }
+
+  console.log(`💾 寫入 event_border_stats...`);
   const { error: bsErr } = await client
     .from('event_border_stats')
-    .upsert(borderStats, { onConflict: 'event_id' });
+    .upsert({ ...borderStats, computed_at: now().toISOString() }, { onConflict: 'event_id' });
   check(bsErr, '寫入 border_stats ');
 
   console.log(`✅ 活動 ${eventId} 資料歸檔完成。\n`);

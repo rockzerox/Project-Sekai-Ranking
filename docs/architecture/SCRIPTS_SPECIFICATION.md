@@ -83,4 +83,4 @@ GitHub 會停用 60 天沒有任何活動的公開 repo 的排程。
 
 *   需要 `SUPABASE_URL`（或 `VITE_SUPABASE_URL`）與 `SUPABASE_SERVICE_ROLE_KEY`。`backfill-rankings.ts` 經 `scripts/_client.ts` 讀 `.env.migration`，並需要 `HISEKAI_API_BASE`。
 *   `scripts/cron/cron-runner.ts` 與 `scripts/maintenance/` 的腳本匯入時就會執行，測試與工具不得匯入。
-*   型別檢查：`npm run typecheck`（`scripts/tsconfig.json`）。
+*   型別檢查：`npm run typecheck`（`scripts/tsconfig.json`），不含只存在本機、不進版控的 `scripts/archived/`。

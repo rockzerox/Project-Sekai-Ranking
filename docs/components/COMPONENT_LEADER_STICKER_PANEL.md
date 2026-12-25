@@ -23,7 +23,7 @@
     *   **Hover 狀態**: 滑鼠懸停於任一貼紙時，即時切換顯示該格真實玩家資訊（例如：`Rank 3    玩家暱稱`）。
     *   **幾何高度控制**: 利用左側貼紙牆（4:1 比例）天然低於右側 Top 5 的垂直留白空間，加入橫列後左側總高仍小於右側，確保外層面板高度平整不增高。
 *   **徹底移除原生 Tooltip**: 移除了 HTML 原生 `title` 屬性，杜絕瀏覽器灰色小提示框與流水號誤導。
-*   **應援色邊框合併 (Neighbor-aware Borders)**: 檢查上下左右相鄰格子是否為同一角色，若相同則省略內部邊框，使同一角色組合成連續的應援大區塊。
+*   **應援色邊框合併 (Neighbor-aware Borders)**: 檢查上下左右相鄰格子是否為同一角色，若相同則省略內部邊框，使同一角色組合成連續的應援大區塊。淺色模式下框線使用壓暗的角色色（`index.css` 的 `.edge`）。
 *   **擬隨機微傾斜**: 貼紙頭像套用擬隨機旋轉角度（$-2^\circ \sim +2^\circ$），呈現手貼貼紙的立體層次感。
 *   **右側固定 Top 5 側邊欄**: 保留頂部「Top 5 人氣隊長使用率」標題與前五名條目；文字保持可反白複製；修復百分比 `block leading-tight`，杜絕高度溢出。
 
@@ -33,7 +33,7 @@
     *   **全亮拍**: 切換顯示當期活動名稱（或 fallback 提示）。
 *   **$10 \times 10$ 螢光棒燈海 (Concert Penlight Sea)**:
     *   將 100 個隊長位置重組為 10×10 網格，以專屬應援色發光圓點呈現。
-    *   **單點聚焦時序**: 每一拍（1 秒）僅點亮當前名次的角色光點，非聚焦角色光點淡至 15% opacity（`opacity: 0.15`）。
+    *   **單點聚焦時序**: 每一拍（1 秒）僅點亮當前名次的角色光點，非聚焦角色的光點變淡：深色模式為 15%、淺色模式為 35% 不透明度。淺色模式下每顆光點另加一圈較深的邊。
 *   **右側 5 格分頁輪播與結構鏡像佔位 (Ghost Carousel)**:
     *   以 5 個條目為一頁進行自動輪播（第 1 頁顯示 1~5 名，第 2 頁顯示 6~10 名），名次標籤隨頁面變更為真實名次（`6. 7. 8...`）。
     *   輪播時僅當前聚焦名次之條目維持高亮，同頁其餘條目保持暗態（`opacity: 0.4`）。
@@ -44,6 +44,7 @@
 *   **互動簡化（暫停／繼續）**:
     *   手機端徹底拔除所有光點與清單卡片上的 `onTouchStart` 與 hover 事件。
     *   點擊組件範圍切換暫停／繼續，暫停時畫面直接定格，無多餘 icon 干擾。
+*   **自動停止**: 面板收合、元件捲出畫面或分頁切到背景時停止，恢復後從原拍數繼續；榜單更新時從第 1 拍重新開始。不受裝置「減少動態效果」設定影響。
 
 ### 1.3 狀態與效能防禦
 *   **桌機雙 Hover 狀態協同**:
@@ -143,24 +144,22 @@ const getBorders = (r: number, c: number, charId: string | null) => {
 
 ### 3.3 手機時序控制與分頁判定
 ```typescript
-// 使用者要求減少動態時固定停在全亮拍
-const beat = reducedMotion ? activeCharStats.length : currentBeat;
 // 統一判定全亮拍運算子
-const isFullLightBeat = beat >= activeCharStats.length;
-const currentActiveChar = (!isFullLightBeat && activeCharStats[beat]) ? activeCharStats[beat] : null;
+const isFullLightBeat = currentBeat >= activeCharStats.length;
+const currentActiveChar = (!isFullLightBeat && activeCharStats[currentBeat]) ? activeCharStats[currentBeat] : null;
 
 // 全亮拍強制回歸第 0 頁，否則依拍數推進
-const currentPageIndex = isFullLightBeat ? 0 : Math.floor(beat / 5);
+const currentPageIndex = isFullLightBeat ? 0 : Math.floor(currentBeat / 5);
 
-// 燈光秀定時器（手機模式、未暫停、面板展開、元件在畫面內且分頁可見、未要求減少動態時執行）
+// 燈光秀定時器（手機模式、未暫停、面板展開、元件在畫面內且分頁可見時執行）
 useEffect(() => {
-  if (!isMobile || isPaused || !isShown || !isVisible || reducedMotion || activeCharStats.length === 0) return;
+  if (!isMobile || isPaused || !isShown || !isVisible || activeCharStats.length === 0) return;
   const duration = isFullLightBeat ? 2000 : 1000;
   const timer = setTimeout(() => {
     setCurrentBeat(prev => (prev >= activeCharStats.length ? 0 : prev + 1));
   }, duration);
   return () => clearTimeout(timer);
-}, [isMobile, currentBeat, isPaused, isShown, isVisible, reducedMotion, activeCharStats.length]);
+}, [isMobile, currentBeat, isPaused, isShown, isVisible, activeCharStats.length]);
 ```
 
 ### 3.4 結構鏡像佔位機制 (Ghost Placeholder)

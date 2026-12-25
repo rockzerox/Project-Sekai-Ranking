@@ -9,6 +9,8 @@ import EventFilterGroup, { EventFilterState } from '../../components/ui/EventFil
 import { useConfig } from '../../contexts/ConfigContext';
 import { matchesEventFilters } from '../../utils/filterUtils';
 import { fetchJsonWithBigInt } from '../../hooks/useRankings';
+import { useMobile } from '../../hooks/useMobile';
+import { BORDER_OPTIONS, getRankColor, getRankScore, parseRankMetric, RANK_METRIC_OPTIONS, type RankMetric } from '../../utils/rankMetric';
 import { UI_TEXT } from '../../config/uiText';
 import SegmentedSwitch from '../../components/ui/SegmentedSwitch';
 import ErrorMessage from '../../components/ui/ErrorMessage';
@@ -27,8 +29,6 @@ interface EventStat {
     borders: Record<number, number>;
 }
 
-const BORDER_OPTIONS = [200, 300, 400, 500, 1000, 2000, 5000, 10000];
-
 const RankAnalysisView: React.FC = () => {
     const { eventDetails, getEventColor, isWorldLink } = useConfig();
     const [processedStats, setProcessedStats] = useState<EventStat[]>([]);
@@ -36,6 +36,9 @@ const RankAnalysisView: React.FC = () => {
     const [loadFailed, setLoadFailed] = useState(false);
     const [attempt, setAttempt] = useState(0);
     const [selectedBorderRank, setSelectedBorderRank] = useState<number>(1000);
+    // 單欄排版時四張表無法並列，改為一張可選全部名次的表
+    const isSingleColumn = useMobile(768);
+    const [singleMetric, setSingleMetric] = useState<RankMetric>('top100');
     const [displayMode, setDisplayMode] = useState<'total' | 'daily'>('total');
     
     const [filters, setFilters] = useState<EventFilterState>({
@@ -130,7 +133,7 @@ const RankAnalysisView: React.FC = () => {
         return () => { alive = false; };
     }, [isWorldLink, attempt]); 
 
-    const { top1List, top10List, top100List, borderRankList } = useMemo(() => {
+    const { top1List, top10List, top100List, borderRankList, singleList } = useMemo(() => {
         const getMetric = (stat: EventStat, rawScore: number) => displayMode === 'total' ? rawScore : Math.ceil(rawScore / Math.max(0.1, stat.duration));
         const filteredStats = processedStats.filter(stat => matchesEventFilters(filters, eventDetails[stat.eventId]));
 
@@ -159,9 +162,10 @@ const RankAnalysisView: React.FC = () => {
             top1List: getRankedList(s => s.top1),
             top10List: getRankedList(s => s.top10), 
             top100List: getRankedList(s => s.top100), 
-            borderRankList: getRankedList(s => s.borders[selectedBorderRank] || 0)
+            borderRankList: getRankedList(s => s.borders[selectedBorderRank] || 0),
+            singleList: getRankedList(s => getRankScore(s, singleMetric))
         };
-    }, [processedStats, selectedBorderRank, displayMode, filters, eventDetails]);
+    }, [processedStats, selectedBorderRank, singleMetric, displayMode, filters, eventDetails]);
 
     const getValue = (stat: EventStat, rawScore: number) => displayMode === 'total' ? rawScore : Math.ceil(rawScore / Math.max(0.1, stat.duration));
     
@@ -235,6 +239,17 @@ const RankAnalysisView: React.FC = () => {
             )}
             </div>
             {loadFailed && !isAnalyzing && <ErrorMessage message={UI_TEXT.rankAnalysis.loadFailed} onRetry={() => setAttempt(n => n + 1)} className="mb-6" />}
+            {isSingleColumn ? (
+                <DashboardTable
+                    className="mb-10"
+                    title={`${modeLabel}排行`}
+                    headerAction={<Select aria-label="排名指標" value={singleMetric} onChange={(val) => setSingleMetric(parseRankMetric(val))} className="w-32 text-sm font-bold" options={RANK_METRIC_OPTIONS} />}
+                    data={singleList}
+                    columns={[{ header: '#', className: 'w-14 text-center' }, { header: '活動 (Event)' }, { header: '分數 (Score)', className: 'text-right whitespace-nowrap' }]}
+                    renderRow={(s: EventStat, idx: number) => renderEventRow(s, idx, getValue(s, getRankScore(s, singleMetric)), singleList[0]?.isLive ?? false)}
+                    color={getRankColor(singleMetric)}
+                />
+            ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-6 mb-10">
                 <DashboardTable 
                     title={`Top 1 ${modeLabel}`} 
@@ -266,6 +281,7 @@ const RankAnalysisView: React.FC = () => {
                     color="bg-teal-500" 
                 />
             </div>
+            )}
         </div>
     );
 };

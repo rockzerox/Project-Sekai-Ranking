@@ -23,7 +23,7 @@ World Link 活動將一次活動拆分為多個章節 (Chapters)，每個章節�
 *   **雙模式圖表**:
     *   **同名次比分數**（程式值 `activity`，預設）: 選定一個名次，以橫向長條圖比較各角色在該名次的分數。可選 Top 1、Top 10、Top 100、T200、T300、T400、T500、T1000、T2000、T5000、T10000。
     *   **同分數比名次**（程式值 `global`）: 所有角色與名次共用同一個分數尺度，長條為基準名次（T100 或 T500）的分數，更後面的名次以圖示標在各自的分數位置，可看出同一個分數在不同角色大約落在哪個名次。
-*   **四榜並列 (Table Mode)**: 同時展示 Top 1, Top 10, Top 100, 及自選 Border (如 T1000) 的排名列表。
+*   **排行榜 (Table Mode)**: 768px 以上同時展示 Top 1、Top 10、Top 100 及自選榜線（預設 T1000）四張表；未滿 768px 只顯示一張表，下拉選單可選全部 11 個名次，預設 Top 100。
 
 ### 1.2 互動機制
 *   **基準切換**: 「同分數比名次」可切換「T100 起」或「T500 起」，決定長條代表的名次與標示的名次。
@@ -93,8 +93,8 @@ World Link 活動將一次活動拆分為多個章節 (Chapters)，每個章節�
     *   長條末端為角色頭像，分數在最右側對齊。
 
 ### 3.3 列表區 (Table View)
-*   採用 RWD Grid 佈局 (1欄 -> 2欄 -> 4欄)。
-*   分別顯示 Top 1, Top 10, Top 100, 自選 Border。
+*   `md`（768px）以上 2 欄、`xl` 以上 4 欄，分別顯示 Top 1、Top 10、Top 100、自選榜線。
+*   未滿 768px 為單一表格，標題為「總分排行」或「日均排行」，名次選單在標題旁。
 *   **Row 樣式**:
     *   前三名的名次以黃色標示。
     *   顯示角色名稱、Event ID 與 Chapter Order (Ch.X)。
@@ -106,6 +106,7 @@ World Link 活動將一次活動拆分為多個章節 (Chapters)，每個章節�
 
 *   `src/components/pages/WorldLinkView.tsx`
 *   `src/utils/wlRounds.ts`
+*   `src/utils/rankMetric.ts`（名次選項與取值）
 *   `src/contexts/ConfigContext.tsx` (提供 WL 詳細設定)
 *   `src/components/ui/DashboardTable.tsx`
 *   `src/components/ui/Select.tsx`
@@ -128,7 +129,7 @@ sequenceDiagram
     View->>View: 根據角色 ID 萃取子榜單 (Chapter Extraction)
     View->>View: 套用 chDavg 進行日均分校正
     View->>View: 依圖表模式排序並計算長條、圖示與刻度位置
-View->>User: 渲染長條圖/分佈圖或四榜並列清單
+View->>User: 渲染圖表或排行榜
 ```
 
 ## 6. 變更日誌 (Change Log)

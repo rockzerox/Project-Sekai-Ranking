@@ -25,6 +25,7 @@ const LIVE_STATES: Record<LiveState, string> = {
 
 // 榜線排名頁只在一般活動進行時有 NOW 列
 const RANK_PAGE: PageName = UI_TEXT.sidebar.items.analysis;
+const WL_PAGE: PageName = UI_TEXT.sidebar.items.worldLink;
 
 // 打包結果不得含資料庫用戶端或其網址
 const DATABASE_CLIENT = /supabase\.(co|in)\b|supabase-js|GoTrueClient|PostgrestClient|RealtimeClient/i;
@@ -174,6 +175,22 @@ async function main() {
                 if (job.name === LIVE_PAGE && job.state === 'worldLink') {
                     const sets = await opened.page.locator('main button', { hasText: /^總榜/ }).count();
                     if (sets !== 1) problems.push({ check: 'content', reason: `章節頁籤應有 1 組，實際 ${sets} 組` });
+                }
+                // 排行表：桌面四張並列，手機一張、可選全部名次、預設 Top 100
+                if (job.name === RANK_PAGE || job.name === WL_PAGE) {
+                    const main = opened.page.locator('main');
+                    if (job.name === WL_PAGE) await main.getByRole('button', { name: '排行榜' }).click();
+                    const tables = await main.locator('table').count();
+                    if (tables !== (width === 'mobile' ? 1 : 4)) problems.push({ check: 'content', reason: `排行表 ${tables} 張` });
+                    if (width === 'mobile') {
+                        const select = main.getByLabel('排名指標');
+                        const lastScore = () => main.locator('tbody tr').last().locator('td').last().innerText();
+                        const initial = [await select.inputValue(), await select.locator('option').count(), await lastScore()];
+                        await select.selectOption('top1');
+                        if (initial[0] !== 'top100' || initial[1] !== 11 || initial[2] === await lastScore()) {
+                            problems.push({ check: 'content', reason: `單一排行表的名次選單不正確：${initial.join('、')}` });
+                        }
+                    }
                 }
                 if (job.name === LIVE_PAGE && width === 'mobile') {
                     const nodes = await opened.page.locator('*').count();

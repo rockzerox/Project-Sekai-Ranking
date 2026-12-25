@@ -12,11 +12,10 @@ import { useConfig } from '../../contexts/ConfigContext';
 import { UI_TEXT } from '../../config/uiText';
 import { useLatestRequest } from '../../hooks/useLatestRequest';
 import { formatWlRoundLabel, getDefaultWlRound, getWlRounds } from '../../utils/wlRounds';
+import { BORDER_OPTIONS, getRankColor, getRankScore, parseRankMetric, RANK_METRIC_OPTIONS, type RankMetric } from '../../utils/rankMetric';
 import SegmentedSwitch from '../../components/ui/SegmentedSwitch';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import ErrorMessage from '../../components/ui/ErrorMessage';
-
-const BORDER_OPTIONS = [200, 300, 400, 500, 1000, 2000, 5000, 10000];
 
 interface AggregatedCharStat {
     charName: string;
@@ -31,8 +30,6 @@ interface AggregatedCharStat {
     chapterOrder: number;
 }
 
-type MetricType = 'top1' | 'top10' | 'top100' | number; 
-
 /** 圖表分數：以萬為單位取一位小數；不足 0.1 萬時顯示原數字 */
 const formatWan = (score: number) => score < 500 ? score.toLocaleString() : `${(score / 10000).toFixed(1)}萬`;
 
@@ -46,13 +43,12 @@ const NameTip: React.FC<{ name: string; color: string }> = ({ name, color }) => 
 
 const HorizontalBarChart: React.FC<{
     data: AggregatedCharStat[];
-    dataKey: MetricType;
+    dataKey: RankMetric;
     displayMode: 'total' | 'daily';
     isMobile?: boolean;
 }> = ({ data, dataKey, displayMode, isMobile }) => {
-    const isBorder = typeof dataKey === 'number';
     const getValue = (char: AggregatedCharStat) => {
-        const raw = isBorder ? (char.borders[dataKey as number] || 0) : char[dataKey as keyof AggregatedCharStat] as number;
+        const raw = getRankScore(char, dataKey);
         return displayMode === 'daily' ? Math.ceil(raw / char.duration) : raw;
     };
     const sortedData = [...data].sort((a, b) => getValue(b) - getValue(a));
@@ -195,6 +191,8 @@ const GlobalScoreChart: React.FC<{
 const WorldLinkView: React.FC = () => {
     const { wlDetails, getWlIdsByRound, getWlDetail, isLoading: isConfigLoading, eventListFailed, retryEventList } = useConfig();
     const isMobile = useMobile();
+    // 單欄排版時四張表無法並列，改為一張可選全部名次的表
+    const isSingleColumn = useMobile(768);
     // null = 尚未取得統計資料
     const [wlStats, setWlStats] = useState<any[] | null>(null);
     const [statsFailed, setStatsFailed] = useState(false);
@@ -206,7 +204,8 @@ const WorldLinkView: React.FC = () => {
     const [contentMode, setContentMode] = useState<'chart' | 'table'>('chart');
     const [chartViewMode, setChartViewMode] = useState<'activity' | 'global'>('activity');
     const [displayMode, setDisplayMode] = useState<'total' | 'daily'>('total');
-    const [chartMetric, setChartMetric] = useState<MetricType>('top1');
+    const [chartMetric, setChartMetric] = useState<RankMetric>('top1');
+    const [singleMetric, setSingleMetric] = useState<RankMetric>('top100');
     const [selectedBorderRank, setSelectedBorderRank] = useState<number>(1000);
     const [globalBase, setGlobalBase] = useState<'T100' | 'T500'>('T100');
 
@@ -274,8 +273,7 @@ const WorldLinkView: React.FC = () => {
     }, [wlStats, currentRound, getWlIdsByRound, getWlDetail]);
 
     const getValue = (stat: AggregatedCharStat, raw: number) => displayMode === 'daily' ? Math.ceil(raw / stat.duration) : raw;
-    const getSortedList = (key: 'top1' | 'top10' | 'top100') => [...aggregatedData].sort((a, b) => getValue(b, b[key]) - getValue(a, a[key]));
-    const getBorderList = (rank: number) => [...aggregatedData].sort((a, b) => getValue(b, b.borders[rank] || 0) - getValue(a, a.borders[rank] || 0));
+    const getSortedList = (metric: RankMetric) => [...aggregatedData].sort((a, b) => getValue(b, getRankScore(b, metric)) - getValue(a, getRankScore(a, metric)));
 
     const renderRow = (stat: AggregatedCharStat, idx: number, value: number) => (
         <tr key={`${stat.eventId}-${stat.charId}`} className="border-b border-slate-100 dark:border-slate-700/50 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
@@ -368,10 +366,10 @@ const WorldLinkView: React.FC = () => {
                                 {chartViewMode === 'activity' && (
                                     <Select 
                                         value={typeof chartMetric === 'string' ? chartMetric : chartMetric.toString()} 
-                                        onChange={(val) => setChartMetric(isNaN(Number(val)) ? val as MetricType : Number(val))} 
+                                        onChange={(val) => setChartMetric(parseRankMetric(val))} 
                                         className="text-xs w-40" 
                                         aria-label="排名指標"
-                                        options={[{ value: 'top1', label: 'Top 1' }, { value: 'top10', label: 'Top 10' }, { value: 'top100', label: 'Top 100' }, ...BORDER_OPTIONS.map(r => ({ value: r, label: `T${r}` }))]} 
+                                        options={RANK_METRIC_OPTIONS} 
                                     />
                                 )}
 
@@ -390,12 +388,22 @@ const WorldLinkView: React.FC = () => {
                             
                             {chartViewMode === 'activity' ? <HorizontalBarChart data={aggregatedData} dataKey={chartMetric} displayMode={displayMode} isMobile={isMobile} /> : <GlobalScoreChart data={aggregatedData} displayMode={displayMode} globalBase={globalBase} isMobile={isMobile} />}
                         </div>
+                    ) : isSingleColumn ? (
+                        <DashboardTable
+                            className="animate-fadeIn"
+                            title={`${displayMode === 'daily' ? '日均' : '總分'}排行`}
+                            headerAction={<Select aria-label="排名指標" value={singleMetric} onChange={(val) => setSingleMetric(parseRankMetric(val))} className="w-32 text-sm font-bold" options={RANK_METRIC_OPTIONS} />}
+                            data={getSortedList(singleMetric)}
+                            columns={[{ header: '#', className: 'w-10' }, { header: '角色' }, { header: '分數', className: 'text-right' }]}
+                            renderRow={(d, idx) => renderRow(d, idx, getValue(d, getRankScore(d, singleMetric)))}
+                            color={getRankColor(singleMetric)}
+                        />
                     ) : (
                         <div className="animate-fadeIn grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                             <DashboardTable title={`Top 1 ${displayMode === 'daily' ? '(日均)' : ''}`} data={getSortedList('top1')} columns={[{ header: '#', className: 'w-10' }, { header: '角色' }, { header: '分數', className: 'text-right' }]} renderRow={(d, idx) => renderRow(d, idx, getValue(d, d.top1))} color="bg-yellow-500" />
                             <DashboardTable title={`Top 10 ${displayMode === 'daily' ? '(日均)' : ''}`} data={getSortedList('top10')} columns={[{ header: '#', className: 'w-10' }, { header: '角色' }, { header: '分數', className: 'text-right' }]} renderRow={(d, idx) => renderRow(d, idx, getValue(d, d.top10))} color="bg-purple-500" />
                             <DashboardTable title={`Top 100 ${displayMode === 'daily' ? '(日均)' : ''}`} data={getSortedList('top100')} columns={[{ header: '#', className: 'w-10' }, { header: '角色' }, { header: '分數', className: 'text-right' }]} renderRow={(d, idx) => renderRow(d, idx, getValue(d, d.top100))} color="bg-cyan-500" />
-                            <DashboardTable title={`T${selectedBorderRank} ${displayMode === 'daily' ? '(日均)' : ''}`} headerAction={<Select aria-label="邊界名次" value={selectedBorderRank} onChange={(val) => setSelectedBorderRank(Number(val))} className="text-xs" options={BORDER_OPTIONS.map(r => ({ value: r, label: `T${r}` }))} />} data={getBorderList(selectedBorderRank)} columns={[{ header: '#', className: 'w-10' }, { header: '角色' }, { header: '分數', className: 'text-right' }]} renderRow={(d, idx) => renderRow(d, idx, getValue(d, d.borders[selectedBorderRank] || 0))} color="bg-teal-500" />
+                            <DashboardTable title={`T${selectedBorderRank} ${displayMode === 'daily' ? '(日均)' : ''}`} headerAction={<Select aria-label="邊界名次" value={selectedBorderRank} onChange={(val) => setSelectedBorderRank(Number(val))} className="text-xs" options={BORDER_OPTIONS.map(r => ({ value: r, label: `T${r}` }))} />} data={getSortedList(selectedBorderRank)} columns={[{ header: '#', className: 'w-10' }, { header: '角色' }, { header: '分數', className: 'text-right' }]} renderRow={(d, idx) => renderRow(d, idx, getValue(d, d.borders[selectedBorderRank] || 0))} color="bg-teal-500" />
                         </div>
                     )}
                 </div>

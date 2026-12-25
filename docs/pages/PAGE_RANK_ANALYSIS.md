@@ -9,9 +9,9 @@
 ## 1. 功能概述 (Feature Overview)
 
 ### 1.1 核心功能
-*   **四個排行表**: `Top 1`、`Top 10`、`Top 100`，以及可用下拉選單切換名次的第四張表。
-*   **榜線選項**: T200、T300、T400、T500、T1000、T2000、T5000、T10000，預設 T1000。
-*   **總分 / 日均切換**: 日均分 = `Math.ceil(score / Math.max(0.1, duration))`。第四張表的標題只顯示名次，數值同樣依目前模式計算。
+*   **四個排行表（768px 以上）**: `Top 1`、`Top 10`、`Top 100`，以及可用下拉選單切換名次的第四張表。第四張表可選 T200、T300、T400、T500、T1000、T2000、T5000、T10000，預設 T1000。
+*   **單一排行表（未滿 768px）**: 只有一張表，下拉選單可選上述全部 11 個名次，預設 Top 100。
+*   **總分 / 日均切換**: 日均分 = `Math.ceil(score / Math.max(0.1, duration))`。四張並列時第四張表的標題只顯示名次，數值同樣依目前模式計算。
 *   **活動篩選**: `EventFilterGroup`（`multi` 模式），以 `matchesEventFilters` 比對 `eventDetail.json` 的活動屬性。
 *   **World Link 不列入**: 歷代資料與現時活動皆排除 World Link 活動。
 
@@ -61,7 +61,7 @@ sequenceDiagram
 *   左側為標題與說明，右側為 `EventFilterGroup` 與 `SegmentedSwitch`（總分 / 日均）。
 
 ### 3.2 儀表板網格
-*   手機 1 欄、`md` 以上 2 欄、`2xl` 以上 4 欄。
+*   未滿 768px 只顯示單一排行表，標題為「總分排行」或「日均排行」，名次選單在標題旁；`md`（768px）以上 2 欄、`2xl` 以上 4 欄。
 *   每張表為 `DashboardTable`：標題列帶主題色與 `CrownIcon`（Top 1 黃、Top 10 紫、Top 100 青、榜線藍綠）。
 *   欄位為「#」、「活動 (Event)」、「分數 (Score)」。前三名以金、銀、銅色標示。
 *   活動欄顯示名稱（過長截短）、第 N 期、天數與年份。
@@ -77,6 +77,8 @@ sequenceDiagram
 *   `src/components/ui/SegmentedSwitch.tsx`
 *   `src/components/ui/ErrorMessage.tsx`
 *   `src/hooks/useRankings.ts` (`fetchJsonWithBigInt`)
+*   `src/hooks/useMobile.ts`（單欄判斷，傳入 `768`）
+*   `src/utils/rankMetric.ts`（名次選項與取值）
 *   `src/contexts/ConfigContext.tsx`
 *   `src/utils/timeUtils.ts` (`calculatePreciseDuration`)
 *   `src/utils/filterUtils.ts` (`matchesEventFilters`)

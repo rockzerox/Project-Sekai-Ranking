@@ -399,7 +399,7 @@ export const UI_TEXT = {
     chartTitle: "圖表分析",
     empty: "這一輪還沒有統計資料。",
     statsFailed: "無法載入跨期統計數據。",
-    modes: { activity: "活躍度", global: "全域顯示" }
+    modes: { activity: "同名次比分數", global: "同分數比名次" }
   },
   finaleStats: {
     title: "World Link 終章統計 (World Link Finale Statistics)",
